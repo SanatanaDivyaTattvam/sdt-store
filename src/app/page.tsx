@@ -70,8 +70,12 @@ export default function HomePage() {
   const [selectedHub, setSelectedHub] = useState<HubSlug | 'all'>('all');
   const [selectedDeity, setSelectedDeity] = useState<DeityTag>('all');
   const deityScrollRef = useRef<HTMLDivElement>(null);
+  const quickSearchRef = useRef<HTMLDivElement>(null);
   const scrollDeities = (dir: 'left' | 'right') => {
-    deityScrollRef.current?.scrollBy({ left: dir === 'left' ? -240 : 240, behavior: 'smooth' });
+    deityScrollRef.current?.scrollBy({ left: dir === 'left' ? -220 : 220, behavior: 'smooth' });
+  };
+  const scrollQuickSearch = (dir: 'left' | 'right') => {
+    quickSearchRef.current?.scrollBy({ left: dir === 'left' ? -220 : 220, behavior: 'smooth' });
   };
   const [priceFilter, setPriceFilter] = useState<PriceFilter>('all');
   const [sortBy, setSortBy] = useState<SortOption>('recommended');
@@ -140,23 +144,46 @@ export default function HomePage() {
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-10 sm:space-y-14">
-      {/* 3. Auspicious Quick-Search Chips */}
-      <section aria-label="Quick Search Topics" className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        {TRENDING_SEARCHES.map((chip) => (
-          <Link
-            key={chip.query}
-            href={`/collections?q=${encodeURIComponent(chip.query)}`}
-            className="shrink-0 px-3.5 py-1.5 rounded-full bg-[#FCF8F0] border border-[#B8862D]/70 text-xs sm:text-sm font-semibold text-[#2B1810] hover:bg-[#6E1818] hover:text-[#FCF8F0] transition-colors font-te"
-          >
-            ✦ {pick(chip.te, chip.en)}
-          </Link>
-        ))}
+      {/* 3. Auspicious Quick-Search Chips with Left/Right Arrow Sliders */}
+      <section aria-label="Quick Search Topics" className="relative flex items-center gap-1.5 sm:gap-2">
         <button
           type="button"
-          onClick={() => setIsSearchOpen(true)}
-          className="shrink-0 px-3.5 py-1.5 rounded-full bg-[#F6EDE0] border border-[#DCC8A8] text-xs sm:text-sm font-medium text-[#6E1818] cursor-pointer"
+          onClick={() => scrollQuickSearch('left')}
+          aria-label="Scroll quick search left"
+          className="shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FCF8F0] hover:bg-[#6E1818] text-[#6E1818] hover:text-[#F7C948] border border-[#B8862D] shadow-sm flex items-center justify-center transition-colors cursor-pointer"
         >
-          {pick('ఇంకా వెతకండి...', 'More Search...')}
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+
+        <div
+          ref={quickSearchRef}
+          className="min-w-0 flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar py-1 scroll-smooth"
+        >
+          {TRENDING_SEARCHES.map((chip) => (
+            <Link
+              key={chip.query}
+              href={`/collections?q=${encodeURIComponent(chip.query)}`}
+              className="shrink-0 px-3.5 py-1.5 rounded-full bg-[#FCF8F0] border border-[#B8862D]/70 text-xs sm:text-sm font-semibold text-[#2B1810] hover:bg-[#6E1818] hover:text-[#FCF8F0] transition-colors font-te"
+            >
+              ✦ {pick(chip.te, chip.en)}
+            </Link>
+          ))}
+          <button
+            type="button"
+            onClick={() => setIsSearchOpen(true)}
+            className="shrink-0 px-3.5 py-1.5 rounded-full bg-[#F6EDE0] border border-[#DCC8A8] text-xs sm:text-sm font-medium text-[#6E1818] cursor-pointer"
+          >
+            {pick('ఇంకా వెతకండి...', 'More Search...')}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => scrollQuickSearch('right')}
+          aria-label="Scroll quick search right"
+          className="shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FCF8F0] hover:bg-[#6E1818] text-[#6E1818] hover:text-[#F7C948] border border-[#B8862D] shadow-sm flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <ChevronRight className="w-4 h-4" />
         </button>
       </section>
 
@@ -199,7 +226,7 @@ export default function HomePage() {
 
           <div
             ref={deityScrollRef}
-            className="flex-1 flex items-center justify-start sm:justify-center gap-4 sm:gap-5 overflow-x-auto no-scrollbar py-2 px-1 scroll-smooth"
+            className="min-w-0 flex-1 flex items-center justify-start sm:justify-center gap-4 sm:gap-5 overflow-x-auto no-scrollbar py-2 px-1 scroll-smooth"
           >
             <button
               type="button"
