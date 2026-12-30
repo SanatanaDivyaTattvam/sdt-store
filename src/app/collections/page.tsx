@@ -4,8 +4,15 @@ import React, { Suspense, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { SlidersHorizontal } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
-import { CATEGORIES, DEITIES } from '@/data/content';
-import { PRODUCTS, type CategorySlug, type DeityTag, type OccasionTag } from '@/data/products';
+import { CATEGORIES, DEITIES, HUBS } from '@/data/content';
+import {
+  getProductHub,
+  PRODUCTS,
+  type CategorySlug,
+  type DeityTag,
+  type HubSlug,
+  type OccasionTag,
+} from '@/data/products';
 import { ProductCard } from '@/components/ProductCard';
 import { SacredMandalaBackdrop } from '@/components/Sacred3D';
 
@@ -16,14 +23,19 @@ function CollectionsContent() {
   const searchParams = useSearchParams();
   const { pick } = useLanguage();
 
+  const initialHub = (searchParams.get('hub') as HubSlug | 'all') || 'all';
   const initialCategory = (searchParams.get('category') as CategorySlug | 'all') || 'all';
   const initialDeity = (searchParams.get('deity') as DeityTag) || 'all';
   const initialOccasion = (searchParams.get('occasion') as OccasionTag | 'all') || 'all';
   const initialQuery = searchParams.get('q') || '';
 
+  const [hub, setHub] = useState<HubSlug | 'all'>(initialHub);
   const [category, setCategory] = useState<CategorySlug | 'all'>(initialCategory);
   const [deity, setDeity] = useState<DeityTag>(initialDeity);
   const [occasion, setOccasion] = useState<OccasionTag | 'all'>(initialOccasion);
+  const [genderAge, setGenderAge] = useState<'all' | 'women' | 'men' | 'girls' | 'boys'>('all');
+  const [largePrintOnly, setLargePrintOnly] = useState(false);
+  const [sattvicOnly, setSattvicOnly] = useState(false);
   const [priceTier, setPriceTier] = useState<PriceTier>('all');
   const [sortBy, setSortBy] = useState<SortMode>('recommended');
   const [keyword, setKeyword] = useState(initialQuery);
@@ -34,10 +46,16 @@ function CollectionsContent() {
     if (keyword.trim()) {
       const q = keyword.trim().toLowerCase();
       list = list.filter((p) =>
-        [p.nameTe, p.nameEn, p.descTe, p.descEn, ...p.searchKeywords].join(' ').toLowerCase().includes(q)
+        [p.nameTe, p.nameEn, p.descTe, p.descEn, p.craftOrigin || '', p.fabric || '', ...p.searchKeywords]
+          .join(' ')
+          .toLowerCase()
+          .includes(q)
       );
     }
 
+    if (hub !== 'all') {
+      list = list.filter((p) => getProductHub(p.category) === hub);
+    }
     if (category !== 'all') {
       list = list.filter((p) => p.category === category);
     }
@@ -46,6 +64,15 @@ function CollectionsContent() {
     }
     if (occasion !== 'all') {
       list = list.filter((p) => p.occasions.includes(occasion));
+    }
+    if (genderAge !== 'all') {
+      list = list.filter((p) => p.genderAge === genderAge);
+    }
+    if (largePrintOnly) {
+      list = list.filter((p) => p.largePrint);
+    }
+    if (sattvicOnly) {
+      list = list.filter((p) => p.sattvicPureVeg);
     }
     if (priceTier === 'in-stock') {
       list = list.filter((p) => p.inStock);
@@ -71,12 +98,16 @@ function CollectionsContent() {
     }
 
     return list;
-  }, [category, deity, occasion, priceTier, sortBy, keyword]);
+  }, [hub, category, deity, occasion, genderAge, largePrintOnly, sattvicOnly, priceTier, sortBy, keyword]);
 
   const resetAll = () => {
+    setHub('all');
     setCategory('all');
     setDeity('all');
     setOccasion('all');
+    setGenderAge('all');
+    setLargePrintOnly(false);
+    setSattvicOnly(false);
     setPriceTier('all');
     setKeyword('');
   };
@@ -87,10 +118,10 @@ function CollectionsContent() {
         <SacredMandalaBackdrop className="absolute -right-24 -top-24 opacity-50" />
         <div className="relative z-10">
           <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#B8862D]">
-            {pick('సనాతన దివ్య తత్త్వం', 'SDT Sacred Catalog')}
+            {pick('సనాతన దివ్య తత్త్వం • 50+ వస్తువులు', 'SDT Sanatana Lifestyle • 50+ Items')}
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#6E1818] font-display-te">
-            {pick('పూజా సామగ్రి & ఇత్తడి కళాఖండాలు', 'Sacred Pooja & Brassware Collection')}
+            {pick('పూజ, వస్త్రాలు, ఆహారాలు, బొమ్మలు & గ్రంథాలు', 'Sacred Pooja, Attire, Foods, Toys & Books')}
           </h1>
         </div>
 
@@ -111,8 +142,38 @@ function CollectionsContent() {
         </div>
       </div>
 
+      {/* 5 Top-Level Hub Pills */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button
+          type="button"
+          onClick={() => {
+            setHub('all');
+            setCategory('all');
+          }}
+          className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border cursor-pointer ${
+            hub === 'all' ? 'bg-[#6E1818] text-[#FCF8F0] border-[#6E1818]' : 'bg-[#FCF8F0] border-[#C8A972]'
+          }`}
+        >
+          {pick('అన్ని విభాగాలు (52)', 'All Hubs (52)')}
+        </button>
+        {HUBS.map((h) => (
+          <button
+            key={h.slug}
+            type="button"
+            onClick={() => {
+              setHub(h.slug);
+              setCategory('all');
+            }}
+            className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border cursor-pointer font-te ${
+              hub === h.slug ? 'bg-[#6E1818] text-[#FCF8F0] border-[#6E1818]' : 'bg-[#FCF8F0] border-[#C8A972]'
+            }`}
+          >
+            {pick(h.nameTe, h.nameEn)}
+          </button>
+        ))}
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Sidebar Filters */}
         <aside className="lg:col-span-3 space-y-5 sdt-manuscript-card rounded-2xl p-4 h-fit">
           <div className="flex items-center justify-between border-b border-[#DCC8A8] pb-2">
             <span className="inline-flex items-center gap-2 font-bold text-sm text-[#6E1818]">
@@ -128,24 +189,18 @@ function CollectionsContent() {
             </button>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold uppercase text-[#6E4A2E] mb-1.5">
-              {pick('పదంతో వెతకండి', 'Keyword')}
-            </label>
-            <input
-              type="text"
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              placeholder={pick('ఉదా: దీపం, పసుపు...', 'e.g. Deepam, Pasupu...')}
-              className="w-full px-3 py-2 rounded-lg bg-[#F6EDE0] border border-[#C8A972] text-sm text-[#2B1810]"
-            />
-          </div>
+          <input
+            type="text"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            placeholder={pick('ఉదా: పట్టు చీర, సున్నుండలు...', 'Search saree, sunnundalu, gita...')}
+            className="w-full px-3 py-2 rounded-lg bg-[#F6EDE0] border border-[#C8A972] text-sm text-[#2B1810]"
+          />
 
+          {/* Department List */}
           <div>
-            <p className="text-xs font-bold uppercase text-[#6E4A2E] mb-2">
-              {pick('వర్గం', 'Category')}
-            </p>
-            <div className="space-y-1.5 text-sm">
+            <p className="text-xs font-bold uppercase text-[#6E4A2E] mb-2">{pick('విభాగం', 'Department')}</p>
+            <div className="space-y-1 text-xs sm:text-sm max-h-56 overflow-y-auto pr-1">
               <button
                 type="button"
                 onClick={() => setCategory('all')}
@@ -153,13 +208,16 @@ function CollectionsContent() {
                   category === 'all' ? 'bg-[#6E1818] text-[#FCF8F0] font-semibold' : 'hover:bg-[#F6EDE0]'
                 }`}
               >
-                {pick('అన్ని వర్గాలు', 'All Categories')}
+                {pick('అన్ని విభాగాలు', 'All Departments')}
               </button>
               {CATEGORIES.map((c) => (
                 <button
                   key={c.slug}
                   type="button"
-                  onClick={() => setCategory(c.slug)}
+                  onClick={() => {
+                    setCategory(c.slug);
+                    setHub('all');
+                  }}
                   className={`w-full text-left px-3 py-1.5 rounded-lg font-te cursor-pointer ${
                     category === c.slug ? 'bg-[#6E1818] text-[#FCF8F0] font-semibold' : 'hover:bg-[#F6EDE0]'
                   }`}
@@ -170,10 +228,50 @@ function CollectionsContent() {
             </div>
           </div>
 
+          {/* Attire Gender/Age Filter */}
           <div>
-            <p className="text-xs font-bold uppercase text-[#6E4A2E] mb-2">
-              {pick('దైవం', 'Deity')}
-            </p>
+            <p className="text-xs font-bold uppercase text-[#6E4A2E] mb-2">{pick('వస్త్రాల వర్గం', 'Attire For')}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {(['all', 'women', 'men', 'girls', 'boys'] as const).map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setGenderAge(g)}
+                  className={`px-2.5 py-1 rounded-full text-xs border capitalize cursor-pointer ${
+                    genderAge === g ? 'bg-[#6E1818] text-[#FCF8F0] border-[#6E1818]' : 'bg-[#F6EDE0] border-[#C8A972]'
+                  }`}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Special Badges Toggles */}
+          <div className="space-y-2 border-t border-[#DCC8A8] pt-3 text-xs font-semibold">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={largePrintOnly}
+                onChange={(e) => setLargePrintOnly(e.target.checked)}
+                className="accent-[#6E1818]"
+              />
+              <span>{pick('పెద్ద అక్షరాల పుస్తకాలు', 'Large-Print Elder Books')}</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={sattvicOnly}
+                onChange={(e) => setSattvicOnly(e.target.checked)}
+                className="accent-[#2D5A36]"
+              />
+              <span>{pick('100% సాత్విక ఆహారాలు', 'Sattvic Pure-Veg Foods')}</span>
+            </label>
+          </div>
+
+          {/* Deity Filter */}
+          <div>
+            <p className="text-xs font-bold uppercase text-[#6E4A2E] mb-2">{pick('దైవం', 'Deity')}</p>
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
@@ -199,10 +297,9 @@ function CollectionsContent() {
             </div>
           </div>
 
+          {/* Price Tier */}
           <div>
-            <p className="text-xs font-bold uppercase text-[#6E4A2E] mb-2">
-              {pick('ధర పరిధి', 'Price Tier')}
-            </p>
+            <p className="text-xs font-bold uppercase text-[#6E4A2E] mb-2">{pick('ధర పరిధి', 'Price Tier')}</p>
             <div className="flex flex-wrap gap-1.5">
               {(
                 [
@@ -228,12 +325,11 @@ function CollectionsContent() {
           </div>
         </aside>
 
-        {/* Product Grid */}
         <div className="lg:col-span-9">
           {filtered.length === 0 ? (
             <div className="sdt-manuscript-card rounded-2xl p-10 text-center space-y-3">
               <p className="text-base font-semibold text-[#2B1810] font-te">
-                {pick('మీరు ఎంచుకున్న ఫిల్టర్లకు వస్తువులు లేవు.', 'No sacred items match these filters.')}
+                {pick('మీరు ఎంచుకున్న ఫిల్టర్లకు వస్తువులు లేవు.', 'No items match these filters.')}
               </p>
               <button
                 type="button"

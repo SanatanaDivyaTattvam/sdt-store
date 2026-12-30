@@ -8,6 +8,7 @@ export interface InvoiceOrderItem {
   quantity: number;
   unitPrice: number;
   hsnCode?: string;
+  gstRate?: number;
 }
 
 export interface InvoiceOrderData {
@@ -78,25 +79,32 @@ export function downloadGstInvoicePdf(order: InvoiceOrderData) {
   doc.text('Rate', 425, y + 16);
   doc.text('Amount', 495, y + 16);
 
+  let totalTaxable = 0;
+  let totalGst = 0;
+
   y += 38;
   order.items.forEach((item) => {
-    const label = `${item.nameEn} (${item.variantLabel})`.slice(0, 44);
+    const label = `${item.nameEn} (${item.variantLabel})`.slice(0, 40);
     const amount = item.unitPrice * item.quantity;
+    const rate = item.gstRate ?? 5;
+    const taxable = rate === 0 ? amount : amount / (1 + rate / 100);
+    totalTaxable += taxable;
+    totalGst += amount - taxable;
+
     doc.text(label, 48, y);
-    doc.text(item.hsnCode || '33074100', 310, y);
+    doc.text(`${item.hsnCode || '33074100'} (${rate}%)`, 295, y);
     doc.text(String(item.quantity), 380, y);
     doc.text(`Rs.${item.unitPrice}`, 425, y);
     doc.text(`Rs.${amount}`, 495, y);
     y += 22;
   });
 
-  // Tax & Totals Breakdown (5% inclusive GST)
+  // Tax & Totals Breakdown (0% Books, 5% Handloom/Foods, 12%/18% Brassware)
   y += 14;
   doc.line(40, y, 555, y);
   y += 20;
 
-  const taxableValue = Math.round(order.totalPayable / 1.05);
-  const totalGst = order.totalPayable - taxableValue;
+  const taxableValue = Math.round(totalTaxable);
   const halfGst = (totalGst / 2).toFixed(2);
 
   doc.text(`Subtotal: Rs.${order.subtotal}`, 375, y);

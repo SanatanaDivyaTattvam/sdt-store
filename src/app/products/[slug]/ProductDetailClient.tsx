@@ -32,6 +32,8 @@ export function ProductDetailClient({ slug }: { slug: string }) {
   const [pincodeMsg, setPincodeMsg] = useState<string | null>(null);
   const [pincodeLoading, setPincodeLoading] = useState(false);
   const [vidhiOpen, setVidhiOpen] = useState(true);
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [excerptOpen, setExcerptOpen] = useState(false);
   const [revName, setRevName] = useState('');
   const [revCity, setRevCity] = useState('');
   const [revRating, setRevRating] = useState(5);
@@ -126,7 +128,19 @@ export function ProductDetailClient({ slug }: { slug: string }) {
             {product.isShuddhaCertified && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2D5A36] text-[#FCF8F0] text-xs font-semibold">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#F4D078]" />
-                {pick('100% శుద్ధ ఆలయ నాణ్యత', '100% Shuddha Temple Grade')}
+                {product.sattvicPureVeg
+                  ? pick('100% సాత్విక శుద్ధ శాకాహారం', 'Sattvic Pure-Veg • No Preservatives')
+                  : pick('100% శుద్ధ ఆలయ నాణ్యత', '100% Shuddha Temple Grade')}
+              </span>
+            )}
+            {product.largePrint && (
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#6E1818] text-[#F4D078] text-xs font-bold">
+                {pick('పెద్ద అక్షరాల ముద్రణ (పెద్దల కోసం)', 'Large-Print Elder Friendly')}
+              </span>
+            )}
+            {product.craftOrigin && (
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#D4911E] text-[#2B1810] text-xs font-bold">
+                {product.craftOrigin}
               </span>
             )}
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FCF8F0] border border-[#C8A972] text-xs font-semibold text-[#2B1810]">
@@ -262,7 +276,8 @@ export function ProductDetailClient({ slug }: { slug: string }) {
             {pincodeMsg && <p className="text-xs font-semibold text-[#2D5A36] font-te">{pincodeMsg}</p>}
           </div>
 
-          <div className="sdt-talapatra-card rounded-2xl p-4 sm:p-5 relative">
+          {/* Category-Aware Talapatra Details Accordion */}
+          <div className="sdt-talapatra-card rounded-2xl p-4 sm:p-5 relative space-y-3">
             <BrassRivetCorners />
             <button
               type="button"
@@ -270,16 +285,81 @@ export function ProductDetailClient({ slug }: { slug: string }) {
               className="w-full flex items-center justify-between text-left px-2 cursor-pointer"
             >
               <span className="text-base sm:text-lg font-bold text-[#6E1818] font-display-te">
-                {pick('పూజా విధి & శాస్త్ర విశిష్టత', 'Shastra & Pooja Vidhi Usage')}
+                {product.category === 'traditional-foods'
+                  ? pick('పదార్థాలు & నిల్వ కాలం', 'Ingredients & Shelf Life')
+                  : product.fabric
+                    ? pick('వస్త్ర వివరాలు & సంరక్షణ', 'Fabric & Wash Care')
+                    : product.craftOrigin
+                      ? pick('హస్తకళా విశిష్టత & భద్రత', 'Craft Origin & Safety')
+                      : product.pageCount
+                        ? pick('గ్రంథ వివరాలు & నమూనా', 'Book Specs & Preview')
+                        : pick('పూజా విధి & శాస్త్ర విశిష్టత', 'Shastra & Pooja Vidhi Usage')}
               </span>
               {vidhiOpen ? <ChevronUp className="w-5 h-5 text-[#6E1818]" /> : <ChevronDown className="w-5 h-5 text-[#6E1818]" />}
             </button>
             {vidhiOpen && (
-              <div className="mt-3 pt-3 border-t border-[#C8A972]/60 px-2 text-sm text-[#2B1810] leading-relaxed font-te">
-                {pick(product.poojaVidhiTe, product.poojaVidhiEn)}
+              <div className="mt-2 pt-3 border-t border-[#C8A972]/60 px-2 text-sm text-[#2B1810] leading-relaxed font-te space-y-2">
+                <p>{pick(product.poojaVidhiTe, product.poojaVidhiEn)}</p>
+                {product.ingredients && (
+                  <p className="text-xs"><strong>Ingredients:</strong> {product.ingredients} • <strong>Shelf Life:</strong> {product.shelfLife}</p>
+                )}
+                {product.fabric && (
+                  <div className="text-xs space-y-1">
+                    <p><strong>Fabric:</strong> {product.fabric}</p>
+                    <p><strong>Wash Care:</strong> {product.washCare}</p>
+                    <button
+                      type="button"
+                      onClick={() => setSizeGuideOpen(true)}
+                      className="text-[#6E1818] font-bold underline cursor-pointer"
+                    >
+                      {pick('సైజు గైడ్ చూడండి →', 'Open Interactive Size Guide →')}
+                    </button>
+                  </div>
+                )}
+                {product.craftOrigin && (
+                  <p className="text-xs">
+                    <strong>Origin:</strong> {product.craftOrigin} • <strong>Age:</strong> {product.ageGroup} • 100% Natural Wood &amp; Non-Toxic Dyes
+                  </p>
+                )}
+                {product.pageCount && (
+                  <div className="text-xs space-y-1">
+                    <p>
+                      <strong>Language:</strong> {product.bookLanguage} • <strong>Pages:</strong> {product.pageCount} • <strong>Binding:</strong> {product.binding}
+                    </p>
+                    {product.sampleExcerpt && (
+                      <button
+                        type="button"
+                        onClick={() => setExcerptOpen(true)}
+                        className="text-[#6E1818] font-bold underline cursor-pointer"
+                      >
+                        {pick('నమూనా పేజీ / శ్లోకం చదవండి →', 'Read Sample Story / Shloka Excerpt →')}
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
+
+          {sizeGuideOpen && (
+            <div className="fixed inset-0 z-50 bg-[#2B1810]/70 flex items-center justify-center p-4">
+              <div className="w-full max-w-md bg-[#FCF8F0] border-2 border-[#B8862D] rounded-2xl p-5 space-y-3">
+                <h3 className="text-lg font-bold text-[#6E1818]">{pick('సంప్రదాయ వస్త్ర సైజు గైడ్', 'Heritage Attire Size Guide')}</h3>
+                <p className="text-xs text-[#6E4A2E]">Sarees: 5.5m + 0.8m Blouse • Adults Kurta: M(38), L(40), XL(42), XXL(44) • Kids: 2–3Y, 4–6Y, 7–12Y.</p>
+                <button type="button" onClick={() => setSizeGuideOpen(false)} className="px-4 py-2 rounded-xl bg-[#6E1818] text-[#FCF8F0] text-xs font-bold cursor-pointer">Close</button>
+              </div>
+            </div>
+          )}
+
+          {excerptOpen && (
+            <div className="fixed inset-0 z-50 bg-[#2B1810]/70 flex items-center justify-center p-4">
+              <div className="w-full max-w-md sdt-talapatra-card rounded-2xl p-6 space-y-3">
+                <h3 className="text-lg font-bold text-[#6E1818] font-display-te">{pick('నమూనా శ్లోకం / కథ', 'Sample Excerpt Preview')}</h3>
+                <p className="text-base leading-relaxed text-[#2B1810] font-te bg-[#FCF8F0] p-4 rounded-xl border border-[#C8A972]">{product.sampleExcerpt}</p>
+                <button type="button" onClick={() => setExcerptOpen(false)} className="px-4 py-2 rounded-xl bg-[#6E1818] text-[#FCF8F0] text-xs font-bold cursor-pointer">Close</button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

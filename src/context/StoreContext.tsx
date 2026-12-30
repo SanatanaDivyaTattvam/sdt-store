@@ -38,6 +38,8 @@ export interface OrderItemSnapshot {
   variantLabel: string;
   unitPrice: number;
   quantity: number;
+  hsnCode?: string;
+  gstRate?: number;
 }
 
 export interface StoreOrder {
@@ -122,6 +124,7 @@ interface StoreContextValue {
   bulkInquiries: BulkInquiry[];
   coupons: PromoCode[];
   stockOverrides: Record<string, boolean>;
+  imageOverrides: Record<string, string>;
   user: DemoUser | null;
   isAdmin: boolean;
   appliedPromo: PromoCode | null;
@@ -163,6 +166,7 @@ interface StoreContextValue {
   updateInquiryStatus: (id: string, status: BulkInquiry['status']) => void;
   toggleProductStock: (productId: string) => void;
   isProductInStock: (product: Product) => boolean;
+  replaceProductImage: (productId: string, dataUrl: string) => void;
   addCoupon: (coupon: PromoCode) => void;
   deleteCoupon: (code: string) => void;
   signInDemo: (name: string, email: string, phone: string, asAdmin?: boolean) => void;
@@ -194,6 +198,7 @@ const REVIEWS_KEY = 'sdt_reviews_v1';
 const INQUIRIES_KEY = 'sdt_bulk_inquiries_v1';
 const COUPONS_KEY = 'sdt_coupons_v1';
 const STOCK_KEY = 'sdt_stock_overrides_v1';
+const IMG_KEY = 'sdt_image_overrides_v1';
 const USER_KEY = 'sdt_user_v1';
 
 const SEED_ORDER: StoreOrder = {
@@ -274,6 +279,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [bulkInquiries, setBulkInquiries] = useState<BulkInquiry[]>([]);
   const [coupons, setCoupons] = useState<PromoCode[]>(PROMO_CODES);
   const [stockOverrides, setStockOverrides] = useState<Record<string, boolean>>({});
+  const [imageOverrides, setImageOverrides] = useState<Record<string, string>>({});
   const [user, setUser] = useState<DemoUser | null>(null);
 
   const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(null);
@@ -309,6 +315,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (sCoup) setCoupons(JSON.parse(sCoup));
       const sStock = window.localStorage.getItem(STOCK_KEY);
       if (sStock) setStockOverrides(JSON.parse(sStock));
+      const sImg = window.localStorage.getItem(IMG_KEY);
+      if (sImg) setImageOverrides(JSON.parse(sImg));
       const sUser = window.localStorage.getItem(USER_KEY);
       if (sUser) setUser(JSON.parse(sUser));
     } catch {
@@ -346,6 +354,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       window.localStorage.setItem(INQUIRIES_KEY, JSON.stringify(bulkInquiries));
       window.localStorage.setItem(COUPONS_KEY, JSON.stringify(coupons));
       window.localStorage.setItem(STOCK_KEY, JSON.stringify(stockOverrides));
+      window.localStorage.setItem(IMG_KEY, JSON.stringify(imageOverrides));
       if (user) {
         window.localStorage.setItem(USER_KEY, JSON.stringify(user));
       } else {
@@ -370,6 +379,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     bulkInquiries,
     coupons,
     stockOverrides,
+    imageOverrides,
     user,
     appliedPromoCode,
     hydrated,
@@ -668,6 +678,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return stockOverrides[product.id] ?? product.inStock;
   };
 
+  const replaceProductImage = (productId: string, dataUrl: string) => {
+    setImageOverrides((prev) => ({ ...prev, [productId]: dataUrl }));
+    showToast('Product image updated!');
+  };
+
   const addCoupon = (coupon: PromoCode) => {
     setCoupons((prev) => [
       ...prev.filter((c) => c.code !== coupon.code.toUpperCase()),
@@ -752,6 +767,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         bulkInquiries,
         coupons,
         stockOverrides,
+        imageOverrides,
         user,
         isAdmin: user?.role === 'admin',
         appliedPromo,
@@ -790,6 +806,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         updateInquiryStatus,
         toggleProductStock,
         isProductInStock,
+        replaceProductImage,
         addCoupon,
         deleteCoupon,
         signInDemo,

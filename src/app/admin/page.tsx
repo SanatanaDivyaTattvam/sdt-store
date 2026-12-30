@@ -34,9 +34,11 @@ export default function AdminDashboardPage() {
     updateInquiryStatus,
     isProductInStock,
     toggleProductStock,
+    replaceProductImage,
   } = useStore();
 
   const [tab, setTab] = useState<'orders' | 'products' | 'coupons' | 'reviews' | 'inquiries'>('orders');
+  const [onlyPlaceholderImgs, setOnlyPlaceholderImgs] = useState(false);
   const [newCode, setNewCode] = useState('');
   const [newPct, setNewPct] = useState(15);
   const [newMin, setNewMin] = useState(499);
@@ -256,29 +258,64 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      {/* Products Stock Control */}
+      {/* Products Stock & Placeholder-Image Swapper */}
       {tab === 'products' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {PRODUCTS.map((p) => {
-            const inStock = isProductInStock(p);
-            return (
-              <div key={p.id} className="sdt-manuscript-card rounded-xl p-3.5 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#2B1810] truncate font-te">{p.nameEn}</p>
-                  <p className="text-xs text-[#6E4A2E]">{p.sku} • {formatINR(p.salePrice ?? p.price)}</p>
+        <div className="space-y-4">
+          <label className="inline-flex items-center gap-2 text-xs font-bold text-[#6E1818] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={onlyPlaceholderImgs}
+              onChange={(e) => setOnlyPlaceholderImgs(e.target.checked)}
+              className="accent-[#6E1818]"
+            />
+            <span>Show only products tagged `isPlaceholderImage: true`</span>
+          </label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {PRODUCTS.filter((p) => (onlyPlaceholderImgs ? p.isPlaceholderImage : true)).map((p) => {
+              const inStock = isProductInStock(p);
+              return (
+                <div key={p.id} className="sdt-manuscript-card rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-[#2B1810] truncate font-te">{p.nameEn}</p>
+                    <p className="text-xs text-[#6E4A2E]">
+                      {p.sku} • {formatINR(p.salePrice ?? p.price)}
+                      {p.isPlaceholderImage ? ' • Placeholder Img' : ''}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <label className="px-2.5 py-1.5 rounded-lg border border-[#B8862D] bg-[#F6EDE0] text-[11px] font-bold text-[#6E1818] cursor-pointer">
+                      Replace Photo
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            if (typeof reader.result === 'string') {
+                              replaceProductImage(p.id, reader.result);
+                            }
+                          };
+                          reader.readAsDataURL(file);
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => toggleProductStock(p.id)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
+                        inStock ? 'bg-[#2D5A36] text-[#FCF8F0]' : 'bg-[#6E1818] text-[#FCF8F0]'
+                      }`}
+                    >
+                      {inStock ? 'In Stock' : 'Out of Stock'}
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => toggleProductStock(p.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer shrink-0 ${
-                    inStock ? 'bg-[#2D5A36] text-[#FCF8F0]' : 'bg-[#6E1818] text-[#FCF8F0]'
-                  }`}
-                >
-                  {inStock ? 'In Stock' : 'Out of Stock'}
-                </button>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       )}
 

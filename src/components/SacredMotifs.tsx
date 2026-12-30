@@ -1,8 +1,9 @@
 'use client';
 
-import React from 'react';
-import type { CategorySlug } from '@/data/products';
+import React, { useState } from 'react';
+import { PRODUCTS, type CategorySlug } from '@/data/products';
 import { assetPath } from '@/lib/assets';
+import { useStore } from '@/context/StoreContext';
 
 export function LotusKalashEmblem({ className = 'w-10 h-10' }: { className?: string }) {
   return (
@@ -111,10 +112,14 @@ export function ProductArtwork({
   alt?: string;
   className?: string;
 }) {
-  const imgSrc = assetPath(image || `/images/products/${slug}.jpg`);
+  const { imageOverrides } = useStore();
+  const [imgError, setImgError] = useState(false);
+  const matchedProduct = PRODUCTS.find((p) => p.slug === slug);
+  const overrideUrl = matchedProduct ? imageOverrides[matchedProduct.id] : undefined;
+  const imgSrc = overrideUrl || assetPath(image || `/images/products/${slug}.jpg`);
+
   return (
     <div className={`relative flex items-center justify-center overflow-hidden bg-[#F7ECDA] sdt-3d-photo-frame ${className}`}>
-      {/* Rotating Sacred Mandala Halo behind product */}
       <svg
         viewBox="0 0 200 200"
         aria-hidden="true"
@@ -125,16 +130,22 @@ export function ProductArtwork({
         <circle cx="100" cy="100" r="68" stroke="currentColor" strokeWidth="0.9" />
       </svg>
 
-      {/* 3D Animated Photorealistic Product Image */}
-      <img
-        src={imgSrc}
-        alt={alt || slug}
-        loading="lazy"
-        className="w-full h-full object-cover sdt-3d-photo-img relative z-10"
-        data-category={category}
-      />
+      {imgError ? (
+        <div className="relative z-10 flex flex-col items-center justify-center p-4 text-center">
+          <LotusKalashEmblem className="w-16 h-16" />
+          <span className="text-[10px] font-bold text-[#6E1818] mt-1 line-clamp-1">{alt || slug}</span>
+        </div>
+      ) : (
+        <img
+          src={imgSrc}
+          alt={alt || slug}
+          loading="lazy"
+          onError={() => setImgError(true)}
+          className="w-full h-full object-cover sdt-3d-photo-img relative z-10"
+          data-category={category}
+        />
+      )}
 
-      {/* Warm Diya Golden Sheen & Vignette */}
       <div className="sdt-3d-photo-sheen z-20" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#2B1810]/20 via-transparent to-transparent pointer-events-none z-20" />
     </div>

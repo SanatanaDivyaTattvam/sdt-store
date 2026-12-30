@@ -17,7 +17,7 @@ import {
 import QRCode from 'qrcode';
 import { useLanguage } from '@/context/LanguageContext';
 import { useStore, type StoreOrder } from '@/context/StoreContext';
-import { formatINR } from '@/data/products';
+import { formatINR, getProductGstRate } from '@/data/products';
 import { downloadGstInvoicePdf } from '@/lib/gstInvoice';
 
 export default function CheckoutPage() {
@@ -166,6 +166,8 @@ export default function CheckoutPage() {
           variantLabel: d.variant.labelEn,
           unitPrice: d.unitPrice,
           quantity: item.quantity,
+          hsnCode: d.product.hsnCode,
+          gstRate: getProductGstRate(d.product),
         };
       })
       .filter((x): x is NonNullable<typeof x> => Boolean(x));

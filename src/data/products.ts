@@ -1,14 +1,16 @@
 /**
  * SDT Store — సనాతన దివ్య తత్త్వం (Sanatana Divya Tattvam)
- * Complete Bilingual (Telugu + English) Devotional Product Catalog
- *
- * Supports 3 language modes:
- * - 'mixed' (Default): Telugu primary + English companion label
- * - 'te'    (Dedicated Telugu)
- * - 'en'    (Dedicated English)
+ * 51-Item Bilingual (Telugu + English) Sanatana Heritage & Devotional Lifestyle Catalog
  */
 
 export type LanguageMode = 'mixed' | 'te' | 'en';
+
+export type HubSlug =
+  | 'pooja-idols'
+  | 'traditional-foods'
+  | 'heritage-attire'
+  | 'toys-kids-books'
+  | 'spiritual-books';
 
 export type CategorySlug =
   | 'daily-pooja'
@@ -16,7 +18,14 @@ export type CategorySlug =
   | 'devotional-idols'
   | 'photo-frames'
   | 'fragrances-dhoop'
-  | 'vratham-kits';
+  | 'vratham-kits'
+  | 'traditional-foods'
+  | 'womens-attire'
+  | 'mens-attire'
+  | 'kids-attire'
+  | 'kids-toys'
+  | 'kids-books'
+  | 'elders-books';
 
 export type DeityTag =
   | 'all'
@@ -34,7 +43,9 @@ export type OccasionTag =
   | 'satyanarayana-vratham'
   | 'varalakshmi-vratham'
   | 'ekadashi'
-  | 'return-gifts';
+  | 'return-gifts'
+  | 'naming-ceremony'
+  | 'elder-gifting';
 
 export interface ProductVariant {
   id: string;
@@ -56,6 +67,7 @@ export interface Product {
   poojaVidhiTe: string;
   poojaVidhiEn: string;
   category: CategorySlug;
+  hub?: HubSlug;
   deities: DeityTag[];
   occasions: OccasionTag[];
   price: number;
@@ -63,6 +75,23 @@ export interface Product {
   inStock: boolean;
   isBestseller?: boolean;
   isShuddhaCertified: boolean;
+  isPlaceholderImage?: boolean;
+  hsnCode?: string;
+  gstRate?: 0 | 5 | 12 | 18;
+  // Category-specific attributes
+  sattvicPureVeg?: boolean;
+  shelfLife?: string;
+  ingredients?: string;
+  genderAge?: 'women' | 'men' | 'girls' | 'boys';
+  fabric?: string;
+  washCare?: string;
+  craftOrigin?: string;
+  ageGroup?: string;
+  bookLanguage?: 'Telugu' | 'English' | 'Bilingual' | 'Sanskrit+Telugu';
+  pageCount?: number;
+  binding?: 'Hardcover' | 'Paperback';
+  largePrint?: boolean;
+  sampleExcerpt?: string;
   rating: number;
   reviewCount: number;
   image: string;
@@ -105,6 +134,33 @@ export const PROMO_CODES: PromoCode[] = [
   },
 ];
 
+export function getProductHub(category: CategorySlug): HubSlug {
+  switch (category) {
+    case 'traditional-foods':
+      return 'traditional-foods';
+    case 'womens-attire':
+    case 'mens-attire':
+    case 'kids-attire':
+      return 'heritage-attire';
+    case 'kids-toys':
+    case 'kids-books':
+      return 'toys-kids-books';
+    case 'elders-books':
+      return 'spiritual-books';
+    default:
+      return 'pooja-idols';
+  }
+}
+
+export function getProductGstRate(product: Product): 0 | 5 | 12 | 18 {
+  if (product.gstRate !== undefined) return product.gstRate;
+  if (product.category === 'kids-books' || product.category === 'elders-books') return 0;
+  if (product.category === 'brass-utensils' || product.category === 'devotional-idols' || product.category === 'kids-toys') {
+    return 12;
+  }
+  return 5;
+}
+
 export function getLocalizedText(
   te: string,
   en: string,
@@ -121,20 +177,19 @@ export function formatINR(amount: number): string {
 }
 
 export const PRODUCTS: Product[] = [
+  // =========================================================================
+  // 1–8: DAILY POOJA SAMAGRI
+  // =========================================================================
   {
     id: 'sdt-001',
     slug: 'pure-pasupu-turmeric-powder',
     sku: 'SDT-DP-001',
     nameTe: 'శుద్ధ పూజా పసుపు',
     nameEn: 'Pure Pooja Pasupu (Turmeric Powder)',
-    descTe:
-      'రసాయనాలు లేని 100% సహజమైన, సువాసనభరితమైన పూజా పసుపు. నిత్య అర్చన, గౌరీ పూజ మరియు శుభకార్యాలకు శ్రేష్ఠమైనది.',
-    descEn:
-      '100% natural, chemical-free aromatic turmeric powder crafted strictly for daily archana, Gowri pooja, and auspicious rituals.',
-    poojaVidhiTe:
-      'ప్రతి పూజ ప్రారంభంలో కొద్దిగా పసుపుతో గణపతిని చేసి, దానిపై కుంకుమ బొట్టు పెట్టి "శుక్లాంబరధరం విష్ణుం" పఠిస్తూ ఆరాధించండి.',
-    poojaVidhiEn:
-      'At the start of any pooja, shape a small Pasupu Ganapathi with damp turmeric, apply kumkum, and offer prayers before invoking other deities.',
+    descTe: 'రసాయనాలు లేని 100% సహజమైన, సువాసనభరితమైన పూజా పసుపు. నిత్య అర్చన, గౌరీ పూజ మరియు శుభకార్యాలకు శ్రేష్ఠమైనది.',
+    descEn: '100% natural, chemical-free aromatic turmeric powder crafted strictly for daily archana, Gowri pooja, and auspicious rituals.',
+    poojaVidhiTe: 'ప్రతి పూజ ప్రారంభంలో కొద్దిగా పసుపుతో గణపతిని చేసి, దానిపై కుంకుమ బొట్టు పెట్టి "శుక్లాంబరధరం విష్ణుం" పఠిస్తూ ఆరాధించండి.',
+    poojaVidhiEn: 'At the start of any pooja, shape a small Pasupu Ganapathi with damp turmeric, apply kumkum, and offer prayers before invoking other deities.',
     category: 'daily-pooja',
     deities: ['all', 'ganesha', 'lakshmi', 'durga'],
     occasions: ['nitya-pooja', 'varalakshmi-vratham', 'satyanarayana-vratham', 'gruhapravesham'],
@@ -143,6 +198,8 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     isBestseller: true,
     isShuddhaCertified: true,
+    hsnCode: '09103030',
+    gstRate: 5,
     rating: 4.9,
     reviewCount: 214,
     image: '/images/products/pure-pasupu.jpg',
@@ -151,7 +208,7 @@ export const PRODUCTS: Product[] = [
       { id: 'v2', labelTe: '250 గ్రా.', labelEn: '250g', price: 195, salePrice: 149, inStock: true },
       { id: 'v3', labelTe: '500 గ్రా.', labelEn: '500g', price: 360, salePrice: 279, inStock: true },
     ],
-    searchKeywords: ['pasupu', 'turmeric', 'haldi', 'పసుపు', 'daily pooja', 'nitya pooja'],
+    searchKeywords: ['pasupu', 'turmeric', 'haldi', 'పసుపు', 'daily pooja'],
   },
   {
     id: 'sdt-002',
@@ -159,14 +216,10 @@ export const PRODUCTS: Product[] = [
     sku: 'SDT-DP-002',
     nameTe: 'శుద్ధ కుంకుమ (పసుపు ఆధారిత)',
     nameEn: 'Pure Turmeric-Based Sacred Kumkum',
-    descTe:
-      'సహజ పసుపు మరియు నిమ్మరసంతో సంప్రదాయ పద్ధతిలో తయారు చేసిన చర్మ-స్నేహపూర్వక ఎర్రని కుంకుమ. దేవీ అర్చనకు, తిలక ధారణకు శ్రేష్ఠం.',
-    descEn:
-      'Traditionally prepared skin-safe crimson kumkum made from pure turmeric and lime juice. Ideal for Devi archana and daily tilak.',
-    poojaVidhiTe:
-      'లలితా సహస్రనామ పారాయణం చేస్తూ ఉంగరపు వేలితో అమ్మవారి పాదాల వద్ద కుంకుమార్చన చేసి, ఆ ప్రసాదాన్ని భ్రూమధ్యంలో ధరించండి.',
-    poojaVidhiEn:
-      'Offer kumkum at the feet of the Goddess using the ring finger while chanting Lalita Sahasranamam, then apply the consecrated kumkum between the eyebrows.',
+    descTe: 'సహజ పసుపు మరియు నిమ్మరసంతో సంప్రదాయ పద్ధతిలో తయారు చేసిన చర్మ-స్నేహపూర్వక ఎర్రని కుంకుమ.',
+    descEn: 'Traditionally prepared skin-safe crimson kumkum made from pure turmeric and lime juice. Ideal for Devi archana and daily tilak.',
+    poojaVidhiTe: 'లలితా సహస్రనామ పారాయణం చేస్తూ ఉంగరపు వేలితో అమ్మవారి పాదాల వద్ద కుంకుమార్చన చేయండి.',
+    poojaVidhiEn: 'Offer kumkum at the feet of the Goddess using the ring finger while chanting Lalita Sahasranamam.',
     category: 'daily-pooja',
     deities: ['all', 'lakshmi', 'durga', 'ganesha'],
     occasions: ['nitya-pooja', 'varalakshmi-vratham', 'satyanarayana-vratham', 'return-gifts'],
@@ -175,6 +228,8 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     isBestseller: true,
     isShuddhaCertified: true,
+    hsnCode: '33049940',
+    gstRate: 5,
     rating: 4.9,
     reviewCount: 198,
     image: '/images/products/sacred-kumkum.jpg',
@@ -190,14 +245,10 @@ export const PRODUCTS: Product[] = [
     sku: 'SDT-DP-003',
     nameTe: 'చేతితో చేసిన గట్టి పత్తి వత్తులు',
     nameEn: 'Hand-Rolled Gatti Vattulu (Cotton Wicks)',
-    descTe:
-      'స్వచ్ఛమైన పత్తితో చేతితో చుట్టిన గట్టి వత్తులు. నూనె లేదా నెయ్యిలో ఎక్కువ సేపు స్థిరంగా, పొగ లేకుండా వెలుగుతాయి.',
-    descEn:
-      'Hand-rolled pure unbleached cotton wicks designed to hold oil or ghee steadily for a bright, long-lasting, low-smoke flame.',
-    poojaVidhiTe:
-      'శాస్త్ర ప్రకారం దీపారాధనలో ఎల్లప్పుడూ రెండు వత్తులను కలిపి ఒకటిగా వేసి వెలిగించడం శుభప్రదం. ఒంటి వత్తిని పూజలో వాడరాదు.',
-    poojaVidhiEn:
-      'Per traditional Agama practice, twist two cotton wicks together as a single paired wick for daily deeparadhana rather than lighting a single solitary wick.',
+    descTe: 'స్వచ్ఛమైన పత్తితో చేతితో చుట్టిన గట్టి వత్తులు. నూనె లేదా నెయ్యిలో ఎక్కువ సేపు స్థిరంగా వెలుగుతాయి.',
+    descEn: 'Hand-rolled pure unbleached cotton wicks designed to hold oil or ghee steadily for a bright, long-lasting flame.',
+    poojaVidhiTe: 'శాస్త్ర ప్రకారం దీపారాధనలో ఎల్లప్పుడూ రెండు వత్తులను కలిపి ఒకటిగా వేసి వెలిగించడం శుభప్రదం.',
+    poojaVidhiEn: 'Per traditional Agama practice, twist two cotton wicks together as a paired wick for daily deeparadhana.',
     category: 'daily-pooja',
     deities: ['all', 'shiva', 'venkateswara', 'lakshmi'],
     occasions: ['nitya-pooja', 'ekadashi', 'varalakshmi-vratham'],
@@ -205,6 +256,8 @@ export const PRODUCTS: Product[] = [
     salePrice: 55,
     inStock: true,
     isShuddhaCertified: true,
+    hsnCode: '59080010',
+    gstRate: 5,
     rating: 4.8,
     reviewCount: 162,
     image: '/images/products/gatti-vattulu.jpg',
@@ -220,14 +273,10 @@ export const PRODUCTS: Product[] = [
     sku: 'SDT-DP-004',
     nameTe: 'శుద్ధ భీమ్సేని పచ్చ కర్పూరం',
     nameEn: 'Pure Bhimseni Pachha Karpooram (Camphor)',
-    descTe:
-      '100% సహజ పైన్ వృక్ష సారంతో కూడిన పచ్చ కర్పూరం. మసి లేకుండా పూర్తిగా కరిగిపోయి, పూజ గదిలో పవిత్ర ఆలయ సువాసనను వ్యాపింపజేస్తుంది.',
-    descEn:
-      '100% natural pine-derived Bhimseni camphor crystals that burn cleanly without black soot, filling your home mandir with authentic temple aroma.',
-    poojaVidhiTe:
-      'హారతి ఇచ్చేటప్పుడు గంట వాయిస్తూ పచ్చ కర్పూరం వెలిగించి, తీర్థ జలంలో చిటికెడు కలిపితే దైవ సాన్నిధ్యం కలుగుతుంది.',
-    poojaVidhiEn:
-      'Burn Bhimseni camphor during Mangala Harathi while ringing the temple bell; a tiny pinch may also be added to sacred abhishekam water.',
+    descTe: '100% సహజ పైన్ వృక్ష సారంతో కూడిన పచ్చ కర్పూరం. మసి లేకుండా పూర్తిగా కరిగిపోతుంది.',
+    descEn: '100% natural pine-derived Bhimseni camphor crystals that burn cleanly without black soot.',
+    poojaVidhiTe: 'హారతి ఇచ్చేటప్పుడు గంట వాయిస్తూ పచ్చ కర్పూరం వెలిగించండి.',
+    poojaVidhiEn: 'Burn Bhimseni camphor during Mangala Harathi while ringing the temple bell.',
     category: 'daily-pooja',
     deities: ['all', 'shiva', 'venkateswara', 'hanuman'],
     occasions: ['nitya-pooja', 'ekadashi', 'satyanarayana-vratham', 'gruhapravesham'],
@@ -236,6 +285,8 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     isBestseller: true,
     isShuddhaCertified: true,
+    hsnCode: '29142921',
+    gstRate: 5,
     rating: 4.9,
     reviewCount: 287,
     image: '/images/products/pachha-karpooram.jpg',
@@ -251,14 +302,10 @@ export const PRODUCTS: Product[] = [
     sku: 'SDT-DP-005',
     nameTe: 'శుద్ధ దేశీ ఆవు నెయ్యి (దీపారాధన & హోమం)',
     nameEn: 'Pure Desi Cow Ghee for Deepam & Homam',
-    descTe:
-      'దీపారాధన మరియు యజ్ఞ హోమాల కోసం ప్రత్యేకంగా సిద్ధం చేసిన స్వచ్ఛమైన ఆవు నెయ్యి. సాత్విక శక్తిని, ప్రశాంతమైన జ్యోతిని ఇస్తుంది.',
-    descEn:
-      'Pure cow ghee dedicated to daily deeparadhana and homam ahutis, producing a serene golden flame and sattvic ambience.',
-    poojaVidhiTe:
-      'బ్రహ్మ ముహూర్తంలో మరియు సాయంత్రం సంధ్యా సమయంలో ఆవు నెయ్యితో దీపం వెలిగిస్తే గృహంలో లక్ష్మీ కటాక్షం సిద్ధిస్తుంది.',
-    poojaVidhiEn:
-      'Light an evening or Brahma Muhurta lamp with pure cow ghee facing East or North to invite peace and auspiciousness into the home.',
+    descTe: 'దీపారాధన మరియు యజ్ఞ హోమాల కోసం ప్రత్యేకంగా సిద్ధం చేసిన స్వచ్ఛమైన ఆవు నెయ్యి.',
+    descEn: 'Pure cow ghee dedicated to daily deeparadhana and homam ahutis, producing a serene golden flame.',
+    poojaVidhiTe: 'బ్రహ్మ ముహూర్తంలో ఆవు నెయ్యితో దీపం వెలిగిస్తే గృహంలో లక్ష్మీ కటాక్షం సిద్ధిస్తుంది.',
+    poojaVidhiEn: 'Light an evening or Brahma Muhurta lamp with pure cow ghee facing East or North.',
     category: 'daily-pooja',
     deities: ['all', 'lakshmi', 'venkateswara', 'shiva'],
     occasions: ['nitya-pooja', 'ganapathi-homam', 'gruhapravesham', 'ekadashi'],
@@ -266,6 +313,8 @@ export const PRODUCTS: Product[] = [
     salePrice: 319,
     inStock: true,
     isShuddhaCertified: true,
+    hsnCode: '04059020',
+    gstRate: 5,
     rating: 4.8,
     reviewCount: 143,
     image: '/images/products/pure-cow-ghee.jpg',
@@ -273,7 +322,7 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: '200 మి.లీ.', labelEn: '200 ml', price: 380, salePrice: 319, inStock: true },
       { id: 'v2', labelTe: '500 మి.లీ.', labelEn: '500 ml', price: 890, salePrice: 749, inStock: true },
     ],
-    searchKeywords: ['cow ghee', 'avu neyyi', 'pooja ghee', 'homam ghee', 'ఆవు నెయ్యి'],
+    searchKeywords: ['cow ghee', 'avu neyyi', 'pooja ghee', 'ఆవు నెయ్యి'],
   },
   {
     id: 'sdt-006',
@@ -281,14 +330,10 @@ export const PRODUCTS: Product[] = [
     sku: 'SDT-DP-006',
     nameTe: 'పంచగవ్య దీపాలు (ఆవు పేడ దీపాలు)',
     nameEn: 'Panchagavya Deepam (Natural Cow-Dung Diyas)',
-    descTe:
-      'దేశీ గోవు పంచగవ్యాలతో చేసిన పర్యావరణ హిత దీపాలు. వెలిగిన తర్వాత సహజ ధూపంగా మారి ఇంట్లోని వాతావరణాన్ని శుద్ధి చేస్తాయి.',
-    descEn:
-      'Eco-friendly diyas handcrafted from sacred Desi cow Panchagavya. After the ghee burns, the diya gently smolders like natural purifying dhoop.',
-    poojaVidhiTe:
-      'పంచగవ్య దీపాన్ని ఒక ఇత్తడి లేదా మట్టి ప్రమిదపై ఉంచి, అందులో ఆవు నెయ్యి మరియు పత్తి వత్తి వేసి వెలిగించండి.',
-    poojaVidhiEn:
-      'Place the Panchagavya diya on a brass plate or clay holder, fill with cow ghee and a cotton wick, and light during evening Sandhya prayers.',
+    descTe: 'దేశీ గోవు పంచగవ్యాలతో చేసిన పర్యావరణ హిత దీపాలు.',
+    descEn: 'Eco-friendly diyas handcrafted from sacred Desi cow Panchagavya.',
+    poojaVidhiTe: 'పంచగవ్య దీపాన్ని ఇత్తడి ప్రమిదపై ఉంచి ఆవు నెయ్యితో వెలిగించండి.',
+    poojaVidhiEn: 'Place the Panchagavya diya on a brass plate, fill with cow ghee, and light during Sandhya.',
     category: 'daily-pooja',
     deities: ['all', 'shiva', 'lakshmi', 'ganesha'],
     occasions: ['nitya-pooja', 'ekadashi', 'gruhapravesham'],
@@ -296,6 +341,8 @@ export const PRODUCTS: Product[] = [
     salePrice: 125,
     inStock: true,
     isShuddhaCertified: true,
+    hsnCode: '33074100',
+    gstRate: 5,
     rating: 4.8,
     reviewCount: 112,
     image: '/images/products/panchagavya-deepam.jpg',
@@ -303,22 +350,18 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: '12 దీపాలు', labelEn: 'Pack of 12', price: 160, salePrice: 125, inStock: true },
       { id: 'v2', labelTe: '24 దీపాలు', labelEn: 'Pack of 24', price: 299, salePrice: 229, inStock: true },
     ],
-    searchKeywords: ['panchagavya', 'avupeda deepam', 'cow dung diya', 'పంచగవ్య దీపాలు'],
+    searchKeywords: ['panchagavya', 'avupeda deepam', 'cow dung diya', 'పంచగవ్య'],
   },
   {
     id: 'sdt-007',
     slug: 'pure-astagandham-tilak-powder',
     sku: 'SDT-DP-007',
-    nameTe: 'శుద్ధ అష్టగంధం పొడి (తిలకం & అర్చన)',
+    nameTe: 'శుద్ధ అష్టగంధం పొడి',
     nameEn: 'Pure Astagandham Powder for Tilak & Archana',
-    descTe:
-      'చందనం, కస్తూరి, కుంకుమపువ్వు, పచ్చ కర్పూరం తదితర 8 సుగంధ ద్రవ్యాల సంప్రదాయ మిశ్రమం. విగ్రహ అలంకారానికి, నుదుటి తిలకానికి శ్రేష్ఠం.',
-    descEn:
-      'Traditional blend of 8 sacred aromatics including sandalwood, saffron, and camphor. Used for deity alankaram, yantra writing, and daily tilak.',
-    poojaVidhiTe:
-      'కొద్దిగా అష్టగంధాన్ని పన్నీరు లేదా గంగాజలంతో కలిపి, అభిషేకం అనంతరం స్వామివారికి తిలకం పెట్టి భక్తులు ధరించండి.',
-    poojaVidhiEn:
-      'Mix a pinch of Astagandham with rose water or Gangajal into a smooth paste; apply to deity idols after abhishekam and wear as tilak.',
+    descTe: 'చందనం, కస్తూరి, కుంకుమపువ్వు, పచ్చ కర్పూరం తదితర 8 సుగంధ ద్రవ్యాల మిశ్రమం.',
+    descEn: 'Traditional blend of 8 sacred aromatics including sandalwood, saffron, and camphor.',
+    poojaVidhiTe: 'అష్టగంధాన్ని గంగాజలంతో కలిపి స్వామివారికి తిలకం పెట్టండి.',
+    poojaVidhiEn: 'Mix a pinch of Astagandham with Gangajal and apply to deity idols after abhishekam.',
     category: 'daily-pooja',
     deities: ['all', 'venkateswara', 'shiva', 'hanuman'],
     occasions: ['nitya-pooja', 'ekadashi', 'satyanarayana-vratham'],
@@ -326,6 +369,8 @@ export const PRODUCTS: Product[] = [
     salePrice: 89,
     inStock: true,
     isShuddhaCertified: true,
+    hsnCode: '33074100',
+    gstRate: 5,
     rating: 4.7,
     reviewCount: 94,
     image: '/images/products/astagandham.jpg',
@@ -333,7 +378,7 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: '50 గ్రా.', labelEn: '50g Box', price: 120, salePrice: 89, inStock: true },
       { id: 'v2', labelTe: '100 గ్రా.', labelEn: '100g Box', price: 215, salePrice: 165, inStock: true },
     ],
-    searchKeywords: ['astagandham', 'chandan', 'tilak', 'అష్టగంధం', 'gandham'],
+    searchKeywords: ['astagandham', 'chandan', 'tilak', 'అష్టగంధం'],
   },
   {
     id: 'sdt-008',
@@ -341,14 +386,10 @@ export const PRODUCTS: Product[] = [
     sku: 'SDT-DP-008',
     nameTe: 'పవిత్ర గంగాజలం (హరిద్వార్)',
     nameEn: 'Pure Sacred Gangajal (Haridwar Sourced)',
-    descTe:
-      'హరిద్వార్ బ్రహ్మకుండ్ నుండి భక్తిశ్రద్ధలతో సేకరించి, శుభ్రంగా సీల్ చేసిన పవిత్ర గంగాజలం. కలశ స్థాపనకు, సంప్రోక్షణకు అత్యంత పవిత్రం.',
-    descEn:
-      'Hygienically sealed sacred Ganga water sourced from Haridwar. Essential for Kalasha Sthapana, abhishekam, and home purification (Samprokshana).',
-    poojaVidhiTe:
-      'పూజా జలంలో కొన్ని చుక్కల గంగాజలాన్ని కలిపి "గంగే చ యమునే చైవ" మంత్రం పఠిస్తూ పూజా ద్రవ్యాలపై ప్రోక్షణ చేయండి.',
-    poojaVidhiEn:
-      'Add a few drops of Gangajal to your copper panchapatra water and sprinkle gently over pooja items while chanting the Sapta Nadi invocation.',
+    descTe: 'హరిద్వార్ బ్రహ్మకుండ్ నుండి శుభ్రంగా సీల్ చేసిన పవిత్ర గంగాజలం.',
+    descEn: 'Hygienically sealed sacred Ganga water sourced from Haridwar for Kalasha Sthapana.',
+    poojaVidhiTe: 'పూజా జలంలో కొన్ని చుక్కల గంగాజలం కలిపి ప్రోక్షణ చేయండి.',
+    poojaVidhiEn: 'Add a few drops of Gangajal to your copper panchapatra water and sprinkle gently.',
     category: 'daily-pooja',
     deities: ['all', 'shiva', 'venkateswara'],
     occasions: ['nitya-pooja', 'gruhapravesham', 'satyanarayana-vratham', 'ekadashi'],
@@ -356,6 +397,8 @@ export const PRODUCTS: Product[] = [
     salePrice: 60,
     inStock: true,
     isShuddhaCertified: true,
+    hsnCode: '22019090',
+    gstRate: 5,
     rating: 4.9,
     reviewCount: 176,
     image: '/images/products/gangajal.jpg',
@@ -365,20 +408,20 @@ export const PRODUCTS: Product[] = [
     ],
     searchKeywords: ['gangajal', 'ganga water', 'theertham', 'గంగాజలం'],
   },
+
+  // =========================================================================
+  // 9–13: BRASS DIYAS & POOJA UTENSILS
+  // =========================================================================
   {
     id: 'sdt-009',
     slug: 'brass-kamakshi-deepam',
     sku: 'SDT-BU-009',
     nameTe: 'సంప్రదాయ ఇత్తడి కామాక్షి దీపం',
     nameEn: 'Traditional Brass Kamakshi Amman Deepam',
-    descTe:
-      'మందపాటి స్వచ్ఛమైన ఇత్తడితో గజలక్ష్మీ / కామాక్షి అమ్మవారి రూపంతో చెక్కిన సంప్రదాయ దీపం. ప్రతి తెలుగు ఇంట ఉండవలసిన మంగళ దీపం.',
-    descEn:
-      'Heavy-gauge solid brass Kamakshi Amman deepam with intricate Gajalakshmi carving—an auspicious centerpiece for every South Indian home mandir.',
-    poojaVidhiTe:
-      'దీపాన్ని శుభ్రం చేసి, పసుపు కుంకుమ బొట్లు పెట్టి, పుష్పాలతో అలంకరించి, తూర్పు ముఖంగా ఉంచి ఆవు నెయ్యి లేదా నువ్వుల నూనెతో వెలిగించండి.',
-    poojaVidhiEn:
-      'Apply turmeric and kumkum dots on the lamp, place fresh flowers at the base, and light with sesame oil or cow ghee facing East.',
+    descTe: 'మందపాటి స్వచ్ఛమైన ఇత్తడితో గజలక్ష్మీ రూపంతో చెక్కిన సంప్రదాయ దీపం.',
+    descEn: 'Heavy-gauge solid brass Kamakshi Amman deepam with intricate Gajalakshmi carving.',
+    poojaVidhiTe: 'దీపానికి పసుపు కుంకుమ బొట్లు పెట్టి తూర్పు ముఖంగా ఉంచి వెలిగించండి.',
+    poojaVidhiEn: 'Apply turmeric and kumkum dots on the lamp and light with cow ghee facing East.',
     category: 'brass-utensils',
     deities: ['lakshmi', 'durga', 'all'],
     occasions: ['nitya-pooja', 'varalakshmi-vratham', 'gruhapravesham', 'return-gifts'],
@@ -387,6 +430,8 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     isBestseller: true,
     isShuddhaCertified: true,
+    hsnCode: '74181021',
+    gstRate: 12,
     rating: 4.9,
     reviewCount: 245,
     image: '/images/products/brass-kamakshi-deepam.jpg',
@@ -394,7 +439,7 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: '4.5 అంగుళాలు', labelEn: '4.5 Inch (280g)', price: 799, salePrice: 599, inStock: true },
       { id: 'v2', labelTe: '6 అంగుళాలు', labelEn: '6 Inch (520g)', price: 1299, salePrice: 999, inStock: true },
     ],
-    searchKeywords: ['kamakshi deepam', 'brass diya', 'vilakku', 'దీపం', 'కామాక్షి దీపం'],
+    searchKeywords: ['kamakshi deepam', 'brass diya', 'vilakku', 'కామాక్షి దీపం'],
   },
   {
     id: 'sdt-010',
@@ -402,14 +447,10 @@ export const PRODUCTS: Product[] = [
     sku: 'SDT-BU-010',
     nameTe: 'శుద్ధ రాగి పంచపాత్ర & ఉద్ధరణి సెట్టు',
     nameEn: 'Pure Copper Panchapatra & Udharini Set',
-    descTe:
-      'ఆచమనం మరియు తీర్థ స్వీకరణ కోసం 100% స్వచ్ఛమైన రాగితో తయారు చేసిన పంచపాత్ర, ఉద్ధరణి మరియు చిన్న పళ్లెం సెట్టు.',
-    descEn:
-      '100% pure heavy copper Panchapatra tumbler, Udharini spoon, and base plate crafted for daily Achamanam and sacred Theertham offering.',
-    poojaVidhiTe:
-      'పూజకు ముందు శుద్ధ జలాన్ని రాగి పంచపాత్రలో పోసి, ఉద్ధరణితో మూడుసార్లు ఆచమనం ("ఓం కేశవాయ స్వాహా...") చేసి పూజ ప్రారంభించండి.',
-    poojaVidhiEn:
-      'Fill the copper vessel with clean water and perform Achamanam using the Udharini spoon before beginning daily Sandhyavandanam or Pooja.',
+    descTe: 'ఆచమనం మరియు తీర్థ స్వీకరణ కోసం 100% స్వచ్ఛమైన రాగి పంచపాత్ర సెట్టు.',
+    descEn: '100% pure heavy copper Panchapatra tumbler, Udharini spoon, and base plate.',
+    poojaVidhiTe: 'రాగి పంచపాత్రలో శుద్ధ జలం పోసి ఉద్ధరణితో ఆచమనం చేసి పూజ ప్రారంభించండి.',
+    poojaVidhiEn: 'Fill with clean water and perform Achamanam using the Udharini spoon before Pooja.',
     category: 'brass-utensils',
     deities: ['all', 'venkateswara', 'shiva'],
     occasions: ['nitya-pooja', 'satyanarayana-vratham', 'gruhapravesham'],
@@ -418,6 +459,8 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     isBestseller: true,
     isShuddhaCertified: true,
+    hsnCode: '74181022',
+    gstRate: 12,
     rating: 4.9,
     reviewCount: 184,
     image: '/images/products/copper-panchapatra.jpg',
@@ -425,22 +468,18 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: 'మధ్యస్థం (180 మి.లీ.)', labelEn: 'Medium (180ml)', price: 549, salePrice: 429, inStock: true },
       { id: 'v2', labelTe: 'పెద్దది (300 మి.లీ.)', labelEn: 'Large (300ml)', price: 749, salePrice: 599, inStock: true },
     ],
-    searchKeywords: ['panchapatra', 'udharini', 'copper', 'achamanam', 'రాగి పంచపాత్ర'],
+    searchKeywords: ['panchapatra', 'udharini', 'copper', 'రాగి పంచపాత్ర'],
   },
   {
     id: 'sdt-011',
     slug: 'brass-ashtalakshmi-kalash-lota',
     sku: 'SDT-BU-011',
-    nameTe: 'పురాతన ఇత్తడి అష్టలక్ష్మి కలశం (చెంబు)',
+    nameTe: 'పురాతన ఇత్తడి అష్టలక్ష్మి కలశం',
     nameEn: 'Antique Brass Ashtalakshmi Kalash (Lota)',
-    descTe:
-      'అష్టలక్ష్మి స్వరూపాలతో నగిషీ చెక్కిన అద్భుతమైన యాంటిక్ ఇత్తడి కలశం. వరలక్ష్మీ వ్రతం, గృహప్రవేశం మరియు కలశ స్థాపనకు అత్యంత శ్రేష్ఠం.',
-    descEn:
-      'Exquisitely embossed antique-finish solid brass Kalash featuring the Eight Forms of Goddess Lakshmi. Ideal for Varalakshmi Vratham and Gruhapravesham.',
-    poojaVidhiTe:
-      'కలశంలో శుద్ధ జలం, పసుపు, కుంకుమ, అక్షతలు, నాణెం వేసి, ఐదు మామిడి ఆకులు మరియు కొబ్బరికాయ ఉంచి లక్ష్మీ ఆవాహన చేయండి.',
-    poojaVidhiEn:
-      'Fill with pure water, turmeric, akshata, and a coin; crown with five mango leaves and a turmeric-smeared coconut for Kalasha Pooja.',
+    descTe: 'అష్టలక్ష్మి స్వరూపాలతో నగిషీ చెక్కిన యాంటిక్ ఇత్తడి కలశం.',
+    descEn: 'Exquisitely embossed antique-finish solid brass Kalash featuring the Eight Forms of Lakshmi.',
+    poojaVidhiTe: 'కలశంలో శుద్ధ జలం, మామిడి ఆకులు, కొబ్బరికాయ ఉంచి లక్ష్మీ ఆవాహన చేయండి.',
+    poojaVidhiEn: 'Fill with pure water, mango leaves, and a turmeric-smeared coconut for Kalasha Pooja.',
     category: 'brass-utensils',
     deities: ['lakshmi', 'durga', 'all'],
     occasions: ['varalakshmi-vratham', 'gruhapravesham', 'satyanarayana-vratham'],
@@ -448,6 +487,8 @@ export const PRODUCTS: Product[] = [
     salePrice: 1499,
     inStock: true,
     isShuddhaCertified: true,
+    hsnCode: '74181021',
+    gstRate: 12,
     rating: 4.9,
     reviewCount: 132,
     image: '/images/products/brass-ashtalakshmi-kalash.jpg',
@@ -455,7 +496,7 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: '5 అంగుళాలు', labelEn: '5 Inch (480g)', price: 1899, salePrice: 1499, inStock: true },
       { id: 'v2', labelTe: '6.5 అంగుళాలు', labelEn: '6.5 Inch (780g)', price: 2799, salePrice: 2299, inStock: true },
     ],
-    searchKeywords: ['kalash', 'ashtalakshmi', 'lota', 'brass kalash', 'కలశం', 'అష్టలక్ష్మి'],
+    searchKeywords: ['kalash', 'ashtalakshmi', 'lota', 'కలశం'],
   },
   {
     id: 'sdt-012',
@@ -463,14 +504,10 @@ export const PRODUCTS: Product[] = [
     sku: 'SDT-BU-012',
     nameTe: 'ఇత్తడి నక్షి పూజా పళ్లెం (థాలీ)',
     nameEn: 'Traditional Brass Nakshi Pooja Thali Plate',
-    descTe:
-      'ఆలయ శైలి నగిషీ చెక్కడంతో కూడిన మందపాటి ఇత్తడి పూజా పళ్లెం. హారతి, నైవేద్యం మరియు అర్చన సామగ్రిని అమర్చుకోవడానికి అనుకూలం.',
-    descEn:
-      'Temple-engraved heavy brass Nakshi Pooja Thali with raised rim, perfectly sized for arranging deepam, kumkum bowls, flowers, and naivedyam.',
-    poojaVidhiTe:
-      'పూజా పళ్లెంలో ముందుగా అక్షతలు చల్లి, ఆపై దీపం, కర్పూర హారతి, పసుపు-కుంకుమ గిన్నెలను క్రమపద్ధతిలో అమర్చండి.',
-    poojaVidhiEn:
-      'Sprinkle a few grains of turmeric akshata on the thali before placing your harathi lamp, kumkum katoris, and floral offerings.',
+    descTe: 'ఆలయ శైలి నగిషీ చెక్కడంతో కూడిన మందపాటి ఇత్తడి పూజా పళ్లెం.',
+    descEn: 'Temple-engraved heavy brass Nakshi Pooja Thali with raised rim.',
+    poojaVidhiTe: 'పూజా పళ్లెంలో అక్షతలు చల్లి దీపం, హారతి, పసుపు-కుంకుమ అమర్చండి.',
+    poojaVidhiEn: 'Sprinkle turmeric akshata on the thali before placing your harathi lamp and kumkum bowls.',
     category: 'brass-utensils',
     deities: ['all', 'lakshmi', 'ganesha'],
     occasions: ['nitya-pooja', 'varalakshmi-vratham', 'gruhapravesham', 'return-gifts'],
@@ -478,6 +515,8 @@ export const PRODUCTS: Product[] = [
     salePrice: 749,
     inStock: true,
     isShuddhaCertified: true,
+    hsnCode: '74181021',
+    gstRate: 12,
     rating: 4.8,
     reviewCount: 109,
     image: '/images/products/brass-nakshi-thali.jpg',
@@ -485,7 +524,7 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: '9 అంగుళాలు', labelEn: '9 Inch', price: 949, salePrice: 749, inStock: true },
       { id: 'v2', labelTe: '11 అంగుళాలు', labelEn: '11 Inch', price: 1399, salePrice: 1099, inStock: true },
     ],
-    searchKeywords: ['pooja thali', 'nakshi plate', 'brass plate', 'పూజా పళ్లెం'],
+    searchKeywords: ['pooja thali', 'nakshi plate', 'పూజా పళ్లెం'],
   },
   {
     id: 'sdt-013',
@@ -493,14 +532,10 @@ export const PRODUCTS: Product[] = [
     sku: 'SDT-BU-013',
     nameTe: 'ఇత్తడి గరుడ ఆలయ గంట',
     nameEn: 'Brass Garuda Temple Hand Bell (Ghanta)',
-    descTe:
-      'ఓంకార నాదాన్ని పోలిన మధురమైన, దీర్ఘమైన ధ్వనిని ఇచ్చే స్వచ్ఛమైన కంచు-ఇత్తడి గరుడ గంట. పూజా గదిలో ప్రతికూల శక్తిని తొలగిస్తుంది.',
-    descEn:
-      'Resonant bell-metal and brass hand bell crowned with Lord Garuda, crafted to emit a clear, lingering temple chime during harathi and naivedyam.',
-    poojaVidhiTe:
-      '"ఆగమార్థం తు దేవానాం గమనార్థం తు రక్షసాం" మంత్రాన్ని స్మరిస్తూ ఎడమ చేతితో గంటను మోగిస్తూ కుడి చేతితో హారతి ఇవ్వండి.',
-    poojaVidhiEn:
-      'Ring the bell gently with your left hand while offering Dhoop, Deepam, or Harathi with your right hand to invoke divine presence.',
+    descTe: 'మధురమైన ఓంకార నాదాన్ని ఇచ్చే స్వచ్ఛమైన కంచు-ఇత్తడి గరుడ గంట.',
+    descEn: 'Resonant bell-metal and brass hand bell crowned with Lord Garuda.',
+    poojaVidhiTe: 'ఎడమ చేతితో గంటను మోగిస్తూ కుడి చేతితో హారతి ఇవ్వండి.',
+    poojaVidhiEn: 'Ring the bell gently with your left hand while offering Harathi with your right hand.',
     category: 'brass-utensils',
     deities: ['all', 'venkateswara', 'shiva'],
     occasions: ['nitya-pooja', 'ekadashi', 'satyanarayana-vratham'],
@@ -508,6 +543,8 @@ export const PRODUCTS: Product[] = [
     salePrice: 449,
     inStock: true,
     isShuddhaCertified: true,
+    hsnCode: '83061000',
+    gstRate: 12,
     rating: 4.9,
     reviewCount: 151,
     image: '/images/products/brass-garuda-bell.jpg',
@@ -515,30 +552,33 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: '5.5 అంగుళాలు', labelEn: '5.5 Inch', price: 599, salePrice: 449, inStock: true },
       { id: 'v2', labelTe: '7 అంగుళాలు', labelEn: '7 Inch', price: 899, salePrice: 699, inStock: true },
     ],
-    searchKeywords: ['temple bell', 'garuda ghanta', 'pooja bell', 'గంట', 'గరుడ గంట'],
+    searchKeywords: ['temple bell', 'garuda ghanta', 'గంట'],
   },
+
+  // =========================================================================
+  // 14–17: TEMPLE-GRADE DEVOTIONAL IDOLS
+  // =========================================================================
   {
     id: 'sdt-014',
     slug: 'antique-brass-siddhi-vinayaka-idol',
     sku: 'SDT-ID-014',
     nameTe: 'పురాతన ఇత్తడి సిద్ధి వినాయక విగ్రహం',
     nameEn: 'Antique Brass Siddhi Vinayaka Idol (Home Mandir)',
-    descTe:
-      'దక్షిణ భారత శిల్పకళా శైలిలో చేతితో పోత పోసిన ఎడమ తొండం (వామావర్త) సిద్ధి వినాయక విగ్రహం. గృహ పూజకు అత్యంత శుభప్రదం.',
-    descEn:
-      'Hand-cast South Indian temple-style antique brass Ganesha with a left-curving trunk (Vamavarta), considered highly auspicious for home worship.',
-    poojaVidhiTe:
-      'ప్రతి బుధవారం మరియు సంకష్టహర చతుర్థి రోజున వినాయకునికి గరిక (దూర్వ) మరియు బెల్లం నైవేద్యం సమర్పించి అర్చించండి.',
-    poojaVidhiEn:
-      'Offer fresh Durva grass (Garika) and jaggery or modak every Wednesday and on Sankashti Chaturthi for obstacle-free beginnings.',
+    descTe: 'దక్షిణ భారత శిల్పకళా శైలిలో చేతితో పోత పోసిన సిద్ధి వినాయక విగ్రహం.',
+    descEn: 'Hand-cast South Indian temple-style antique brass Ganesha with left-curving trunk.',
+    poojaVidhiTe: 'సంకష్టహర చతుర్థి నాడు గరిక మరియు బెల్లం నైవేద్యం సమర్పించండి.',
+    poojaVidhiEn: 'Offer fresh Durva grass and jaggery on Wednesdays and Sankashti Chaturthi.',
     category: 'devotional-idols',
     deities: ['ganesha'],
-    occasions: ['nitya-pooja', 'gruhapravesham', 'ganapathi-homam'],
+    occasions: ['nitya-pooja', 'gruhapravesham', 'ganapathi-homam', 'elder-gifting'],
     price: 2899,
     salePrice: 2299,
     inStock: true,
     isBestseller: true,
     isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '83062910',
+    gstRate: 12,
     rating: 5.0,
     reviewCount: 164,
     image: '/images/products/brass-ganesha-idol.jpg',
@@ -546,30 +586,29 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: '5 అంగుళాలు', labelEn: '5 Inch', price: 2899, salePrice: 2299, inStock: true },
       { id: 'v2', labelTe: '8 అంగుళాలు', labelEn: '8 Inch', price: 5499, salePrice: 4499, inStock: true },
     ],
-    searchKeywords: ['ganesha idol', 'vinayaka murti', 'brass ganapathi', 'వినాయక విగ్రహం'],
+    searchKeywords: ['ganesha idol', 'vinayaka murti', 'వినాయక విగ్రహం'],
   },
   {
     id: 'sdt-015',
     slug: 'brass-sri-venkateswara-swamy-idol',
     sku: 'SDT-ID-015',
-    nameTe: 'ఇత్తడి శ్రీ వేంకటేశ్వర స్వామి (బాలాజీ) విగ్రహం',
+    nameTe: 'ఇత్తడి శ్రీ వేంకటేశ్వర స్వామి విగ్రహం',
     nameEn: 'Brass Sri Venkateswara Swamy (Tirupati Balaji) Idol',
-    descTe:
-      'శంఖు, చక్ర, అభయ, కటిహస్త ముద్రలతో ప్రభావళి సహితంగా రూపొందించిన దివ్య శ్రీ వేంకటేశ్వర స్వామి ఇత్తడి విగ్రహం.',
-    descEn:
-      'Intricately crafted solid brass Lord Venkateswara standing within an ornate Prabhavali arch, featuring Shankha, Chakra, and Abhaya Mudra.',
-    poojaVidhiTe:
-      'ప్రతి శనివారం మరియు ఏకాదశి నాడు స్వామివారికి తులసి దళాలతో అర్చన చేసి, "ఓం నమో వేంకటేశాయ" నామస్మరణ చేయండి.',
-    poojaVidhiEn:
-      'Adorn with fresh Tulasi leaves on Saturdays and Ekadashi while chanting "Om Namo Venkatesaya" and offering pure cow-ghee deepam.',
+    descTe: 'ప్రభావళి సహితంగా రూపొందించిన దివ్య శ్రీ వేంకటేశ్వర స్వామి ఇత్తడి విగ్రహం.',
+    descEn: 'Intricately crafted solid brass Lord Venkateswara standing within an ornate Prabhavali arch.',
+    poojaVidhiTe: 'ప్రతి శనివారం తులసి దళాలతో అర్చన చేసి "ఓం నమో వేంకటేశాయ" జపించండి.',
+    poojaVidhiEn: 'Adorn with fresh Tulasi leaves on Saturdays and Ekadashi while chanting Om Namo Venkatesaya.',
     category: 'devotional-idols',
     deities: ['venkateswara'],
-    occasions: ['nitya-pooja', 'ekadashi', 'gruhapravesham'],
+    occasions: ['nitya-pooja', 'ekadashi', 'gruhapravesham', 'elder-gifting'],
     price: 3599,
     salePrice: 2899,
     inStock: true,
     isBestseller: true,
     isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '83062910',
+    gstRate: 12,
     rating: 4.9,
     reviewCount: 141,
     image: '/images/products/brass-balaji-idol.jpg',
@@ -577,22 +616,18 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: '6 అంగుళాలు', labelEn: '6 Inch', price: 3599, salePrice: 2899, inStock: true },
       { id: 'v2', labelTe: '9 అంగుళాలు', labelEn: '9 Inch', price: 6299, salePrice: 5199, inStock: true },
     ],
-    searchKeywords: ['balaji idol', 'venkateswara swamy', 'tirupati', 'వేంకటేశ్వర విగ్రహం'],
+    searchKeywords: ['balaji idol', 'venkateswara swamy', 'వేంకటేశ్వర విగ్రహం'],
   },
   {
     id: 'sdt-016',
     slug: 'antique-brass-shiva-parivar-idol',
     sku: 'SDT-ID-016',
-    nameTe: 'పురాతన ఇత్తడి శివ పార్వతి (శివ పరివార్) విగ్రహం',
+    nameTe: 'పురాతన ఇత్తడి శివ పరివార్ విగ్రహం',
     nameEn: 'Antique Brass Shiva Parivar Sculpted Idol',
-    descTe:
-      'కైలాస నాథుడైన పరమశివుడు, పార్వతీ దేవి, వినాయకుడు మరియు కుమారస్వామి సమేతంగా ఉన్న సంపూర్ణ శివ పరివార్ విగ్రహం.',
-    descEn:
-      'Handcrafted temple-bronze finish idol depicting Lord Shiva, Goddess Parvati, Ganesha, and Kartikeya together—symbolizing family harmony.',
-    poojaVidhiTe:
-      'ప్రతి సోమవారం మరియు ప్రదోష వేళల్లో బిల్వ పత్రాలతో అర్చించి, "ఓం నమః శివాయ" పంచాక్షరీ జపం చేయడం అత్యంత ఫలప్రదం.',
-    poojaVidhiEn:
-      'Offer Bilva leaves and white flowers on Mondays and Pradosham evenings while chanting the Panchakshari mantra "Om Namah Shivaya".',
+    descTe: 'పరమశివుడు, పార్వతీ దేవి, వినాయకుడు, కుమారస్వామి సమేత శివ పరివార్ విగ్రహం.',
+    descEn: 'Handcrafted temple-bronze finish idol depicting Lord Shiva, Parvati, Ganesha, and Kartikeya.',
+    poojaVidhiTe: 'ప్రతి సోమవారం బిల్వ పత్రాలతో అర్చించి "ఓం నమః శివాయ" జపించండి.',
+    poojaVidhiEn: 'Offer Bilva leaves on Mondays and Pradosham evenings while chanting Om Namah Shivaya.',
     category: 'devotional-idols',
     deities: ['shiva'],
     occasions: ['nitya-pooja', 'gruhapravesham'],
@@ -600,6 +635,9 @@ export const PRODUCTS: Product[] = [
     salePrice: 3499,
     inStock: true,
     isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '83062910',
+    gstRate: 12,
     rating: 4.9,
     reviewCount: 88,
     image: '/images/products/brass-shiva-parivar.jpg',
@@ -607,7 +645,7 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: '6 అంగుళాలు', labelEn: '6 Inch', price: 4299, salePrice: 3499, inStock: true },
       { id: 'v2', labelTe: '8.5 అంగుళాలు', labelEn: '8.5 Inch', price: 6999, salePrice: 5799, inStock: true },
     ],
-    searchKeywords: ['shiva idol', 'shiva parivar', 'parvati', 'శివ విగ్రహం'],
+    searchKeywords: ['shiva idol', 'shiva parivar', 'శివ విగ్రహం'],
   },
   {
     id: 'sdt-017',
@@ -615,14 +653,10 @@ export const PRODUCTS: Product[] = [
     sku: 'SDT-ID-017',
     nameTe: 'ఇత్తడి పంచముఖ ఆంజనేయ స్వామి విగ్రహం',
     nameEn: 'Brass Panchamukha Hanuman Idol',
-    descTe:
-      'హనుమాన్, నరసింహ, గరుడ, వరాహ, హయగ్రీవ పంచముఖ రూపాలతో కూడిన శక్తివంతమైన ఇత్తడి విగ్రహం. భయ నివారణకు, గృహ రక్షణకు శ్రేష్ఠం.',
-    descEn:
-      'Detailed solid brass Panchamukha Anjaneya featuring the five sacred faces (Hanuman, Narasimha, Garuda, Varaha, Hayagriva) for protection and courage.',
-    poojaVidhiTe:
-      'ప్రతి మంగళవారం మరియు శనివారం సింధూరం, తమలపాకుల మాలతో పూజించి హనుమాన్ చాలీసా పారాయణం చేయండి.',
-    poojaVidhiEn:
-      'Apply orange sindoor, offer betel leaves on Tuesdays and Saturdays, and recite Hanuman Chalisa facing the idol.',
+    descTe: 'భయ నివారణకు, గృహ రక్షణకు శ్రేష్ఠమైన పంచముఖ ఆంజనేయ ఇత్తడి విగ్రహం.',
+    descEn: 'Detailed solid brass Panchamukha Anjaneya featuring the five sacred faces for protection.',
+    poojaVidhiTe: 'మంగళవారం, శనివారం సింధూరం సమర్పించి హనుమాన్ చాలీసా పారాయణం చేయండి.',
+    poojaVidhiEn: 'Apply orange sindoor on Tuesdays and Saturdays and recite Hanuman Chalisa.',
     category: 'devotional-idols',
     deities: ['hanuman'],
     occasions: ['nitya-pooja', 'gruhapravesham'],
@@ -630,6 +664,9 @@ export const PRODUCTS: Product[] = [
     salePrice: 2449,
     inStock: true,
     isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '83062910',
+    gstRate: 12,
     rating: 4.9,
     reviewCount: 103,
     image: '/images/products/brass-panchamukha-hanuman.jpg',
@@ -637,22 +674,22 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: '5.5 అంగుళాలు', labelEn: '5.5 Inch', price: 2999, salePrice: 2449, inStock: true },
       { id: 'v2', labelTe: '8 అంగుళాలు', labelEn: '8 Inch', price: 4899, salePrice: 3999, inStock: true },
     ],
-    searchKeywords: ['hanuman idol', 'panchamukha anjaneya', 'ఆంజనేయ విగ్రహం', 'హనుమాన్'],
+    searchKeywords: ['hanuman idol', 'panchamukha anjaneya', 'ఆంజనేయ విగ్రహం'],
   },
+
+  // =========================================================================
+  // 18–19: DEITY PHOTO FRAMES
+  // =========================================================================
   {
     id: 'sdt-018',
     slug: 'srinivasa-kalyanam-gold-foil-frame',
     sku: 'SDT-PF-018',
     nameTe: 'శ్రీనివాస కళ్యాణం బంగారు పూత ఫోటో ఫ్రేమ్',
     nameEn: 'Srinivasa Kalyanam Gold-Foil Carved Frame',
-    descTe:
-      'శ్రీదేవి భూదేవి సమేత శ్రీనివాస కళ్యాణ ఘట్టాన్ని టేకు రంగు నగిషీ ఫ్రేమ్ మరియు బంగారు ఎంబోసింగ్‌తో రూపొందించిన దివ్య చిత్రపటం.',
-    descEn:
-      'Sacred Srinivasa Kalyanam artwork finished in luminous gold-foil embossing inside a carved antique-teak border frame with protective glass.',
-    poojaVidhiTe:
-      'గృహ పూజా మందిరంలో తూర్పు లేదా ఉత్తర గోడపై అమర్చి, ప్రతిరోజూ పుష్పమాలతో అలంకరించడం వల్ల దాంపత్య సౌఖ్యం కలుగుతుంది.',
-    poojaVidhiEn:
-      'Mount on the East or North wall of your pooja room and adorn with jasmine or tulasi garlands for harmony and prosperity.',
+    descTe: 'టేకు రంగు నగిషీ ఫ్రేమ్ మరియు బంగారు ఎంబోసింగ్‌తో రూపొందించిన శ్రీనివాస కళ్యాణ చిత్రపటం.',
+    descEn: 'Sacred Srinivasa Kalyanam artwork finished in luminous gold-foil embossing inside a carved teak frame.',
+    poojaVidhiTe: 'గృహ పూజా మందిరంలో తూర్పు లేదా ఉత్తర గోడపై అమర్చి పుష్పమాలతో అలంకరించండి.',
+    poojaVidhiEn: 'Mount on the East or North wall of your pooja room and adorn with jasmine garlands.',
     category: 'photo-frames',
     deities: ['venkateswara', 'lakshmi'],
     occasions: ['nitya-pooja', 'gruhapravesham', 'return-gifts'],
@@ -660,6 +697,9 @@ export const PRODUCTS: Product[] = [
     salePrice: 549,
     inStock: true,
     isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '44140000',
+    gstRate: 12,
     rating: 4.8,
     reviewCount: 127,
     image: '/images/products/srinivasa-kalyanam-frame.jpg',
@@ -667,7 +707,7 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: '10 × 14 అంగుళాలు', labelEn: '10 × 14 Inch', price: 749, salePrice: 549, inStock: true },
       { id: 'v2', labelTe: '12 × 18 అంగుళాలు', labelEn: '12 × 18 Inch', price: 1199, salePrice: 899, inStock: true },
     ],
-    searchKeywords: ['srinivasa kalyanam', 'photo frame', 'balaji frame', 'ఫోటో ఫ్రేమ్'],
+    searchKeywords: ['srinivasa kalyanam', 'photo frame', 'ఫోటో ఫ్రేమ్'],
   },
   {
     id: 'sdt-019',
@@ -675,14 +715,10 @@ export const PRODUCTS: Product[] = [
     sku: 'SDT-PF-019',
     nameTe: 'అష్టలక్ష్మి & సిద్ధి వినాయక పూజా ఫ్రేమ్',
     nameEn: 'Ashtalakshmi & Ganesha Home Mandir Frame',
-    descTe:
-      'అష్టలక్ష్మీ స్వరూపాలు మరియు విఘ్నేశ్వరునితో కూడిన మ్యాట్-ఫినిష్ ఆలయ చిత్రపటం. కొత్త ఇల్లు మరియు వ్యాపార సంస్థలకు శుభప్రదం.',
-    descEn:
-      'Rich matte-finish devotional frame depicting the Eight Forms of Lakshmi with Lord Ganesha—perfect for home mandirs and business sanctuaries.',
-    poojaVidhiTe:
-      'ప్రతి శుక్రవారం చిత్రపటానికి గంధం, కుంకుమ బొట్లు పెట్టి, కమల పుష్పం లేదా మల్లెపూలతో అర్చించండి.',
-    poojaVidhiEn:
-      'Apply chandan and kumkum dots on the frame corners every Friday and offer lotus or jasmine flowers during evening prayers.',
+    descTe: 'అష్టలక్ష్మీ స్వరూపాలు మరియు విఘ్నేశ్వరునితో కూడిన ఆలయ చిత్రపటం.',
+    descEn: 'Rich matte-finish devotional frame depicting the Eight Forms of Lakshmi with Lord Ganesha.',
+    poojaVidhiTe: 'ప్రతి శుక్రవారం చిత్రపటానికి గంధం, కుంకుమ బొట్లు పెట్టండి.',
+    poojaVidhiEn: 'Apply chandan and kumkum dots on the frame corners every Friday.',
     category: 'photo-frames',
     deities: ['lakshmi', 'ganesha'],
     occasions: ['nitya-pooja', 'varalakshmi-vratham', 'gruhapravesham'],
@@ -690,6 +726,9 @@ export const PRODUCTS: Product[] = [
     salePrice: 449,
     inStock: true,
     isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '44140000',
+    gstRate: 12,
     rating: 4.8,
     reviewCount: 96,
     image: '/images/products/ashtalakshmi-frame.jpg',
@@ -697,22 +736,22 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: '8 × 12 అంగుళాలు', labelEn: '8 × 12 Inch', price: 599, salePrice: 449, inStock: true },
       { id: 'v2', labelTe: '10 × 14 అంగుళాలు', labelEn: '10 × 14 Inch', price: 849, salePrice: 649, inStock: true },
     ],
-    searchKeywords: ['ashtalakshmi frame', 'lakshmi photo', 'ganesha frame', 'అష్టలక్ష్మి ఫ్రేమ్'],
+    searchKeywords: ['ashtalakshmi frame', 'lakshmi photo', 'అష్టలక్ష్మి ఫ్రేమ్'],
   },
+
+  // =========================================================================
+  // 20–21: FRAGRANCES & DHOOP
+  // =========================================================================
   {
     id: 'sdt-020',
     slug: 'traditional-dasangam-dhoop-powder',
     sku: 'SDT-FD-020',
     nameTe: 'సంప్రదాయ దశాంగం ధూపం పొడి & కోన్లు',
     nameEn: 'Traditional Dasangam Dhoop Powder & Cones',
-    descTe:
-      'గుగ్గులు, సాంబ్రాణి, జటామాంసి, చందనం, తేనె తదితర 10 పవిత్ర వనమూలికలతో తయారు చేసిన ఆలయ స్థాయి దశాంగం ధూపం.',
-    descEn:
-      'Authentic 10-herb temple Dasangam blend crafted with Guggal, Sambrani, Jatamansi, Sandalwood, and natural resins for deep meditative fragrance.',
-    poojaVidhiTe:
-      'నిప్పులపై లేదా ధూప పాత్రలో ఒక చెంచా దశాంగం పొడి వేసి, ఆ పవిత్ర ధూపాన్ని స్వామివారికి మరియు ఇల్లంతా చూపించండి.',
-    poojaVidhiEn:
-      'Sprinkle one spoon of Dasangam onto glowing charcoal or light a cone during evening Sandhya and gently waft the smoke across your home.',
+    descTe: 'గుగ్గులు, సాంబ్రాణి, జటామాంసి, చందనం తదితర 10 పవిత్ర వనమూలికలతో చేసిన ధూపం.',
+    descEn: 'Authentic 10-herb temple Dasangam blend crafted with Guggal, Sambrani, and Sandalwood.',
+    poojaVidhiTe: 'ధూప పాత్రలో ఒక చెంచా దశాంగం వేసి స్వామివారికి ధూపం చూపించండి.',
+    poojaVidhiEn: 'Sprinkle one spoon of Dasangam onto glowing charcoal or light a cone during Sandhya.',
     category: 'fragrances-dhoop',
     deities: ['all', 'shiva', 'venkateswara', 'durga'],
     occasions: ['nitya-pooja', 'ekadashi', 'gruhapravesham'],
@@ -721,6 +760,8 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     isBestseller: true,
     isShuddhaCertified: true,
+    hsnCode: '33074100',
+    gstRate: 5,
     rating: 4.9,
     reviewCount: 204,
     image: '/images/products/dasangam-dhoop.jpg',
@@ -728,7 +769,7 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: '100 గ్రా. పొడి', labelEn: '100g Powder', price: 199, salePrice: 149, inStock: true },
       { id: 'v2', labelTe: '24 కోన్లు + స్టాండ్', labelEn: '24 Cones + Stand', price: 249, salePrice: 189, inStock: true },
     ],
-    searchKeywords: ['dasangam', 'dhoop', 'incense', 'దశాంగం', 'ధూపం'],
+    searchKeywords: ['dasangam', 'dhoop', 'incense', 'దశాంగం'],
   },
   {
     id: 'sdt-021',
@@ -736,14 +777,10 @@ export const PRODUCTS: Product[] = [
     sku: 'SDT-FD-021',
     nameTe: 'శుద్ధ సాంబ్రాణి ధూప కప్పులు',
     nameEn: 'Pure Sambrani Loban Dhoop Cups (Charcoal-Free)',
-    descTe:
-      'బొగ్గు లేని పంచగవ్య కప్పులలో స్వచ్ఛమైన కంప్యూటర్ సాంబ్రాణి మరియు గుగ్గులు నింపిన ధూప కప్పులు. క్షణాల్లో ఆలయ వాతావరణాన్ని సృష్టిస్తాయి.',
-    descEn:
-      'Charcoal-free herbal cups filled with pure Loban (Sambrani) and Guggal resin—easy to light and ideal for daily purification.',
-    poojaVidhiTe:
-      'కప్పు అంచును వెలిగించి, మంట ఆరిన తర్వాత ఇత్తడి హోల్డర్‌లో ఉంచి పూజ గది మరియు గృహ ద్వారం వద్ద ధూపం చూపండి.',
-    poojaVidhiEn:
-      'Light the rim of the cup, blow out the flame after 15 seconds, place on the included holder, and offer dhoop to the deities.',
+    descTe: 'బొగ్గు లేని పంచగవ్య కప్పులలో స్వచ్ఛమైన సాంబ్రాణి నింపిన ధూప కప్పులు.',
+    descEn: 'Charcoal-free herbal cups filled with pure Loban (Sambrani) and Guggal resin.',
+    poojaVidhiTe: 'కప్పు అంచును వెలిగించి పూజ గది మరియు గృహ ద్వారం వద్ద ధూపం చూపండి.',
+    poojaVidhiEn: 'Light the rim of the cup and offer purifying dhoop to the deities.',
     category: 'fragrances-dhoop',
     deities: ['all', 'durga', 'shiva', 'hanuman'],
     occasions: ['nitya-pooja', 'gruhapravesham', 'varalakshmi-vratham'],
@@ -751,6 +788,8 @@ export const PRODUCTS: Product[] = [
     salePrice: 175,
     inStock: true,
     isShuddhaCertified: true,
+    hsnCode: '33074100',
+    gstRate: 5,
     rating: 4.8,
     reviewCount: 179,
     image: '/images/products/sambrani-cups.jpg',
@@ -760,20 +799,20 @@ export const PRODUCTS: Product[] = [
     ],
     searchKeywords: ['sambrani', 'loban', 'dhoop cups', 'సాంబ్రాణి'],
   },
+
+  // =========================================================================
+  // 22–24: COMPLETE OCCASION & VRATHAM KITS
+  // =========================================================================
   {
     id: 'sdt-022',
     slug: 'satyanarayana-swamy-vratham-complete-kit',
     sku: 'SDT-VK-022',
     nameTe: 'సంపూర్ణ సత్యనారాయణ స్వామి వ్రత కిట్ (28 వస్తువులు)',
     nameEn: 'Complete Satyanarayana Swamy Vratham Kit (28 Items)',
-    descTe:
-      'శ్రీ సత్యనారాయణ స్వామి వ్రతానికి అవసరమైన పసుపు, కుంకుమ, అక్షతలు, కలశ వస్త్రం, జంధ్యం, కంకణాలు, పంచామృత సామగ్రి, కర్పూరం, అగరబత్తి, వ్రత కథా పుస్తకంతో కూడిన సంపూర్ణ పెట్టె.',
-    descEn:
-      'All-in-one 28-item ritual box curated by Vedic pandits for Sri Satyanarayana Swamy Vratham—includes pure samagri, kalasha vastram, sacred threads, and Telugu/English Vratha Katha booklet.',
-    poojaVidhiTe:
-      'పౌర్ణమి, ఏకాదశి లేదా శుభదినాల్లో సాయంత్రం ప్రదోష వేళ సకుటుంబంగా కలశ స్థాపన చేసి ఐదు అధ్యాయాల కథను భక్తితో పఠించండి.',
-    poojaVidhiEn:
-      'Perform on Purnima, Ekadashi, or auspicious days with family; establish the Kalasha, read all five chapters of the Vratha Katha, and distribute Sapada Bhakshya prasadam.',
+    descTe: 'శ్రీ సత్యనారాయణ స్వామి వ్రతానికి అవసరమైన 28 వస్తువులు మరియు వ్రత కథా పుస్తకంతో కూడిన సంపూర్ణ పెట్టె.',
+    descEn: 'All-in-one 28-item ritual box curated by Vedic pandits for Sri Satyanarayana Swamy Vratham.',
+    poojaVidhiTe: 'పౌర్ణమి లేదా ఏకాదశి నాడు సకుటుంబంగా కలశ స్థాపన చేసి కథను పఠించండి.',
+    poojaVidhiEn: 'Perform on Purnima or Ekadashi with family and read all five chapters of the Vratha Katha.',
     category: 'vratham-kits',
     deities: ['venkateswara', 'lakshmi', 'ganesha'],
     occasions: ['satyanarayana-vratham', 'gruhapravesham', 'ekadashi'],
@@ -782,6 +821,8 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     isBestseller: true,
     isShuddhaCertified: true,
+    hsnCode: '33074100',
+    gstRate: 5,
     rating: 5.0,
     reviewCount: 158,
     image: '/images/products/satyanarayana-kit.jpg',
@@ -789,7 +830,7 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: 'స్టాండర్డ్ కిట్ (28 వస్తువులు)', labelEn: 'Standard Kit (28 Items)', price: 1299, salePrice: 999, inStock: true },
       { id: 'v2', labelTe: 'ప్రీమియం + రాగి కలశం', labelEn: 'Premium + Copper Kalash', price: 1899, salePrice: 1499, inStock: true },
     ],
-    searchKeywords: ['satyanarayana vratham', 'pooja kit', 'vratham box', 'సత్యనారాయణ వ్రతం'],
+    searchKeywords: ['satyanarayana vratham', 'pooja kit', 'సత్యనారాయణ వ్రతం'],
   },
   {
     id: 'sdt-023',
@@ -797,14 +838,10 @@ export const PRODUCTS: Product[] = [
     sku: 'SDT-VK-023',
     nameTe: 'గృహప్రవేశం & గణపతి హోమ సంపూర్ణ కిట్ (36 వస్తువులు)',
     nameEn: 'Complete Gruhapravesham & Ganapathi Homam Kit (36 Items)',
-    descTe:
-      'కొత్త గృహప్రవేశం, వాస్తు పూజ మరియు గణపతి హోమానికి అవసరమైన హవన సామగ్రి, నవధాన్యాలు, ఆవు నెయ్యి, సమిధలు, పూర్ణాహుతి వస్త్రం, గుమ్మం తోరణంతో కూడిన సంపూర్ణ కిట్.',
-    descEn:
-      'Comprehensive 36-item Vedic kit for Housewarming (Gruhapravesham), Vastu Pooja, and Ganapathi Homam—complete with Navadhanyam, Samidha sticks, Poornahuti silk cloth, and pure cow ghee.',
-    poojaVidhiTe:
-      'పురోహితుల మార్గదర్శనంలో గృహ ప్రవేశ వేళ గణపతి పూజ, పుణ్యాహవాచనం మరియు నవగ్రహ శాంతి హోమంలో ఈ శుద్ధ సామగ్రిని వినియోగించండి.',
-    poojaVidhiEn:
-      'Hand this pre-sorted, labeled kit directly to your purohit for seamless Ganapathi Pooja, Punyahavachanam, Vastu Shanti, and Poornahuti.',
+    descTe: 'కొత్త గృహప్రవేశం, వాస్తు పూజ మరియు గణపతి హోమానికి అవసరమైన 36 వస్తువుల సంపూర్ణ కిట్.',
+    descEn: 'Comprehensive 36-item Vedic kit for Housewarming (Gruhapravesham), Vastu Pooja, and Ganapathi Homam.',
+    poojaVidhiTe: 'పురోహితుల మార్గదర్శనంలో గృహ ప్రవేశ వేళ ఈ శుద్ధ సామగ్రిని వినియోగించండి.',
+    poojaVidhiEn: 'Hand this pre-sorted, labeled kit directly to your purohit for seamless Vastu Shanti.',
     category: 'vratham-kits',
     deities: ['ganesha', 'lakshmi', 'all'],
     occasions: ['gruhapravesham', 'ganapathi-homam'],
@@ -812,13 +849,15 @@ export const PRODUCTS: Product[] = [
     salePrice: 1599,
     inStock: true,
     isShuddhaCertified: true,
+    hsnCode: '33074100',
+    gstRate: 5,
     rating: 4.9,
     reviewCount: 119,
     image: '/images/products/gruhapravesham-kit.jpg',
     variants: [
       { id: 'v1', labelTe: 'సంపూర్ణ కిట్ (36 వస్తువులు)', labelEn: 'Complete Kit (36 Items)', price: 1999, salePrice: 1599, inStock: true },
     ],
-    searchKeywords: ['gruhapravesham', 'ganapathi homam', 'housewarming kit', 'గృహప్రవేశం', 'గణపతి హోమం'],
+    searchKeywords: ['gruhapravesham', 'ganapathi homam', 'గృహప్రవేశం'],
   },
   {
     id: 'sdt-024',
@@ -826,14 +865,10 @@ export const PRODUCTS: Product[] = [
     sku: 'SDT-VK-024',
     nameTe: 'వరలక్ష్మీ వ్రతం & తాంబూలం గిఫ్ట్ సెట్టు',
     nameEn: 'Varalakshmi Vratham & Tambulam Return Gift Set',
-    descTe:
-      'ముత్తైదువులకు వాయనం ఇవ్వడానికి అందమైన పసుపు-కుంకుమ బరణి, గాజులు, తోరం దారాలు, అద్దం, దువ్వెన మరియు తాంబూలం సంచితో కూడిన శుభ గిఫ్ట్ సెట్టు.',
-    descEn:
-      'Graceful traditional Vayanam / Tambulam return gift pouch featuring brass-finish haldi-kumkum holder, sacred toram threads, mini mirror, and festive silk-blend potli.',
-    poojaVidhiTe:
-      'వరలక్ష్మీ వ్రతం, గౌరీ పూజ లేదా శుభకార్యాలలో ముత్తైదువులకు పండ్లు, తమలపాకులు, వక్కలతో కలిపి భక్తితో తాంబూలం సమర్పించండి.',
-    poojaVidhiEn:
-      'Pair with fresh betel leaves, areca nut, and seasonal fruit to present an auspicious Vayanam / Tambulam blessing to guests.',
+    descTe: 'ముత్తైదువులకు వాయనం ఇవ్వడానికి పసుపు-కుంకుమ బరణి, గాజులు, తోరం దారాలతో కూడిన గిఫ్ట్ సెట్టు.',
+    descEn: 'Graceful traditional Vayanam / Tambulam return gift pouch with brass haldi-kumkum holder.',
+    poojaVidhiTe: 'వరలక్ష్మీ వ్రతం లేదా శుభకార్యాలలో ముత్తైదువులకు భక్తితో తాంబూలం సమర్పించండి.',
+    poojaVidhiEn: 'Pair with betel leaves, areca nut, and seasonal fruit to present an auspicious Vayanam.',
     category: 'vratham-kits',
     deities: ['lakshmi', 'durga'],
     occasions: ['varalakshmi-vratham', 'return-gifts', 'gruhapravesham'],
@@ -841,6 +876,8 @@ export const PRODUCTS: Product[] = [
     salePrice: 449,
     inStock: true,
     isShuddhaCertified: true,
+    hsnCode: '33074100',
+    gstRate: 5,
     rating: 4.9,
     reviewCount: 138,
     image: '/images/products/tambulam-gift-set.jpg',
@@ -848,6 +885,948 @@ export const PRODUCTS: Product[] = [
       { id: 'v1', labelTe: '5 సెట్లు ప్యాక్', labelEn: 'Pack of 5 Sets', price: 599, salePrice: 449, inStock: true },
       { id: 'v2', labelTe: '10 సెట్లు ప్యాక్', labelEn: 'Pack of 10 Sets', price: 1099, salePrice: 849, inStock: true },
     ],
-    searchKeywords: ['tambulam', 'vayanam', 'return gifts', 'varalakshmi', 'తాంబూలం', 'వరలక్ష్మీ'],
+    searchKeywords: ['tambulam', 'vayanam', 'return gifts', 'తాంబూలం'],
+  },
+
+  // =========================================================================
+  // 25–33: ORGANIC & TRADITIONAL FOODS & SNACKS (సేంద్రియ & సంప్రదాయ ఆహారాలు)
+  // =========================================================================
+  {
+    id: 'sdt-025',
+    slug: 'traditional-minapa-sunnundalu-ghee',
+    sku: 'SDT-TF-025',
+    nameTe: 'దేశీ ఆవు నెయ్యి మినప సున్నుండలు',
+    nameEn: 'Traditional Bellam Minapa Sunnundalu (Pure Cow Ghee)',
+    descTe: 'మినప్పప్పు, తాటి బెల్లం మరియు స్వచ్ఛమైన దేశీ ఆవు నెయ్యితో ఇంట్లో చేసిన పోషకభరితమైన సున్నుండలు.',
+    descEn: 'Hand-rolled black-gram laddus roasted in pure Desi cow ghee and sweetened with organic jaggery. Zero preservatives.',
+    poojaVidhiTe: 'నైవేద్యానికి మరియు పిల్లలు, పెద్దలకు బలవర్ధకమైన సాత్విక ప్రసాదంగా శ్రేష్ఠం.',
+    poojaVidhiEn: 'Prepared in a sattvic kitchen without onion/garlic; ideal for Naivedyam and family nourishment.',
+    category: 'traditional-foods',
+    deities: ['all', 'ganesha', 'hanuman'],
+    occasions: ['nitya-pooja', 'return-gifts', 'elder-gifting'],
+    price: 420,
+    salePrice: 349,
+    inStock: true,
+    isBestseller: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '21069099',
+    gstRate: 5,
+    sattvicPureVeg: true,
+    shelfLife: '45 Days (Store in airtight brass/glass jar)',
+    ingredients: 'Organic Black Gram (Urad Dal), Palm/Cane Jaggery, A2 Desi Cow Ghee, Green Cardamom',
+    rating: 4.9,
+    reviewCount: 186,
+    image: '/images/products/sunnundalu.jpg',
+    variants: [
+      { id: 'v1', labelTe: '250 గ్రా.', labelEn: '250g Box', price: 420, salePrice: 349, inStock: true },
+      { id: 'v2', labelTe: '500 గ్రా.', labelEn: '500g Box', price: 790, salePrice: 649, inStock: true },
+      { id: 'v3', labelTe: '1 కిలో', labelEn: '1kg Family Pack', price: 1490, salePrice: 1249, inStock: true },
+    ],
+    searchKeywords: ['sunnundalu', 'urad laddu', 'telugu sweets', 'సున్నుండలు'],
+  },
+  {
+    id: 'sdt-026',
+    slug: 'atreyapuram-bellam-pootharekulu',
+    sku: 'SDT-TF-026',
+    nameTe: 'ఆత్రేయపురం బెల్లం & డ్రైఫ్రూట్ పూతరేకులు',
+    nameEn: 'Atreyapuram Bellam & Dry-Fruit Pootharekulu',
+    descTe: 'ఆత్రేయపురం సంప్రదాయ కళాకారులు స్వచ్ఛమైన బియ్యం పొరలు, బెల్లం, ఆవు నెయ్యి, జీడిపప్పుతో చుట్టిన అసలైన పూతరేకులు.',
+    descEn: 'Authentic paper-thin rice-starch sweets handcrafted in Atreyapuram with organic jaggery, pure ghee, and cashews.',
+    poojaVidhiTe: 'పండుగలు, శుభకార్యాలు మరియు పెద్దలకు భక్తితో ఇచ్చే మధుర కానుక.',
+    poojaVidhiEn: 'Festive Andhra delicacy ideal for Ugadi, Sankranti, and auspicious family gifting.',
+    category: 'traditional-foods',
+    deities: ['all', 'lakshmi'],
+    occasions: ['return-gifts', 'elder-gifting', 'gruhapravesham'],
+    price: 499,
+    salePrice: 399,
+    inStock: true,
+    isBestseller: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '21069099',
+    gstRate: 5,
+    sattvicPureVeg: true,
+    shelfLife: '30 Days',
+    ingredients: 'Rice Starch Sheets, Organic Jaggery, Pure Cow Ghee, Roasted Cashews & Almonds, Cardamom',
+    rating: 4.9,
+    reviewCount: 231,
+    image: '/images/products/pootharekulu.jpg',
+    variants: [
+      { id: 'v1', labelTe: '10 పీసులు', labelEn: 'Box of 10 Pcs', price: 499, salePrice: 399, inStock: true },
+      { id: 'v2', labelTe: '20 పీసులు', labelEn: 'Box of 20 Pcs', price: 949, salePrice: 749, inStock: true },
+    ],
+    searchKeywords: ['pootharekulu', 'atreyapuram', 'jaggery sweet', 'పూతరేకులు'],
+  },
+  {
+    id: 'sdt-027',
+    slug: 'traditional-bellam-ariselu',
+    sku: 'SDT-TF-027',
+    nameTe: 'సంప్రదాయ ఆవు నెయ్యి బెల్లం అరిసెలు',
+    nameEn: 'Traditional Ghee-Fried Bellam Ariselu',
+    descTe: 'కొత్త బియ్యం పిండి, పాత బెల్లం మరియు నువ్వులతో సంప్రదాయ పద్ధతిలో చేసిన మృదువైన అరిసెలు.',
+    descEn: 'Soft, fragrant festive Ariselu crafted from soaked raw rice flour, aged jaggery, sesame seeds, and pure ghee.',
+    poojaVidhiTe: 'సంక్రాంతి, దీపావళి మరియు నైవేద్య సమర్పణకు తెలుగు వారి ప్రియమైన ప్రసాదం.',
+    poojaVidhiEn: 'Classic Telugu festive naivedyam for Sankranti, Deepavali, and auspicious celebrations.',
+    category: 'traditional-foods',
+    deities: ['all', 'lakshmi', 'ganesha'],
+    occasions: ['nitya-pooja', 'return-gifts', 'varalakshmi-vratham'],
+    price: 390,
+    salePrice: 319,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '21069099',
+    gstRate: 5,
+    sattvicPureVeg: true,
+    shelfLife: '25 Days',
+    ingredients: 'Raw Rice Flour, Organic Jaggery, White Sesame Seeds, Pure Cow Ghee, Cardamom',
+    rating: 4.8,
+    reviewCount: 118,
+    image: '/images/products/bellam-ariselu.jpg',
+    variants: [
+      { id: 'v1', labelTe: '250 గ్రా.', labelEn: '250g', price: 390, salePrice: 319, inStock: true },
+      { id: 'v2', labelTe: '500 గ్రా.', labelEn: '500g', price: 720, salePrice: 599, inStock: true },
+    ],
+    searchKeywords: ['ariselu', 'bellam ariselu', 'sankranti sweet', 'అరిసెలు'],
+  },
+  {
+    id: 'sdt-028',
+    slug: 'organic-nuvvula-laddu-sesame',
+    sku: 'SDT-TF-028',
+    nameTe: 'సేంద్రియ బెల్లం నువ్వుల లడ్డు',
+    nameEn: 'Organic Bellam Nuvvula Laddu (Sesame Jaggery)',
+    descTe: 'వేయించిన నువ్వులు మరియు సేంద్రియ బెల్లంతో చేసిన ఐరన్-రిచ్ నువ్వుల లడ్డు.',
+    descEn: 'Crunchy, calcium-rich roasted white & black sesame laddus bound with pure organic jaggery.',
+    poojaVidhiTe: 'శనివారం నైవేద్యానికి మరియు పిల్లల ఆరోగ్యానికి ఎంతో మేలు చేసే సాత్విక ఆహారం.',
+    poojaVidhiEn: 'Pure-veg sattvic sweet ideal for Saturday offerings and daily energy.',
+    category: 'traditional-foods',
+    deities: ['all', 'hanuman'],
+    occasions: ['nitya-pooja', 'elder-gifting'],
+    price: 320,
+    salePrice: 259,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '21069099',
+    gstRate: 5,
+    sattvicPureVeg: true,
+    shelfLife: '60 Days',
+    ingredients: 'Unpolished Sesame Seeds, Organic Jaggery, Dry Ginger (Sonti), Cardamom',
+    rating: 4.8,
+    reviewCount: 97,
+    image: '/images/products/nuvvula-laddu.jpg',
+    variants: [
+      { id: 'v1', labelTe: '250 గ్రా.', labelEn: '250g', price: 320, salePrice: 259, inStock: true },
+      { id: 'v2', labelTe: '500 గ్రా.', labelEn: '500g', price: 599, salePrice: 489, inStock: true },
+    ],
+    searchKeywords: ['nuvvula laddu', 'til laddu', 'sesame laddu', 'నువ్వుల లడ్డు'],
+  },
+  {
+    id: 'sdt-029',
+    slug: 'crispy-bellam-gavvalu-snacks',
+    sku: 'SDT-TF-029',
+    nameTe: 'కరకరలాడే బెల్లం గవ్వలు',
+    nameEn: 'Crispy Homemade Bellam Gavvalu',
+    descTe: 'గోధుమ పిండి, బొంబాయి రవ్వ మరియు బెల్లం పాకంతో సంప్రదాయ పద్ధతిలో చేసిన గవ్వలు.',
+    descEn: 'Shell-shaped traditional Telugu crunchy sweet shells coated in pure organic jaggery syrup.',
+    poojaVidhiTe: 'పండుగ వేళల్లో పిల్లలకు, అతిథులకు ఆతిథ్యంగా వడ్డించే చిరుతిండి.',
+    poojaVidhiEn: 'Authentic homemade festive snack with zero refined sugar or artificial colors.',
+    category: 'traditional-foods',
+    deities: ['all'],
+    occasions: ['return-gifts', 'naming-ceremony'],
+    price: 299,
+    salePrice: 239,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '21069099',
+    gstRate: 5,
+    sattvicPureVeg: true,
+    shelfLife: '45 Days',
+    ingredients: 'Whole Wheat Flour, Semolina, Organic Jaggery, Pure Ghee, Cold-Pressed Groundnut Oil',
+    rating: 4.7,
+    reviewCount: 84,
+    image: '/images/products/bellam-gavvalu.jpg',
+    variants: [
+      { id: 'v1', labelTe: '250 గ్రా.', labelEn: '250g', price: 299, salePrice: 239, inStock: true },
+      { id: 'v2', labelTe: '500 గ్రా.', labelEn: '500g', price: 549, salePrice: 449, inStock: true },
+    ],
+    searchKeywords: ['gavvalu', 'bellam gavvalu', 'telugu snacks', 'గవ్వలు'],
+  },
+  {
+    id: 'sdt-030',
+    slug: 'sprouted-ragi-millet-health-malt',
+    sku: 'SDT-TF-030',
+    nameTe: 'మొలకెత్తిన రాగి & చిరుధాన్యాల మాల్ట్',
+    nameEn: 'Sprouted Ragi & Heritage Millet Health Malt',
+    descTe: 'మొలకెత్తిన రాగులు, సజ్జలు, జొన్నలు, బాదం మరియు యాలకులతో చేసిన పోషక పానీయ పొడి.',
+    descEn: 'Stone-ground sprouted finger millet, pearl millet, almonds, and cardamom—zero refined sugar.',
+    poojaVidhiTe: 'ఉదయం పూజ అనంతరం పెద్దలకు మరియు పిల్లలకు వెచ్చని పాలలో కలిపి ఇవ్వడానికి శ్రేష్ఠం.',
+    poojaVidhiEn: 'Wholesome sattvic morning nourishment for elders and growing children.',
+    category: 'traditional-foods',
+    deities: ['all'],
+    occasions: ['elder-gifting'],
+    price: 360,
+    salePrice: 289,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '11029090',
+    gstRate: 5,
+    sattvicPureVeg: true,
+    shelfLife: '6 Months',
+    ingredients: 'Sprouted Ragi, Jowar, Bajra, Almonds, Cashews, Green Cardamom',
+    rating: 4.9,
+    reviewCount: 112,
+    image: '/images/products/ragi-malt.jpg',
+    variants: [
+      { id: 'v1', labelTe: '250 గ్రా.', labelEn: '250g', price: 360, salePrice: 289, inStock: true },
+      { id: 'v2', labelTe: '500 గ్రా.', labelEn: '500g', price: 680, salePrice: 549, inStock: true },
+    ],
+    searchKeywords: ['ragi malt', 'millet malt', 'ragi java', 'రాగి మాల్ట్'],
+  },
+  {
+    id: 'sdt-031',
+    slug: 'andhra-avakaya-gongura-pickle-combo',
+    sku: 'SDT-TF-031',
+    nameTe: 'ఆంధ్ర ఆవకాయ & గోంగూర పచ్చడి (వెల్లుల్లి లేని సాత్వికం)',
+    nameEn: 'Traditional Andhra Avakaya & Gongura Pickle (No-Garlic Sattvic)',
+    descTe: 'గానుగ నువ్వుల నూనె, గుంటూరు మిరపకాయలు, ఆవపిండితో వెల్లుల్లి లేకుండా చేసిన సంప్రదాయ పచ్చడి.',
+    descEn: 'Sun-cured Andhra mango Avakaya & Gongura prepared in cold-pressed sesame oil without onion/garlic.',
+    poojaVidhiTe: 'వ్రతాలు మరియు ఉపవాస దినాల్లో కూడా స్వీకరించదగిన 100% సాత్విక ఊరగాయ.',
+    poojaVidhiEn: '100% sattvic no-garlic recipe crafted for traditional Brahmin & devotional households.',
+    category: 'traditional-foods',
+    deities: ['all'],
+    occasions: ['elder-gifting'],
+    price: 399,
+    salePrice: 329,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '20019000',
+    gstRate: 5,
+    sattvicPureVeg: true,
+    shelfLife: '9 Months',
+    ingredients: 'Raw Jalari Mango / Red Gongura, Cold-Pressed Sesame Oil, Mustard Powder, Fenugreek, Rock Salt',
+    rating: 4.9,
+    reviewCount: 154,
+    image: '/images/products/avakaya-pickle.jpg',
+    variants: [
+      { id: 'v1', labelTe: '300 గ్రా. ఆవకాయ', labelEn: '300g Avakaya', price: 399, salePrice: 329, inStock: true },
+      { id: 'v2', labelTe: '300 గ్రా. గోంగూర', labelEn: '300g Gongura', price: 399, salePrice: 329, inStock: true },
+      { id: 'v3', labelTe: 'కాంబో (2 × 300 గ్రా.)', labelEn: 'Combo (2 × 300g)', price: 749, salePrice: 599, inStock: true },
+    ],
+    searchKeywords: ['avakaya', 'gongura', 'andhra pickle', 'ఆవకాయ', 'గోంగూర'],
+  },
+  {
+    id: 'sdt-032',
+    slug: 'raw-forest-honey-srisailam',
+    sku: 'SDT-TF-032',
+    nameTe: 'శుద్ధ నల్లమల అడవి తేనె (పంచామృతం)',
+    nameEn: 'Raw Unprocessed Nallamala Forest Honey',
+    descTe: 'పంచామృత అభిషేకం మరియు నిత్య ఆరోగ్యం కోసం సేకరించిన 100% స్వచ్ఛమైన అడవి తేనె.',
+    descEn: 'Unheated, wild-harvested Nallamala forest honey—pure enough for Panchamrutha Abhishekam.',
+    poojaVidhiTe: 'శివ అభిషేకంలో మరియు సత్యనారాయణ వ్రత పంచామృతంలో వినియోగించడానికి శ్రేష్ఠం.',
+    poojaVidhiEn: 'Ideal for Rudrabhishekam Panchamrutha and daily Ayurvedic wellness.',
+    category: 'traditional-foods',
+    deities: ['all', 'shiva', 'venkateswara'],
+    occasions: ['nitya-pooja', 'satyanarayana-vratham', 'ekadashi'],
+    price: 450,
+    salePrice: 369,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '04090000',
+    gstRate: 5,
+    sattvicPureVeg: true,
+    shelfLife: '24 Months',
+    ingredients: '100% Raw Unprocessed Multi-Floral Forest Honey',
+    rating: 4.9,
+    reviewCount: 132,
+    image: '/images/products/forest-honey.jpg',
+    variants: [
+      { id: 'v1', labelTe: '250 గ్రా.', labelEn: '250g Glass Jar', price: 450, salePrice: 369, inStock: true },
+      { id: 'v2', labelTe: '500 గ్రా.', labelEn: '500g Glass Jar', price: 849, salePrice: 699, inStock: true },
+    ],
+    searchKeywords: ['honey', 'forest honey', 'panchamrutham', 'తేనె'],
+  },
+  {
+    id: 'sdt-033',
+    slug: 'wood-pressed-sesame-oil-ganuga',
+    sku: 'SDT-TF-033',
+    nameTe: 'కట్టె గానుగ నువ్వుల నూనె (వంట & దీపారాధన)',
+    nameEn: 'Wood-Pressed (Katte Ganuga) Pure Sesame Oil',
+    descTe: 'కట్టె గానుగలో చల్లగా తీసిన 100% స్వచ్ఛమైన నువ్వుల నూనె. వంటకు మరియు దీపారాధనకు అత్యుత్తమం.',
+    descEn: 'Cold-pressed in traditional wooden Ghani without chemicals; dual-purpose for cooking and deepam.',
+    poojaVidhiTe: 'శనివారం నాడు నువ్వుల నూనెతో దీపం వెలిగించడం శాస్త్రపరంగా విశేష ఫలితాన్ని ఇస్తుంది.',
+    poojaVidhiEn: 'Lighting a brass lamp with cold-pressed sesame oil on Saturdays invites serenity.',
+    category: 'traditional-foods',
+    deities: ['all', 'hanuman', 'shiva'],
+    occasions: ['nitya-pooja'],
+    price: 499,
+    salePrice: 419,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '15155091',
+    gstRate: 5,
+    sattvicPureVeg: true,
+    shelfLife: '12 Months',
+    ingredients: '100% Cold-Pressed Unroasted White & Black Sesame Seeds',
+    rating: 4.8,
+    reviewCount: 108,
+    image: '/images/products/wood-pressed-sesame-oil.jpg',
+    variants: [
+      { id: 'v1', labelTe: '500 మి.లీ.', labelEn: '500 ml', price: 499, salePrice: 419, inStock: true },
+      { id: 'v2', labelTe: '1 లీటరు', labelEn: '1 Litre', price: 949, salePrice: 799, inStock: true },
+    ],
+    searchKeywords: ['sesame oil', 'ganuga oil', 'nuvvula nune', 'నువ్వుల నూనె'],
+  },
+
+  // =========================================================================
+  // 34–37: TRADITIONAL SAREES & WOMEN'S WEAR (పట్టు చీరలు & సంప్రదాయ వస్త్రాలు)
+  // =========================================================================
+  {
+    id: 'sdt-034',
+    slug: 'kanchipuram-temple-zari-pattu-saree',
+    sku: 'SDT-WA-034',
+    nameTe: 'కంచి ఆలయ జరీ పట్టు చీర (కుంకుమ ఎరుపు)',
+    nameEn: 'Kanchipuram Temple-Border Pure Pattu Saree',
+    descTe: 'ఆలయ గోపురం డిజైన్ మరియు స్వచ్ఛమైన జరీ అంచుతో చేనేతలో నేసిన శుభప్రదమైన కంచి పట్టు చీర.',
+    descEn: 'Handloom Kanchipuram pure mulberry silk saree featuring classic temple-gopuram zari border and rich pallu.',
+    poojaVidhiTe: 'వరలక్ష్మీ వ్రతం, గృహప్రవేశం మరియు వివాహ శుభకార్యాలకు పవిత్ర వస్త్రధారణ.',
+    poojaVidhiEn: 'Timeless auspicious attire for Varalakshmi Vratham, Gruhapravesham, and temple weddings.',
+    category: 'womens-attire',
+    deities: ['lakshmi', 'durga'],
+    occasions: ['varalakshmi-vratham', 'gruhapravesham'],
+    price: 8999,
+    salePrice: 7499,
+    inStock: true,
+    isBestseller: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '50072090',
+    gstRate: 5,
+    genderAge: 'women',
+    fabric: 'Handloom Pure Mulberry Silk with Tested Zari',
+    washCare: 'Dry clean only. Refold every 3 months in breathable muslin cloth.',
+    rating: 5.0,
+    reviewCount: 74,
+    image: '/images/products/kanchipuram-pattu-saree.jpg',
+    variants: [
+      { id: 'v1', labelTe: 'ఫ్రీ సైజు (5.5 మీ + బ్లౌజ్)', labelEn: 'Free Size (5.5m + Blouse)', price: 8999, salePrice: 7499, inStock: true },
+    ],
+    searchKeywords: ['kanchipuram saree', 'pattu saree', 'silk saree', 'పట్టు చీర'],
+  },
+  {
+    id: 'sdt-035',
+    slug: 'gadwal-handloom-cotton-temple-saree',
+    sku: 'SDT-WA-035',
+    nameTe: 'గద్వాల్ చేనేత కాటన్ ఆలయ అంచు చీర',
+    nameEn: 'Gadwal Handloom Cotton Temple-Border Saree',
+    descTe: 'వేసవి మరియు నిత్య పూజలకు అనుకూలమైన తేలికపాటి గద్వాల్ కాటన్ చీర (కుంభం బార్డర్).',
+    descEn: 'Breathable handwoven Gadwal cotton saree with traditional Kuttu silk-zari temple border.',
+    poojaVidhiTe: 'నిత్య పూజ, ఏకాదశి వ్రతం మరియు ఆలయ దర్శనాలకు సౌకర్యవంతమైన వస్త్రం.',
+    poojaVidhiEn: 'Lightweight comfort for daily pooja, Ekadashi vratham, and temple visits.',
+    category: 'womens-attire',
+    deities: ['all', 'lakshmi'],
+    occasions: ['nitya-pooja', 'varalakshmi-vratham'],
+    price: 2899,
+    salePrice: 2399,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '52081190',
+    gstRate: 5,
+    genderAge: 'women',
+    fabric: 'Handloom Combed Cotton with Silk Zari Border',
+    washCare: 'Gentle cold hand wash separately in mild herbal detergent; dry in shade.',
+    rating: 4.9,
+    reviewCount: 89,
+    image: '/images/products/gadwal-cotton-saree.jpg',
+    variants: [
+      { id: 'v1', labelTe: 'ఫ్రీ సైజు (5.5 మీ + బ్లౌజ్)', labelEn: 'Free Size (5.5m + Blouse)', price: 2899, salePrice: 2399, inStock: true },
+    ],
+    searchKeywords: ['gadwal saree', 'cotton saree', 'temple saree', 'గద్వాల్ చీర'],
+  },
+  {
+    id: 'sdt-036',
+    slug: 'pochampally-ikat-festive-saree',
+    sku: 'SDT-WA-036',
+    nameTe: 'పోచంపల్లి ఇక్కత్ పట్టు-కాటన్ చీర',
+    nameEn: 'Pochampally Ikat Handloom Silk-Cotton Saree',
+    descTe: 'తెలంగాణ చేనేత వారసత్వానికి ప్రతీక అయిన పోచంపల్లి ఇక్కత్ చీర.',
+    descEn: 'Authentic geometric Pochampally Ikat woven in lustrous silk-cotton blend.',
+    poojaVidhiTe: 'పండుగలు మరియు శుభకార్యాలలో సంప్రదాయ సౌందర్యాన్ని పెంచే చీర.',
+    poojaVidhiEn: 'Celebrates Telangana handloom heritage for festivals and family gatherings.',
+    category: 'womens-attire',
+    deities: ['all'],
+    occasions: ['varalakshmi-vratham', 'return-gifts'],
+    price: 3499,
+    salePrice: 2799,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '50072090',
+    gstRate: 5,
+    genderAge: 'women',
+    fabric: 'Handloom Silk-Cotton Ikat',
+    washCare: 'Dry clean recommended for first 2 washes.',
+    rating: 4.8,
+    reviewCount: 63,
+    image: '/images/products/pochampally-ikat-saree.jpg',
+    variants: [
+      { id: 'v1', labelTe: 'ఫ్రీ సైజు', labelEn: 'Free Size (5.5m + Blouse)', price: 3499, salePrice: 2799, inStock: true },
+    ],
+    searchKeywords: ['pochampally', 'ikat saree', 'handloom saree', 'పోచంపల్లి'],
+  },
+  {
+    id: 'sdt-037',
+    slug: 'traditional-pattu-langa-voni-half-saree',
+    sku: 'SDT-WA-037',
+    nameTe: 'సంప్రదాయ పట్టు లంగా ఓణీ (హాఫ్ శారీ)',
+    nameEn: 'Traditional Pattu Langa Voni (Half-Saree Set)',
+    descTe: 'జరీ బూటీ లంగా, బ్లౌజ్ పీస్ మరియు ఆర్గాన్జా/పట్టు ఓణీతో కూడిన సంపూర్ణ సెట్.',
+    descEn: 'Unstitched/semi-stitched festive silk-blend Langa skirt, blouse fabric, and zari-border Voni dupatta.',
+    poojaVidhiTe: 'ఓణీల ఫంక్షన్, వ్రతాలు మరియు పండుగ వేడుకలకు అత్యంత శోభాయమానమైన వస్త్రం.',
+    poojaVidhiEn: 'Ideal for Half-Saree ceremonies, Navaratri, and festive celebrations.',
+    category: 'womens-attire',
+    deities: ['durga', 'lakshmi'],
+    occasions: ['varalakshmi-vratham', 'naming-ceremony'],
+    price: 3199,
+    salePrice: 2599,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '62041990',
+    gstRate: 5,
+    genderAge: 'women',
+    fabric: 'Art-Silk Zari Weave with Tissue Voni',
+    washCare: 'Dry clean only.',
+    rating: 4.9,
+    reviewCount: 72,
+    image: '/images/products/langa-voni-half-saree.jpg',
+    variants: [
+      { id: 'v1', labelTe: 'S / M (సెమీ-స్టిచ్డ్)', labelEn: 'S / M (Semi-Stitched)', price: 3199, salePrice: 2599, inStock: true },
+      { id: 'v2', labelTe: 'L / XL (సెమీ-స్టిచ్డ్)', labelEn: 'L / XL (Semi-Stitched)', price: 3199, salePrice: 2599, inStock: true },
+    ],
+    searchKeywords: ['langa voni', 'half saree', 'pavadai', 'లంగా ఓణీ'],
+  },
+
+  // =========================================================================
+  // 38–40: TRADITIONAL MEN'S WEAR (పురుషుల సంప్రదాయ వస్త్రాలు)
+  // =========================================================================
+  {
+    id: 'sdt-038',
+    slug: 'pure-cotton-pancha-angavastram-set',
+    sku: 'SDT-MA-038',
+    nameTe: 'శుద్ధ కాటన్ జరీ పంచె & అంగవస్త్రం సెట్',
+    nameEn: 'Pure Cotton Temple-Border Pancha (Dhoti) & Angavastram',
+    descTe: 'వేద పూజలు, హోమాలు మరియు ఆలయ దర్శనాలకు అనుకూలమైన స్వచ్ఛమైన కాటన్ పంచె మరియు అంగవస్త్రం.',
+    descEn: 'Crisp pure handloom cotton Pancha (4m) with matching Angavastram (2.2m) in antique gold zari border.',
+    poojaVidhiTe: 'నిత్య సంధ్యావందనం, సత్యనారాయణ వ్రతం మరియు గృహప్రవేశం సమయంలో శుద్ధ వస్త్రధారణ.',
+    poojaVidhiEn: 'Essential traditional attire for Sandhyavandanam, Homam, and temple visits.',
+    category: 'mens-attire',
+    deities: ['all', 'shiva', 'venkateswara'],
+    occasions: ['nitya-pooja', 'gruhapravesham', 'satyanarayana-vratham', 'ganapathi-homam'],
+    price: 1199,
+    salePrice: 899,
+    inStock: true,
+    isBestseller: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '52081190',
+    gstRate: 5,
+    genderAge: 'men',
+    fabric: '100% Pure Combed Handloom Cotton',
+    washCare: 'Gentle machine or hand wash in cold water; starch lightly if desired.',
+    rating: 4.9,
+    reviewCount: 146,
+    image: '/images/products/mens-pancha-angavastram.jpg',
+    variants: [
+      { id: 'v1', labelTe: 'క్రీమ్ & గోల్డ్ బార్డర్', labelEn: 'Cream & Gold Border', price: 1199, salePrice: 899, inStock: true },
+      { id: 'v2', labelTe: 'క్రీమ్ & మెరూన్ బార్డర్', labelEn: 'Cream & Maroon Border', price: 1199, salePrice: 899, inStock: true },
+    ],
+    searchKeywords: ['pancha', 'dhoti', 'angavastram', 'kanduva', 'పంచె'],
+  },
+  {
+    id: 'sdt-039',
+    slug: 'art-silk-temple-kanduva-uttariyam',
+    sku: 'SDT-MA-039',
+    nameTe: 'ఆలయ శైలి జరీ కండువా (ఉత్తరీయం)',
+    nameEn: 'Temple-Border Art-Silk Kanduva (Uttariyam)',
+    descTe: 'సన్మానాలు, పూజలు మరియు వివాహ వేడుకలకు శ్రేష్ఠమైన జరీ అంచు కండువా.',
+    descEn: 'Lustrous ivory & saffron temple-border Uttariyam stole for rituals, pujas, and honoring elders.',
+    poojaVidhiTe: 'పురోహితులకు దక్షిణతో పాటు, పెద్దలకు సన్మాన వస్త్రంగా సమర్పించడానికి అనుకూలం.',
+    poojaVidhiEn: 'Ideal for presenting to purohits, temple elders, and guests of honor.',
+    category: 'mens-attire',
+    deities: ['all'],
+    occasions: ['gruhapravesham', 'elder-gifting', 'return-gifts'],
+    price: 599,
+    salePrice: 449,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '62141090',
+    gstRate: 5,
+    genderAge: 'men',
+    fabric: 'Art-Silk with Woven Zari Border',
+    washCare: 'Hand wash gently in cold water.',
+    rating: 4.8,
+    reviewCount: 78,
+    image: '/images/products/mens-temple-kanduva.jpg',
+    variants: [
+      { id: 'v1', labelTe: '2.25 మీ. (స్టాండర్డ్)', labelEn: '2.25m Standard', price: 599, salePrice: 449, inStock: true },
+    ],
+    searchKeywords: ['kanduva', 'uttariyam', 'shawl', 'కండువా'],
+  },
+  {
+    id: 'sdt-040',
+    slug: 'mens-festive-cotton-silk-kurta-set',
+    sku: 'SDT-MA-040',
+    nameTe: 'పురుషుల పండుగ కాటన్-సిల్క్ కుర్తా పైజామా',
+    nameEn: 'Men’s Festive Cotton-Silk Kurta & Dhoti/Pajama Set',
+    descTe: 'నెహ్రూ కాలర్ మరియు జరీ పైపింగ్‌తో కూడిన సౌకర్యవంతమైన పండుగ కుర్తా సెట్.',
+    descEn: 'Comfortable breathable cotton-silk kurta with subtle zari placket paired with matching bottom.',
+    poojaVidhiTe: 'దీపావళి, ఉగాది మరియు గృహప్రవేశ వేడుకలకు హుందాగా ఉండే సంప్రదాయ దుస్తులు.',
+    poojaVidhiEn: 'Dignified festive wear for Diwali, Ugadi, and family ceremonies.',
+    category: 'mens-attire',
+    deities: ['all'],
+    occasions: ['gruhapravesham', 'satyanarayana-vratham'],
+    price: 1899,
+    salePrice: 1499,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '62052000',
+    gstRate: 5,
+    genderAge: 'men',
+    fabric: 'Cotton-Silk Blend',
+    washCare: 'Cold hand wash or dry clean.',
+    rating: 4.8,
+    reviewCount: 64,
+    image: '/images/products/mens-festive-kurta.jpg',
+    variants: [
+      { id: 'v1', labelTe: 'M (38)', labelEn: 'Size M (38)', price: 1899, salePrice: 1499, inStock: true },
+      { id: 'v2', labelTe: 'L (40)', labelEn: 'Size L (40)', price: 1899, salePrice: 1499, inStock: true },
+      { id: 'v3', labelTe: 'XL (42)', labelEn: 'Size XL (42)', price: 1899, salePrice: 1499, inStock: true },
+      { id: 'v4', labelTe: 'XXL (44)', labelEn: 'Size XXL (44)', price: 1899, salePrice: 1499, inStock: true },
+    ],
+    searchKeywords: ['kurta', 'mens kurta', 'festive wear', 'కుర్తా'],
+  },
+
+  // =========================================================================
+  // 41–42: TRADITIONAL KIDS WEAR (పిల్లల సంప్రదాయ వస్త్రాలు)
+  // =========================================================================
+  {
+    id: 'sdt-041',
+    slug: 'girls-pattu-pavadai-langa-jacket',
+    sku: 'SDT-KA-041',
+    nameTe: 'బాలికల పట్టు పావడై (లంగా జాకెట్) సెట్',
+    nameEn: 'Girls Traditional Pattu Pavadai (Langa & Jacket Set)',
+    descTe: 'మృదువైన కాటన్ లైనింగ్ మరియు బంగారు జరీ అంచుతో పిల్లలకు సౌకర్యవంతంగా ఉండే పట్టు లంగా జాకెట్.',
+    descEn: 'Soft-lined traditional South Indian silk-blend Langa & Blouse set crafted for delicate skin.',
+    poojaVidhiTe: 'నామకరణం, పుట్టినరోజు మరియు వరలక్ష్మీ వ్రతం రోజున చిన్నారులకు వేసే మంగళకర వస్త్రం.',
+    poojaVidhiEn: 'Adorable festive attire for naming ceremonies, birthdays, and temple visits.',
+    category: 'kids-attire',
+    deities: ['lakshmi', 'durga'],
+    occasions: ['naming-ceremony', 'varalakshmi-vratham'],
+    price: 1499,
+    salePrice: 1199,
+    inStock: true,
+    isBestseller: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '62041990',
+    gstRate: 5,
+    genderAge: 'girls',
+    fabric: 'Art-Silk with 100% Soft Cotton Inner Lining',
+    washCare: 'Dry clean or gentle cold wash.',
+    rating: 4.9,
+    reviewCount: 92,
+    image: '/images/products/girls-pattu-pavadai.jpg',
+    variants: [
+      { id: 'v1', labelTe: '2–3 ఏళ్లు', labelEn: '2–3 Years', price: 1499, salePrice: 1199, inStock: true },
+      { id: 'v2', labelTe: '4–6 ఏళ్లు', labelEn: '4–6 Years', price: 1699, salePrice: 1349, inStock: true },
+      { id: 'v3', labelTe: '7–10 ఏళ్లు', labelEn: '7–10 Years', price: 1899, salePrice: 1499, inStock: true },
+    ],
+    searchKeywords: ['pattu pavadai', 'girls langa', 'kids wear', 'పట్టు పావడై'],
+  },
+  {
+    id: 'sdt-042',
+    slug: 'boys-pattu-dhoti-kurta-set',
+    sku: 'SDT-KA-042',
+    nameTe: 'బాలుర పట్టు ధోతీ & కుర్తా (ఉపనయనం/పండుగ సెట్)',
+    nameEn: 'Boys Traditional Pattu Dhoti, Kurta & Angavastram Set',
+    descTe: 'ఎలాస్టిక్ వెల్క్రో ధోతీతో పిల్లలకు వేసుకోవడానికి ఎంతో సులభంగా ఉండే పట్టు ధోతీ కుర్తా సెట్.',
+    descEn: 'Easy-wear stitched dhoti + full-sleeve kurta + matching angavastram for Upanayanam & festivals.',
+    poojaVidhiTe: 'ఉపనయనం, అన్నప్రాశన మరియు పండుగ వేడుకలలో చిన్నారులకు సంప్రదాయ వస్త్రధారణ.',
+    poojaVidhiEn: 'Hassle-free stitched dhoti comfort for Upanayanam, Annaprasana, and festivals.',
+    category: 'kids-attire',
+    deities: ['ganesha'],
+    occasions: ['naming-ceremony', 'gruhapravesham'],
+    price: 1399,
+    salePrice: 1099,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '62032900',
+    gstRate: 5,
+    genderAge: 'boys',
+    fabric: 'Soft Cotton-Silk Blend',
+    washCare: 'Gentle cold hand wash.',
+    rating: 4.9,
+    reviewCount: 77,
+    image: '/images/products/boys-pattu-dhoti-kurta.jpg',
+    variants: [
+      { id: 'v1', labelTe: '2–3 ఏళ్లు', labelEn: '2–3 Years', price: 1399, salePrice: 1099, inStock: true },
+      { id: 'v2', labelTe: '5–7 ఏళ్లు', labelEn: '5–7 Years', price: 1599, salePrice: 1249, inStock: true },
+      { id: 'v3', labelTe: '8–12 ఏళ్లు', labelEn: '8–12 Years', price: 1799, salePrice: 1399, inStock: true },
+    ],
+    searchKeywords: ['boys dhoti', 'kids kurta', 'upanayanam', 'బాలుర ధోతీ'],
+  },
+
+  // =========================================================================
+  // 43–46: TRADITIONAL INDIAN KIDS TOYS (సంప్రదాయ పిల్లల బొమ్మలు)
+  // =========================================================================
+  {
+    id: 'sdt-043',
+    slug: 'kondapalli-wooden-dasavataram-set',
+    sku: 'SDT-KT-043',
+    nameTe: 'కొండపల్లి కొయ్య దశావతారం బొమ్మల సెట్',
+    nameEn: 'Kondapalli Hand-Carved Wooden Dasavataram Set',
+    descTe: 'ఆంధ్రప్రదేశ్ కొండపల్లి కళాకారులు తెల్ల పొణికి కర్రతో సహజ రంగులతో చేసిన 10 దశావతార బొమ్మలు.',
+    descEn: 'GI-tagged Kondapalli wooden figurines depicting the Ten Avatars of Lord Vishnu, painted with natural dyes.',
+    poojaVidhiTe: 'దసరా బొమ్మల కొలువులో మరియు పిల్లలకు పురాణ కథలు చెప్పడానికి అద్భుతమైన బహుమతి.',
+    poojaVidhiEn: 'Cherished for Navaratri Bommala Koluvu displays and teaching Dashavatara stories to kids.',
+    category: 'kids-toys',
+    deities: ['venkateswara'],
+    occasions: ['naming-ceremony', 'return-gifts'],
+    price: 1699,
+    salePrice: 1399,
+    inStock: true,
+    isBestseller: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '95030090',
+    gstRate: 12,
+    craftOrigin: 'Kondapalli, Andhra Pradesh (GI Craft)',
+    ageGroup: '3+ Years',
+    rating: 5.0,
+    reviewCount: 114,
+    image: '/images/products/kondapalli-dasavataram.jpg',
+    variants: [
+      { id: 'v1', labelTe: '10 బొమ్మల సెట్ (4 అం.)', labelEn: '10-Piece Set (4 Inch)', price: 1699, salePrice: 1399, inStock: true },
+    ],
+    searchKeywords: ['kondapalli toys', 'dasavataram', 'wooden toys', 'కొండపల్లి బొమ్మలు'],
+  },
+  {
+    id: 'sdt-044',
+    slug: 'etikoppaka-natural-lacquer-toy-set',
+    sku: 'SDT-KT-044',
+    nameTe: 'ఏటికొప్పాక సహజ లక్క కొయ్య బొమ్మల సెట్',
+    nameEn: 'Etikoppaka Natural-Lacquer Wooden Toy Set (Non-Toxic)',
+    descTe: 'పసుపు, కుంకుమ, కరక్కాయ వంటి సహజ వనమూలిక రంగులతో చేసిన పిల్లల సురక్షిత బొమ్మలు.',
+    descEn: 'Smooth rounded Ankudu wood toys finished with vegetable-dye natural lacquer—100% child-safe.',
+    poojaVidhiTe: 'ప్లాస్టిక్ లేని భారతీయ సంప్రదాయ ఆటబొమ్మలు—పుట్టినరోజు కానుకలకు శ్రేష్ఠం.',
+    poojaVidhiEn: '100% plastic-free, non-toxic natural wood & botanical dyes.',
+    category: 'kids-toys',
+    deities: ['all'],
+    occasions: ['naming-ceremony', 'return-gifts'],
+    price: 799,
+    salePrice: 629,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '95030090',
+    gstRate: 12,
+    craftOrigin: 'Etikoppaka, Andhra Pradesh (GI Craft)',
+    ageGroup: '3+ Years',
+    rating: 4.9,
+    reviewCount: 86,
+    image: '/images/products/etikoppaka-lacquer-toys.jpg',
+    variants: [
+      { id: 'v1', labelTe: '6 బొమ్మల సెట్', labelEn: '6-Piece Village & Kitchen Set', price: 799, salePrice: 629, inStock: true },
+    ],
+    searchKeywords: ['etikoppaka', 'wooden toys', 'non toxic toys', 'ఏటికొప్పాక'],
+  },
+  {
+    id: 'sdt-045',
+    slug: 'channapatna-wooden-rattles-bongaralu',
+    sku: 'SDT-KT-045',
+    nameTe: 'చెన్నపట్నం కొయ్య బొంగరాలు & గిలకలు',
+    nameEn: 'Channapatna Wooden Spinning Tops (Bongaralu) & Rattles',
+    descTe: 'సహజ రంగులతో చేసిన 4 సంప్రదాయ బొంగరాలు మరియు శిశు గిలకల సెట్.',
+    descEn: 'Hand-turned ivory-wood spinning tops and baby rattles coated in safe natural lac.',
+    poojaVidhiTe: 'పిల్లల చేతి నైపుణ్యం మరియు ఏకాగ్రతను పెంచే సంప్రదాయ క్రీడా వస్తువులు.',
+    poojaVidhiEn: 'Screen-free motor-skill play rooted in Indian toy heritage.',
+    category: 'kids-toys',
+    deities: ['all'],
+    occasions: ['naming-ceremony', 'return-gifts'],
+    price: 549,
+    salePrice: 429,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '95030090',
+    gstRate: 12,
+    craftOrigin: 'Channapatna, Karnataka (GI Craft)',
+    ageGroup: '3+ Years',
+    rating: 4.8,
+    reviewCount: 67,
+    image: '/images/products/channapatna-rattles.jpg',
+    variants: [
+      { id: 'v1', labelTe: '5 పీసుల సెట్', labelEn: 'Pack of 5', price: 549, salePrice: 429, inStock: true },
+    ],
+    searchKeywords: ['channapatna', 'bongaralu', 'spinning tops', 'బొంగరాలు'],
+  },
+  {
+    id: 'sdt-046',
+    slug: 'ashtachamma-vaikunthapali-wooden-board',
+    sku: 'SDT-KT-046',
+    nameTe: 'అష్టాచెమ్మా & వైకుంఠపాళి టేకు చెక్క బోర్డు గేమ్',
+    nameEn: 'Ashtachamma & Vaikunthapali Heritage Wooden Board Game',
+    descTe: 'అమ్మమ్మల నాటి అష్టాచెమ్మా, వైకుంఠపాళి ఆటలు మరియు గవ్వలతో కూడిన డబుల్-సైడ్ చెక్క బోర్డు.',
+    descEn: 'Double-sided handcrafted wooden board featuring Ashtachamma & Paramapada Sopanam with cowrie shells.',
+    poojaVidhiTe: 'కుటుంబ సభ్యులందరూ కలిసి ఏకాదశి జాగరణలో లేదా సాయంత్రం ఆడుకునే ఆధ్యాత్మిక ఆట.',
+    poojaVidhiEn: 'Brings grandparents and kids together for screen-free traditional family evenings.',
+    category: 'kids-toys',
+    deities: ['all'],
+    occasions: ['ekadashi', 'elder-gifting', 'return-gifts'],
+    price: 999,
+    salePrice: 799,
+    inStock: true,
+    isBestseller: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '95049090',
+    gstRate: 12,
+    craftOrigin: 'Handcrafted South Indian Teak',
+    ageGroup: '5+ Years',
+    rating: 4.9,
+    reviewCount: 129,
+    image: '/images/products/ashtachamma-board-game.jpg',
+    variants: [
+      { id: 'v1', labelTe: '12 × 12 అంగుళాల బోర్డు', labelEn: '12 × 12 Inch + Cowrie Shells', price: 999, salePrice: 799, inStock: true },
+    ],
+    searchKeywords: ['ashtachamma', 'vaikunthapali', 'board game', 'అష్టాచెమ్మా'],
+  },
+
+  // =========================================================================
+  // 47–49: KIDS MYTHOLOGY & MORAL STORY BOOKS (పిల్లల పురాణ & నీతి కథల పుస్తకాలు)
+  // =========================================================================
+  {
+    id: 'sdt-047',
+    slug: 'illustrated-bala-ramayana-kids-book',
+    sku: 'SDT-KB-047',
+    nameTe: 'పిల్లల చిత్రసహిత బాల రామాయణం',
+    nameEn: 'Illustrated Bala Ramayana for Kids (Hardcover)',
+    descTe: 'రంగుల చిత్రాలతో, సులభమైన భాషలో శ్రీరాముని ఆదర్శ జీవితాన్ని పిల్లలకు వివరించే పుస్తకం.',
+    descEn: 'Richly illustrated hardcover retelling of Sri Rama’s virtues, courage, and dharma for young readers.',
+    poojaVidhiTe: 'ప్రతి రోజు రాత్రి పడుకునే ముందు పిల్లలకు ఒక అధ్యాయం చదివి వినిపించడానికి శ్రేష్ఠం.',
+    poojaVidhiEn: 'Inspires truthfulness, respect for parents, and courage in children.',
+    category: 'kids-books',
+    deities: ['hanuman', 'venkateswara'],
+    occasions: ['naming-ceremony', 'return-gifts'],
+    price: 399,
+    salePrice: 299,
+    inStock: true,
+    isBestseller: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '49011010',
+    gstRate: 0,
+    ageGroup: '4–10 Years',
+    bookLanguage: 'Bilingual',
+    pageCount: 128,
+    binding: 'Hardcover',
+    sampleExcerpt:
+      'Long ago in Ayodhya, young Rama taught us that keeping one’s word and respecting elders is greater than any crown...',
+    rating: 4.9,
+    reviewCount: 142,
+    image: '/images/products/kids-ramayana-book.jpg',
+    variants: [
+      { id: 'v1', labelTe: 'తెలుగు + English (ద్విభాషా)', labelEn: 'Bilingual Hardcover', price: 399, salePrice: 299, inStock: true },
+      { id: 'v2', labelTe: 'తెలుగు ఎడిషన్', labelEn: 'Telugu Hardcover', price: 349, salePrice: 269, inStock: true },
+    ],
+    searchKeywords: ['ramayana kids', 'story book', 'kids books', 'బాల రామాయణం'],
+  },
+  {
+    id: 'sdt-048',
+    slug: 'mahabharata-prahlada-dhruva-tales-book',
+    sku: 'SDT-KB-048',
+    nameTe: 'బాల భాగవతం (ప్రహ్లాద, ధ్రువ & కృష్ణ లీలలు)',
+    nameEn: 'Bala Bhagavatam: Prahlada, Dhruva & Krishna Tales',
+    descTe: 'భక్త ప్రహ్లాదుడు, ధ్రువుడు మరియు బాలకృష్ణుని లీలలను పిల్లలకు ఆకట్టుకునేలా అందించే పుస్తకం.',
+    descEn: 'Illustrated tales of unwavering devotion—Prahlada, Dhruva, and Little Krishna’s leelas.',
+    poojaVidhiTe: 'పిల్లల్లో భక్తి, ఆత్మవిశ్వాసం మరియు సత్యనిష్ఠను పెంపొందించే కథల సంపుటి.',
+    poojaVidhiEn: 'Cultivates inner confidence, devotion, and kindness in young minds.',
+    category: 'kids-books',
+    deities: ['venkateswara', 'ganesha'],
+    occasions: ['naming-ceremony', 'return-gifts'],
+    price: 349,
+    salePrice: 259,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '49011010',
+    gstRate: 0,
+    ageGroup: '5–12 Years',
+    bookLanguage: 'Telugu',
+    pageCount: 112,
+    binding: 'Paperback',
+    sampleExcerpt:
+      'చిన్నారి ప్రహ్లాదుడు నిర్భయంగా "నారాయణుడే అంతటా ఉన్నాడు" అని పలికిన శుభ కథ...',
+    rating: 4.9,
+    reviewCount: 98,
+    image: '/images/products/kids-mahabharata-book.jpg',
+    variants: [
+      { id: 'v1', labelTe: 'తెలుగు పేపర్‌బ్యాక్', labelEn: 'Telugu Paperback', price: 349, salePrice: 259, inStock: true },
+    ],
+    searchKeywords: ['bhagavatam', 'prahlada', 'dhruva', 'బాల భాగవతం'],
+  },
+  {
+    id: 'sdt-049',
+    slug: 'panchatantra-tenali-rama-moral-stories',
+    sku: 'SDT-KB-049',
+    nameTe: 'పంచతంత్ర & తెనాలి రామకృష్ణ నీతి కథలు',
+    nameEn: 'Panchatantra & Tenali Rama Moral Stories (With Activities)',
+    descTe: 'సమయస్ఫూర్తి, వివేకం మరియు నీతిని బోధించే పంచతంత్ర & తెనాలి రామలింగని కథల పుస్తకం.',
+    descEn: 'Witty wisdom tales from Panchatantra and Tenali Rama paired with Telugu moral rhymes & puzzles.',
+    poojaVidhiTe: 'పాఠశాల సెలవుల్లో పిల్లలకు విజ్ఞానం మరియు వినోదం అందించే పుస్తకం.',
+    poojaVidhiEn: 'Develops sharp wit, empathy, and Telugu reading fluency.',
+    category: 'kids-books',
+    deities: ['all'],
+    occasions: ['return-gifts'],
+    price: 299,
+    salePrice: 219,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '49011010',
+    gstRate: 0,
+    ageGroup: '4–12 Years',
+    bookLanguage: 'Bilingual',
+    pageCount: 96,
+    binding: 'Paperback',
+    sampleExcerpt:
+      'Tenali Rama smiled and told the court: "True wisdom solves problems peacefully without hurting anyone."',
+    rating: 4.8,
+    reviewCount: 115,
+    image: '/images/products/kids-panchatantra-book.jpg',
+    variants: [
+      { id: 'v1', labelTe: 'తెలుగు + English', labelEn: 'Bilingual Edition', price: 299, salePrice: 219, inStock: true },
+    ],
+    searchKeywords: ['panchatantra', 'tenali rama', 'moral stories', 'పంచతంత్ర'],
+  },
+
+  // =========================================================================
+  // 50–52: SPIRITUAL & DEVOTIONAL BOOKS FOR ELDERS (పెద్దల ఆధ్యాత్మిక గ్రంథాలు)
+  // =========================================================================
+  {
+    id: 'sdt-050',
+    slug: 'large-print-bhagavad-gita-telugu',
+    sku: 'SDT-EB-050',
+    nameTe: 'పెద్ద అక్షరాల శ్రీమద్భగవద్గీత (తెలుగు తాత్పర్యం)',
+    nameEn: 'Large-Print Bhagavad Gita (Sanskrit + Telugu Tatparyam)',
+    descTe: 'పెద్దలు కళ్లద్దాల అవసరం లేకుండా సులభంగా చదువుకోవడానికి పెద్ద అక్షరాలతో (18pt) ముద్రించిన భగవద్గీత.',
+    descEn: 'Specially typeset in 18pt extra-large high-contrast print for elders, with word-by-word Telugu meaning.',
+    poojaVidhiTe: 'ప్రతిరోజూ ఉదయం లేదా సాయంత్రం ఒక అధ్యాయం పారాయణం చేయడానికి అత్యుత్తమ గ్రంథం.',
+    poojaVidhiEn: 'Includes Gita Mahatmyam, Dhyana Shlokas, and sturdy cloth-bound spine.',
+    category: 'elders-books',
+    deities: ['venkateswara', 'all'],
+    occasions: ['elder-gifting', 'ekadashi', 'nitya-pooja'],
+    price: 499,
+    salePrice: 379,
+    inStock: true,
+    isBestseller: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '49011010',
+    gstRate: 0,
+    bookLanguage: 'Sanskrit+Telugu',
+    pageCount: 384,
+    binding: 'Hardcover',
+    largePrint: true,
+    sampleExcerpt:
+      'యదా యదా హి ధర్మస్య గ్లానిర్భవతి భారత్ | అభ్యుత్థానమధర్మస్య తదాత్మానం సృజామ్యహమ్ ॥ (4.7)',
+    rating: 5.0,
+    reviewCount: 206,
+    image: '/images/products/elder-bhagavad-gita.jpg',
+    variants: [
+      { id: 'v1', labelTe: 'పెద్ద అక్షరాలు (తెలుగు)', labelEn: 'Large Print (Telugu)', price: 499, salePrice: 379, inStock: true },
+      { id: 'v2', labelTe: 'పెద్ద అక్షరాలు (English)', labelEn: 'Large Print (English)', price: 499, salePrice: 379, inStock: true },
+    ],
+    searchKeywords: ['bhagavad gita', 'large print gita', 'elders books', 'భగవద్గీత'],
+  },
+  {
+    id: 'sdt-051',
+    slug: 'large-print-lalita-vishnu-sahasranamam',
+    sku: 'SDT-EB-051',
+    nameTe: 'పెద్ద అక్షరాల శ్రీ లలితా & విష్ణు సహస్రనామ స్తోత్రం',
+    nameEn: 'Big-Font Sri Lalita & Vishnu Sahasranamam (Elder Edition)',
+    descTe: 'అవసరమైన న్యాసం, ధ్యానం, ఫలశ్రుతితో పాటు పెద్ద అక్షరాలలో ముద్రించిన నిత్య పారాయణ సహస్రనామ గ్రంథం.',
+    descEn: 'Crystal-clear 18pt Telugu & Devanagari script with complete Nyasam, Dhyanam, and Phalashruti.',
+    poojaVidhiTe: 'శుక్రవారం లలితా సహస్రనామం మరియు శనివారం/ఏకాదశి నాడు విష్ణు సహస్రనామ పారాయణం.',
+    poojaVidhiEn: 'Lay-flat binding designed specifically for comfortable pooja-room reading.',
+    category: 'elders-books',
+    deities: ['lakshmi', 'durga', 'venkateswara'],
+    occasions: ['elder-gifting', 'varalakshmi-vratham', 'ekadashi', 'nitya-pooja'],
+    price: 299,
+    salePrice: 229,
+    inStock: true,
+    isBestseller: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '49011010',
+    gstRate: 0,
+    bookLanguage: 'Sanskrit+Telugu',
+    pageCount: 160,
+    binding: 'Hardcover',
+    largePrint: true,
+    sampleExcerpt:
+      'శ్రీమాతా శ్రీమహారాజ్ఞీ శ్రీమత్సింహాసనేశ్వరీ | చిదగ్నికుండసంభూతా దేవకార్యసముద్యతా ॥',
+    rating: 5.0,
+    reviewCount: 178,
+    image: '/images/products/elder-lalita-sahasranamam.jpg',
+    variants: [
+      { id: 'v1', labelTe: 'పెద్ద అక్షరాలు (తెలుగు)', labelEn: 'Big-Font Telugu', price: 299, salePrice: 229, inStock: true },
+    ],
+    searchKeywords: ['lalita sahasranamam', 'vishnu sahasranamam', 'large print', 'సహస్రనామం'],
+  },
+  {
+    id: 'sdt-052',
+    slug: 'nitya-parayana-stotra-nidhi-elders',
+    sku: 'SDT-EB-052',
+    nameTe: 'నిత్య పారాయణ స్తోత్ర నిధి (హనుమాన్ చాలీసా & సుందరకాండ)',
+    nameEn: 'Nitya Parayana Stotra Nidhi & Sundarakanda Digest',
+    descTe: 'సుప్రభాతం, ఆదిత్య హృదయం, హనుమాన్ చాలీసా, శివ అష్టోత్తరం మరియు నవగ్రహ స్తోత్రాల సమగ్ర గ్రంథం.',
+    descEn: 'All essential daily stotras—Suprabhatam, Aditya Hrudayam, Hanuman Chalisa, and Sundarakanda excerpts.',
+    poojaVidhiTe: 'నిత్య పూజలో మరియు ప్రయాణాలలో సులభంగా పఠించడానికి పెద్ద అక్షరాల పుస్తకం.',
+    poojaVidhiEn: 'Cream-tinted anti-glare paper for strain-free morning and evening parayana.',
+    category: 'elders-books',
+    deities: ['hanuman', 'shiva', 'venkateswara', 'ganesha'],
+    occasions: ['elder-gifting', 'nitya-pooja'],
+    price: 349,
+    salePrice: 269,
+    inStock: true,
+    isShuddhaCertified: true,
+    isPlaceholderImage: true,
+    hsnCode: '49011010',
+    gstRate: 0,
+    bookLanguage: 'Telugu',
+    pageCount: 240,
+    binding: 'Hardcover',
+    largePrint: true,
+    sampleExcerpt:
+      'బుద్ధిర్బలం యశో ధైర్యం నిర్భయత్వమరోగతా | అజాడ్యం వాక్పటుత్వం చ హనూమత్స్మరణాద్భవేత్ ॥',
+    rating: 4.9,
+    reviewCount: 134,
+    image: '/images/products/elder-nitya-parayana.jpg',
+    variants: [
+      { id: 'v1', labelTe: 'పెద్ద అక్షరాలు (తెలుగు)', labelEn: 'Large Print Telugu', price: 349, salePrice: 269, inStock: true },
+    ],
+    searchKeywords: ['stotra nidhi', 'hanuman chalisa', 'sundarakanda', 'స్తోత్ర నిధి'],
   },
 ];

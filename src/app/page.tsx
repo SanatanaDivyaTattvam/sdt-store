@@ -4,22 +4,26 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
+  BookOpen,
   Flame,
   Frame,
   Gift,
   Lamp,
   MessageCircle,
   PackageCheck,
+  Puzzle,
   ShieldCheck,
+  Shirt,
   Sparkles,
   Star,
   Truck,
+  Utensils,
   Wind,
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useStore } from '@/context/StoreContext';
-import { CATEGORIES, DEITIES, DEVOTEE_REVIEWS, POOJA_BUNDLES, TRENDING_SEARCHES } from '@/data/content';
-import { PRODUCTS, type DeityTag } from '@/data/products';
+import { CATEGORIES, DEITIES, DEVOTEE_REVIEWS, HUBS, POOJA_BUNDLES, TRENDING_SEARCHES } from '@/data/content';
+import { getProductHub, PRODUCTS, type DeityTag, type HubSlug } from '@/data/products';
 import { ProductCard } from '@/components/ProductCard';
 import { BeforeAfterSlider } from '@/components/BeforeAfterSlider';
 import { DevotionalReels } from '@/components/DevotionalReels';
@@ -43,6 +47,14 @@ function CategoryIcon({ name }: { name: string }) {
       return <Frame className={cls} />;
     case 'wind':
       return <Wind className={cls} />;
+    case 'utensils':
+      return <Utensils className={cls} />;
+    case 'shirt':
+      return <Shirt className={cls} />;
+    case 'puzzle':
+      return <Puzzle className={cls} />;
+    case 'book':
+      return <BookOpen className={cls} />;
     default:
       return <Gift className={cls} />;
   }
@@ -52,6 +64,7 @@ export default function HomePage() {
   const { mode, pick } = useLanguage();
   const { setActiveBundle, setIsSearchOpen, submitBulkInquiry } = useStore();
 
+  const [selectedHub, setSelectedHub] = useState<HubSlug | 'all'>('all');
   const [selectedDeity, setSelectedDeity] = useState<DeityTag>('all');
   const [priceFilter, setPriceFilter] = useState<PriceFilter>('all');
   const [sortBy, setSortBy] = useState<SortOption>('recommended');
@@ -75,6 +88,10 @@ export default function HomePage() {
 
   const filteredProducts = useMemo(() => {
     let list = [...PRODUCTS];
+
+    if (selectedHub !== 'all') {
+      list = list.filter((p) => getProductHub(p.category) === selectedHub);
+    }
 
     if (selectedDeity !== 'all') {
       list = list.filter((p) => p.deities.includes(selectedDeity));
@@ -104,7 +121,7 @@ export default function HomePage() {
     }
 
     return list.slice(0, 8);
-  }, [selectedDeity, priceFilter, sortBy]);
+  }, [selectedHub, selectedDeity, priceFilter, sortBy]);
 
   const filterPills: { key: PriceFilter; te: string; en: string }[] = [
     { key: 'all', te: 'అన్నీ', en: 'All' },
@@ -373,14 +390,37 @@ export default function HomePage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#B8862D]">
-              {pick('నిత్య పూజ • Nitya Pooja', 'Nitya Pooja Essentials')}
+              {pick('సనాతన జీవనశైలి విభాగాలు', 'Multi-Category Heritage Marketplace')}
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#6E1818] font-display-te">
-              {pick('నిత్య పూజ సామగ్రి', 'Daily Pooja Essentials')}
+              {pick('పూజ, ఆహారాలు, వస్త్రాలు, బొమ్మలు & గ్రంథాలు', 'Curated Heritage Essentials')}
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              <button
+                type="button"
+                onClick={() => setSelectedHub('all')}
+                className={`shrink-0 min-h-[36px] px-3 py-1 rounded-full text-xs font-bold border cursor-pointer ${
+                  selectedHub === 'all' ? 'bg-[#2B1810] text-[#F4D078] border-[#2B1810]' : 'bg-[#FCF8F0] border-[#C8A972]'
+                }`}
+              >
+                {pick('అన్నీ', 'All Hubs')}
+              </button>
+              {HUBS.map((h) => (
+                <button
+                  key={h.slug}
+                  type="button"
+                  onClick={() => setSelectedHub(h.slug)}
+                  className={`shrink-0 min-h-[36px] px-3 py-1 rounded-full text-xs font-bold border cursor-pointer font-te ${
+                    selectedHub === h.slug ? 'bg-[#2B1810] text-[#F4D078] border-[#2B1810]' : 'bg-[#FCF8F0] border-[#C8A972]'
+                  }`}
+                >
+                  {pick(h.nameTe, h.nameEn)}
+                </button>
+              ))}
+            </div>
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
               {filterPills.map((pill) => {
                 const active = priceFilter === pill.key;
