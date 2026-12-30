@@ -93,40 +93,36 @@ export function Header() {
       <header className="sticky top-0 z-40 bg-gradient-to-r from-[#F7B733] via-[#E5841A] to-[#C95B0C] border-b-4 border-[#9E0000] shadow-md">
         <div className="max-w-7xl mx-auto px-3 sm:px-6">
           <div className="flex items-center justify-between gap-2 sm:gap-4 h-16 sm:h-20">
-            {/* Left: Mobile menu + Brand Emblem */}
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            {/* Left: Mobile menu + Brand Emblem (never shrinks/overlaps) */}
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open menu"
-                className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-[#FFFFFF]/60 bg-[#9E0000] text-[#FFFFFF] shrink-0"
+                className="lg:hidden min-w-[42px] min-h-[42px] flex items-center justify-center rounded-lg border border-[#FFFFFF]/60 bg-[#9E0000] text-[#FFFFFF] shrink-0"
               >
                 <Menu className="w-5 h-5" />
               </button>
 
-              <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0 group">
-                <LotusKalashEmblem className="w-11 h-11 sm:w-14 sm:h-14 shrink-0 transition-transform group-hover:scale-105" />
-                <div className="min-w-0">
-                  <span className="font-display-en block text-base sm:text-2xl font-bold tracking-wide text-[#9E0000] drop-shadow-[0_1px_0_rgba(255,255,255,0.6)] leading-tight">
+              <Link href="/" className="flex items-center gap-2 sm:gap-3 shrink-0 group">
+                <LotusKalashEmblem className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 transition-transform group-hover:scale-105" />
+                <div className="shrink-0">
+                  <span className="font-display-en block text-base sm:text-xl lg:text-2xl font-bold tracking-wide text-[#9E0000] drop-shadow-[0_1px_0_rgba(255,255,255,0.6)] leading-tight whitespace-nowrap">
                     SDT Store
                   </span>
-                  <p className="text-[11px] sm:text-xs text-[#3D1409] font-bold font-te leading-snug truncate">
-                    {mode === 'en'
-                      ? 'Sanatana Divya Tattvam'
-                      : mode === 'te'
-                        ? 'సనాతన దివ్య తత్త్వం'
-                        : 'సనాతన దివ్య తత్త్వం'}
+                  <p className="text-[10px] sm:text-xs text-[#3D1409] font-bold font-te leading-snug whitespace-nowrap">
+                    {mode === 'en' ? 'Sanatana Divya Tattvam' : 'సనాతన దివ్య తత్త్వం'}
                   </p>
                 </div>
               </Link>
             </div>
 
-            {/* Center: Desktop Search Bar */}
-            <div className="hidden md:flex flex-1 max-w-md mx-2">
+            {/* Center: Desktop Search Bar (only at lg: 1024px+ so tablet never overlaps logo) */}
+            <div className="hidden lg:flex flex-1 max-w-md mx-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
-                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#FFFDF8] border-2 border-[#9E0000]/40 text-left text-sm text-[#3D1409] hover:border-[#9E0000] shadow-sm transition-all cursor-pointer"
+                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#FFFDF8] border-2 border-[#9E0000]/40 text-left text-sm text-[#3D1409] hover:border-[#9E0000] shadow-sm transition-all cursor-pointer min-w-0"
               >
                 <Search className="w-4 h-4 text-[#9E0000] shrink-0" />
                 <span className="truncate font-te">
@@ -136,12 +132,12 @@ export function Header() {
             </div>
 
             {/* Right: Desktop 3-Way Language Switcher + Wishlist + Account + Bag */}
-            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {/* Desktop/Tablet 3-Way Language Switcher Pill */}
               <div
                 role="group"
                 aria-label="Language Mode"
-                className="hidden sm:inline-flex items-center rounded-full bg-[#FFFDF8] border border-[#9E0000] p-0.5 shadow-inner"
+                className="hidden sm:inline-flex items-center rounded-full bg-[#FFFDF8] border border-[#9E0000] p-0.5 shadow-inner shrink-0"
               >
                 {LANG_OPTIONS.map((opt) => {
                   const active = mode === opt.value;
@@ -150,7 +146,7 @@ export function Header() {
                       key={opt.value}
                       type="button"
                       onClick={() => setMode(opt.value)}
-                      className={`px-2.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                      className={`px-2 sm:px-2.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                         active
                           ? 'bg-[#9E0000] text-[#FFFFFF] shadow-sm'
                           : 'text-[#3D1409] hover:text-[#9E0000]'
@@ -162,12 +158,12 @@ export function Header() {
                 })}
               </div>
 
-              {/* Mobile Search Icon */}
+              {/* Mobile & Tablet Search Icon */}
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
                 aria-label="Search"
-                className="md:hidden min-w-[42px] min-h-[42px] flex items-center justify-center rounded-full border border-[#9E0000]/50 bg-[#FFFDF8] text-[#9E0000]"
+                className="lg:hidden min-w-[42px] min-h-[42px] flex items-center justify-center rounded-full border border-[#9E0000]/50 bg-[#FFFDF8] text-[#9E0000] shrink-0"
               >
                 <Search className="w-5 h-5" />
               </button>
@@ -176,7 +172,7 @@ export function Header() {
               <Link
                 href="/wishlist"
                 aria-label="Wishlist"
-                className="relative min-w-[44px] min-h-[44px] hidden sm:flex items-center justify-center rounded-full border border-[#9E0000]/50 bg-[#FFFDF8] text-[#9E0000] hover:border-[#9E0000] transition-colors"
+                className="relative min-w-[44px] min-h-[44px] hidden md:flex items-center justify-center rounded-full border border-[#9E0000]/50 bg-[#FFFDF8] text-[#9E0000] hover:border-[#9E0000] transition-colors shrink-0"
               >
                 <Heart className="w-5 h-5" />
                 {wishlist.length > 0 && (
@@ -190,7 +186,7 @@ export function Header() {
               <Link
                 href="/account"
                 aria-label="Devotee Account"
-                className="min-w-[44px] min-h-[44px] hidden sm:flex items-center justify-center rounded-full border border-[#9E0000]/50 bg-[#FFFDF8] text-[#9E0000] hover:border-[#9E0000] transition-colors"
+                className="min-w-[44px] min-h-[44px] hidden md:flex items-center justify-center rounded-full border border-[#9E0000]/50 bg-[#FFFDF8] text-[#9E0000] hover:border-[#9E0000] transition-colors shrink-0"
               >
                 <User className="w-5 h-5" />
               </Link>

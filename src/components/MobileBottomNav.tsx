@@ -9,68 +9,83 @@ import { useStore } from '@/context/StoreContext';
 
 export function MobileBottomNav() {
   const pathname = usePathname();
-  const { pick } = useLanguage();
+  const { mode } = useLanguage();
   const { cartCount, setIsCartOpen, setIsSearchOpen } = useStore();
+
+  const renderLabel = (te: string, en: string) => {
+    if (mode === 'te') {
+      return <span className="block w-full truncate text-center text-[11px] leading-tight font-te">{te}</span>;
+    }
+    if (mode === 'en') {
+      return <span className="block w-full truncate text-center text-[11px] leading-tight">{en}</span>;
+    }
+    return (
+      <span className="flex flex-col items-center w-full leading-none">
+        <span className="w-full truncate text-center text-[10px] font-bold font-te">{te}</span>
+        <span className="w-full truncate text-center text-[9px] opacity-85">{en}</span>
+      </span>
+    );
+  };
 
   return (
     <nav
       aria-label="Mobile Navigation"
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#2B1810] border-t-2 border-[#B8862D] text-[#FCF8F0] px-2 py-1.5 shadow-[0_-4px_20px_rgba(43,24,16,0.3)]"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#9E0000] border-t-2 border-[#F7B733] text-[#FFFFFF] px-1 py-1.5 shadow-[0_-4px_20px_rgba(61,20,9,0.3)]"
     >
-      <div className="grid grid-cols-5 items-center text-[11px] font-medium">
+      <div className="grid grid-cols-5 items-center gap-0.5">
         <Link
           href="/"
-          className={`flex flex-col items-center justify-center py-1 rounded-lg ${
-            pathname === '/' ? 'text-[#F4D078]' : 'text-[#DCC8A8]'
+          className={`min-w-0 flex flex-col items-center justify-center py-1 px-0.5 rounded-lg ${
+            pathname === '/' ? 'text-[#F7B733]' : 'text-[#FFFDF8]/90'
           }`}
         >
-          <Home className="w-5 h-5 mb-0.5" />
-          <span className="truncate">{pick('హోమ్', 'Home')}</span>
+          <Home className="w-5 h-5 mb-0.5 shrink-0" />
+          {renderLabel('హోమ్', 'Home')}
         </Link>
 
         <Link
           href="/collections"
-          className={`flex flex-col items-center justify-center py-1 rounded-lg ${
-            pathname.startsWith('/collections') ? 'text-[#F4D078]' : 'text-[#DCC8A8]'
+          className={`min-w-0 flex flex-col items-center justify-center py-1 px-0.5 rounded-lg ${
+            pathname.startsWith('/collections') ? 'text-[#F7B733]' : 'text-[#FFFDF8]/90'
           }`}
         >
-          <Grid2X2 className="w-5 h-5 mb-0.5" />
-          <span className="truncate">{pick('వర్గాలు', 'Categories')}</span>
+          <Grid2X2 className="w-5 h-5 mb-0.5 shrink-0" />
+          {renderLabel('వర్గాలు', 'Shop')}
         </Link>
 
         <button
           type="button"
           onClick={() => setIsSearchOpen(true)}
-          className="flex flex-col items-center justify-center py-1 rounded-lg text-[#DCC8A8]"
+          className="min-w-0 flex flex-col items-center justify-center py-1 px-0.5 rounded-lg text-[#FFFDF8]/90 cursor-pointer"
         >
-          <Search className="w-5 h-5 mb-0.5" />
-          <span className="truncate">{pick('వెతకండి', 'Search')}</span>
+          <Search className="w-5 h-5 mb-0.5 shrink-0" />
+          {renderLabel('వెతకండి', 'Search')}
         </button>
 
         <button
           type="button"
           onClick={() => setIsCartOpen(true)}
-          className="relative flex flex-col items-center justify-center py-1 rounded-lg text-[#F4D078]"
+          className="relative min-w-0 flex flex-col items-center justify-center py-1 px-0.5 rounded-lg text-[#F7B733] cursor-pointer"
         >
           <div className="relative">
-            <ShoppingBag className="w-5 h-5 mb-0.5" />
+            <ShoppingBag className="w-5 h-5 mb-0.5 shrink-0" />
             {cartCount > 0 && (
-              <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D4911E] text-[#2B1810] text-[10px] font-extrabold flex items-center justify-center">
+              <span className="absolute -top-1.5 -right-2 min-w-[17px] h-[17px] px-1 rounded-full bg-[#F7B733] text-[#3D1409] text-[10px] font-extrabold flex items-center justify-center">
                 {cartCount}
               </span>
             )}
           </div>
-          <span className="truncate">{pick('బ్యాగ్', 'Bag')}</span>
+          {renderLabel('బ్యాగ్', 'Bag')}
         </button>
 
         <Link
           href="/account"
-          className={`flex flex-col items-center justify-center py-1 rounded-lg ${
-            pathname.startsWith('/account') ? 'text-[#F4D078]' : 'text-[#DCC8A8]'
+          className={`min-w-0 flex flex-col items-center justify-center py-1 px-0.5 rounded-lg ${
+            pathname.startsWith('/account') ? 'text-[#F7B733]' : 'text-[#FFFDF8]/90'
           }`}
         >
-          <User className="w-5 h-5 mb-0.5" />
-          <span className="truncate">{pick('ఖాతా', 'Account')}</span>
+          <User className="w-5 h-5 mb-0.5 shrink-0" />
+          {renderLabel('ఖాతా', 'Account')}
         </Link>
       </div>
     </nav>
