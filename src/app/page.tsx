@@ -50,11 +50,28 @@ function CategoryIcon({ name }: { name: string }) {
 
 export default function HomePage() {
   const { mode, pick } = useLanguage();
-  const { setActiveBundle, setIsSearchOpen } = useStore();
+  const { setActiveBundle, setIsSearchOpen, submitBulkInquiry } = useStore();
 
   const [selectedDeity, setSelectedDeity] = useState<DeityTag>('all');
   const [priceFilter, setPriceFilter] = useState<PriceFilter>('all');
   const [sortBy, setSortBy] = useState<SortOption>('recommended');
+  const [bulkForm, setBulkForm] = useState({
+    name: '',
+    phone: '',
+    occasion: 'Varalakshmi Vratham / Tambulam',
+    quantity: 50,
+    eventDate: '',
+    notes: '',
+  });
+  const [bulkSubmitted, setBulkSubmitted] = useState(false);
+
+  const handleBulkSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bulkForm.name.trim() || !bulkForm.phone.trim()) return;
+    submitBulkInquiry(bulkForm);
+    setBulkSubmitted(true);
+    setBulkForm({ name: '', phone: '', occasion: 'Varalakshmi Vratham / Tambulam', quantity: 50, eventDate: '', notes: '' });
+  };
 
   const filteredProducts = useMemo(() => {
     let list = [...PRODUCTS];
@@ -489,6 +506,68 @@ export default function HomePage() {
 
       {/* 10. Transform Your Home Mandir (Before/After Slider) */}
       <BeforeAfterSlider />
+
+      {/* 10B. Bulk / Tambulam Return-Gift Inquiry Form */}
+      <section className="sdt-talapatra-card rounded-3xl p-5 sm:p-8 relative space-y-4">
+        <BrassRivetCorners />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center px-2">
+          <div className="lg:col-span-5 space-y-2">
+            <span className="inline-block px-3 py-1 rounded-full bg-[#6E1818] text-[#F4D078] text-xs font-bold">
+              {pick('వివాహం & వ్రత తాంబూలం', 'Weddings, Gruhapravesham & Vrathams')}
+            </span>
+            <h2 className="text-2xl font-bold text-[#6E1818] font-display-te">
+              {pick('బల్క్ తాంబూలం గిఫ్ట్ ఆర్డర్లు', 'Bulk Tambulam Return-Gift Inquiry')}
+            </h2>
+            <p className="text-sm text-[#2B1810] font-te">
+              {pick(
+                '25+ తాంబూలం సెట్లకు ప్రత్యేక రాయితీ మరియు కస్టమ్ పసుపు-కుంకుమ బరణి ప్యాకింగ్.',
+                'Special devotee pricing for 25+ Tambulam potli sets with custom pasupu-kumkum & brass gifting.'
+              )}
+            </p>
+          </div>
+          <form onSubmit={handleBulkSubmit} className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input
+              type="text"
+              required
+              value={bulkForm.name}
+              onChange={(e) => setBulkForm({ ...bulkForm, name: e.target.value })}
+              placeholder={pick('మీ పేరు *', 'Your Name *')}
+              className="px-3.5 py-2.5 rounded-xl bg-[#FCF8F0] border border-[#C8A972] text-sm"
+            />
+            <input
+              type="tel"
+              required
+              value={bulkForm.phone}
+              onChange={(e) => setBulkForm({ ...bulkForm, phone: e.target.value })}
+              placeholder={pick('మొబైల్ / WhatsApp నంబర్ *', 'Phone / WhatsApp *')}
+              className="px-3.5 py-2.5 rounded-xl bg-[#FCF8F0] border border-[#C8A972] text-sm"
+            />
+            <input
+              type="text"
+              value={bulkForm.occasion}
+              onChange={(e) => setBulkForm({ ...bulkForm, occasion: e.target.value })}
+              placeholder={pick('కార్యక్రమం (ఉదా: వ్రతం, వివాహం)', 'Occasion (Vratham / Wedding)')}
+              className="px-3.5 py-2.5 rounded-xl bg-[#FCF8F0] border border-[#C8A972] text-sm"
+            />
+            <input
+              type="number"
+              min={10}
+              value={bulkForm.quantity}
+              onChange={(e) => setBulkForm({ ...bulkForm, quantity: Number(e.target.value) })}
+              placeholder={pick('సెట్ల సంఖ్య', 'Quantity (Sets)')}
+              className="px-3.5 py-2.5 rounded-xl bg-[#FCF8F0] border border-[#C8A972] text-sm"
+            />
+            <button
+              type="submit"
+              className="sm:col-span-2 min-h-[44px] rounded-xl bg-[#6E1818] hover:bg-[#571212] text-[#FCF8F0] font-bold text-sm cursor-pointer"
+            >
+              {bulkSubmitted
+                ? pick('ధన్యవాదాలు! త్వరలో సంప్రదిస్తాము ✓', 'Inquiry Received! We will WhatsApp you shortly ✓')
+                : pick('కోటేషన్ అభ్యర్థించండి', 'Request Bulk Tambulam Quote')}
+            </button>
+          </form>
+        </div>
+      </section>
 
       {/* 11. Devotee Reviews & 4 Brass Trust Pillars */}
       <section className="space-y-8">

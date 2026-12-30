@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Grid2X2, Home, PackageSearch, Search, ShoppingBag } from 'lucide-react';
+import { Grid2X2, Home, Search, ShoppingBag, User } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useStore } from '@/context/StoreContext';
 
@@ -64,13 +64,13 @@ export function MobileBottomNav() {
         </button>
 
         <Link
-          href="/track-order"
+          href="/account"
           className={`flex flex-col items-center justify-center py-1 rounded-lg ${
-            pathname.startsWith('/track-order') ? 'text-[#F4D078]' : 'text-[#DCC8A8]'
+            pathname.startsWith('/account') ? 'text-[#F4D078]' : 'text-[#DCC8A8]'
           }`}
         >
-          <PackageSearch className="w-5 h-5 mb-0.5" />
-          <span className="truncate">{pick('ట్రాక్', 'Orders')}</span>
+          <User className="w-5 h-5 mb-0.5" />
+          <span className="truncate">{pick('ఖాతా', 'Account')}</span>
         </Link>
       </div>
     </nav>

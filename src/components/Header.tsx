@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
+import Fuse from 'fuse.js';
 import {
   ChevronDown,
   Heart,
@@ -10,6 +11,7 @@ import {
   Search,
   ShoppingBag,
   Sparkles,
+  User,
   X,
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
@@ -39,25 +41,29 @@ export function Header() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const fuse = useMemo(
+    () =>
+      new Fuse(PRODUCTS, {
+        keys: [
+          { name: 'nameTe', weight: 2 },
+          { name: 'nameEn', weight: 2 },
+          { name: 'searchKeywords', weight: 2 },
+          { name: 'descEn', weight: 1 },
+          { name: 'descTe', weight: 1 },
+          { name: 'occasions', weight: 1 },
+          { name: 'deities', weight: 1 },
+        ],
+        threshold: 0.38,
+        ignoreLocation: true,
+      }),
+    []
+  );
+
   const searchResults = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = searchQuery.trim();
     if (!q) return PRODUCTS.slice(0, 6);
-    return PRODUCTS.filter((p) => {
-      const haystack = [
-        p.nameTe,
-        p.nameEn,
-        p.descTe,
-        p.descEn,
-        p.category,
-        ...p.searchKeywords,
-        ...p.occasions,
-        ...p.deities,
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(q);
-    }).slice(0, 8);
-  }, [searchQuery]);
+    return fuse.search(q).map((r) => r.item).slice(0, 8);
+  }, [searchQuery, fuse]);
 
   const marqueeItems = [
     pick('శుభం కలుగుగాక • ₹499+ ఆర్డర్లకు ఉచిత డెలివరీ', 'Shubham Karoti Kalyanam • Free Delivery Above ₹499'),
@@ -179,6 +185,15 @@ export function Header() {
                 )}
               </Link>
 
+              {/* Account */}
+              <Link
+                href="/account"
+                aria-label="Devotee Account"
+                className="min-w-[44px] min-h-[44px] hidden sm:flex items-center justify-center rounded-full border border-[#DCC8A8] bg-[#F6EDE0] text-[#2B1810] hover:border-[#B8862D] transition-colors"
+              >
+                <User className="w-5 h-5 text-[#6E1818]" />
+              </Link>
+
               {/* Pooja Bag (Cart) */}
               <button
                 type="button"
@@ -268,6 +283,12 @@ export function Header() {
               >
                 <PackageSearch className="w-4 h-4" />
                 <span>{pick('ఆర్డర్ ట్రాక్', 'Track Order')}</span>
+              </Link>
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F6EDE0] border border-[#C8A972] text-[#6E1818] hover:bg-[#6E1818] hover:text-[#FCF8F0] transition-colors"
+              >
+                <span>{pick('అడ్మిన్', 'Admin')}</span>
               </Link>
             </div>
           </nav>

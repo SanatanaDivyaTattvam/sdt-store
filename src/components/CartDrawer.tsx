@@ -2,12 +2,11 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Gift, MessageCircle, Minus, Plus, ShoppingBag, Tag, Trash2, Truck, X } from 'lucide-react';
+import { Bookmark, Gift, MessageCircle, Minus, Plus, ShoppingBag, Tag, Trash2, Truck, X } from 'lucide-react';
 import {
   formatINR,
   FREE_SACRED_COIN_THRESHOLD_INR,
   FREE_SHIPPING_THRESHOLD_INR,
-  PROMO_CODES,
 } from '@/data/products';
 import { useLanguage } from '@/context/LanguageContext';
 import { useStore } from '@/context/StoreContext';
@@ -17,11 +16,17 @@ export function CartDrawer() {
   const { pick } = useLanguage();
   const {
     cart,
+    savedForLater,
+    giftNote,
+    setGiftNote,
+    coupons,
     isCartOpen,
     setIsCartOpen,
     getCartItemDetails,
     updateQuantity,
     removeFromCart,
+    saveForLater,
+    moveToCartFromSaved,
     subtotal,
     discountAmount,
     shippingFee,
@@ -38,6 +43,7 @@ export function CartDrawer() {
   } = useStore();
 
   const [promoInput, setPromoInput] = useState('');
+  const [showGiftInput, setShowGiftInput] = useState(Boolean(giftNote));
 
   if (!isCartOpen) return null;
 
@@ -182,10 +188,19 @@ export function CartDrawer() {
                         </button>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         <span className="text-sm font-extrabold text-[#6E1818]">
                           {formatINR(unitPrice * item.quantity)}
                         </span>
+                        <button
+                          type="button"
+                          onClick={() => saveForLater(item.productId, item.variantId)}
+                          title={pick('తర్వాత కోసం సేవ్ చేయండి', 'Save for Later')}
+                          aria-label="Save for later"
+                          className="p-1.5 text-[#8A6848] hover:text-[#B8862D] cursor-pointer"
+                        >
+                          <Bookmark className="w-4 h-4" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => removeFromCart(item.productId, item.variantId)}
@@ -201,11 +216,59 @@ export function CartDrawer() {
               );
             })
           )}
+          {savedForLater.length > 0 && (
+            <div className="pt-3 border-t border-[#DCC8A8] space-y-2">
+              <p className="text-xs font-bold uppercase text-[#6E4A2E]">
+                {pick(`తర్వాత కోసం సేవ్ చేసినవి (${savedForLater.length})`, `Saved for Later (${savedForLater.length})`)}
+              </p>
+              {savedForLater.map((item) => {
+                const details = getCartItemDetails(item);
+                if (!details) return null;
+                return (
+                  <div
+                    key={`saved-${item.productId}-${item.variantId}`}
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#FCF8F0] border border-[#DCC8A8] text-xs"
+                  >
+                    <span className="font-semibold text-[#2B1810] truncate font-te">
+                      {pick(details.product.nameTe, details.product.nameEn)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => moveToCartFromSaved(item.productId, item.variantId)}
+                      className="px-2.5 py-1 rounded bg-[#6E1818] text-[#FCF8F0] font-semibold shrink-0 cursor-pointer"
+                    >
+                      {pick('బ్యాగ్‌కు తరలించు', 'Move to Bag')}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Promo Code & Summary Footer */}
         {cart.length > 0 && (
           <div className="p-4 border-t-2 border-[#DCC8A8] bg-[#F6EDE0] space-y-3">
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowGiftInput((s) => !s)}
+                className="text-xs font-semibold text-[#6E1818] inline-flex items-center gap-1.5 hover:underline cursor-pointer"
+              >
+                <Gift className="w-3.5 h-3.5 text-[#B8862D]" />
+                {pick('శుభాకాంక్షల సందేశం (Gift Note) జోడించండి', 'Add a Sacred Gift Note')}
+              </button>
+              {showGiftInput && (
+                <input
+                  type="text"
+                  value={giftNote}
+                  onChange={(e) => setGiftNote(e.target.value)}
+                  placeholder={pick('మీ శుభ సందేశం రాయండి...', 'Write your blessing / gift message...')}
+                  className="mt-1.5 w-full px-3 py-1.5 rounded-lg bg-[#FCF8F0] border border-[#C8A972] text-xs text-[#2B1810]"
+                />
+              )}
+            </div>
+
             {/* Promo Code Form + Tappable Chips */}
             <form onSubmit={handleApplyPromo} className="flex gap-2">
               <div className="relative flex-1">
@@ -228,7 +291,7 @@ export function CartDrawer() {
 
             {/* Quick Promo Chips */}
             <div className="flex flex-wrap items-center gap-1.5">
-              {PROMO_CODES.slice(0, 2).map((p) => (
+              {coupons.slice(0, 2).map((p) => (
                 <button
                   key={p.code}
                   type="button"

@@ -23,39 +23,77 @@ import { ProductCard } from '@/components/ProductCard';
 
 export function ProductDetailClient({ slug }: { slug: string }) {
   const { mode, pick } = useLanguage();
-  const { addToCart, toggleWishlist, isWishlisted } = useStore();
+  const { addToCart, addBundleToCart, toggleWishlist, isWishlisted, reviews, addReview } = useStore();
   const router = useRouter();
 
   const product = PRODUCTS.find((p) => p.slug === slug) || PRODUCTS[0];
   const [variantId, setVariantId] = useState(product.variants[0]?.id ?? '');
   const [pincode, setPincode] = useState('');
   const [pincodeMsg, setPincodeMsg] = useState<string | null>(null);
+  const [pincodeLoading, setPincodeLoading] = useState(false);
   const [vidhiOpen, setVidhiOpen] = useState(true);
+  const [revName, setRevName] = useState('');
+  const [revCity, setRevCity] = useState('');
+  const [revRating, setRevRating] = useState(5);
+  const [revComment, setRevComment] = useState('');
 
   const activeVariant = product.variants.find((v) => v.id === variantId) || product.variants[0];
   const displayPrice = activeVariant.salePrice ?? activeVariant.price;
   const wishlisted = isWishlisted(product.id);
 
   const related = PRODUCTS.filter((p) => p.id !== product.id && p.category === product.category).slice(0, 4);
+  const fbtItems = [product, ...PRODUCTS.filter((p) => p.id !== product.id).slice(0, 2)];
+  const fbtTotal = fbtItems.reduce((sum, item) => sum + (item.salePrice ?? item.price), 0);
+  const productReviews = reviews.filter((r) => r.approved && r.productId === product.id);
 
-  const handleCheckPincode = (e: React.FormEvent) => {
+  const handleCheckPincode = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!/^\d{6}$/.test(pincode.trim())) {
+    const pin = pincode.trim();
+    if (!/^\d{6}$/.test(pin)) {
       setPincodeMsg(pick('సరైన 6 అంకెల పిన్‌కోడ్ నమోదు చేయండి', 'Please enter a valid 6-digit Indian pincode'));
       return;
     }
-    const isSouth = /^[56]/.test(pincode.trim());
-    setPincodeMsg(
-      isSouth
-        ? pick(
-            `పిన్‌కోడ్ ${pincode}: 2–3 రోజుల్లో భద్రంగా డెలివరీ చేయబడుతుంది ✓`,
-            `Pincode ${pincode}: Express Temple-Safe Delivery in 2–3 days ✓`
+    setPincodeLoading(true);
+    try {
+      const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
+      const json = await res.json();
+      const po = json?.[0]?.PostOffice?.[0];
+      if (po) {
+        const isSouth = ['Telangana', 'Andhra Pradesh', 'Karnataka', 'Tamil Nadu'].includes(po.State);
+        setPincodeMsg(
+          pick(
+            `${po.District}, ${po.State} (${pin}): ${isSouth ? '2–3 రోజుల్లో' : '4–5 రోజుల్లో'} భద్రంగా డెలివరీ చేయబడుతుంది ✓`,
+            `${po.District}, ${po.State} (${pin}): ${isSouth ? 'Express 2–3 days' : 'Standard 4–5 days'} Temple-Safe Delivery ✓`
           )
-        : pick(
-            `పిన్‌కోడ్ ${pincode}: 4–5 రోజుల్లో డెలివరీ చేయబడుతుంది ✓`,
-            `Pincode ${pincode}: Standard Insured Delivery in 4–5 days ✓`
-          )
-    );
+        );
+      } else {
+        setPincodeMsg(pick(`పిన్‌కోడ్ ${pin}: 4–5 రోజుల్లో డెలివరీ ✓`, `Pincode ${pin}: 4–5 days delivery ✓`));
+      }
+    } catch {
+      const isSouth = /^[56]/.test(pin);
+      setPincodeMsg(
+        isSouth
+          ? pick(`పిన్‌కోడ్ ${pin}: 2–3 రోజుల్లో డెలివరీ ✓`, `Pincode ${pin}: Express 2–3 days delivery ✓`)
+          : pick(`పిన్‌కోడ్ ${pin}: 4–5 రోజుల్లో డెలివరీ ✓`, `Pincode ${pin}: Standard 4–5 days delivery ✓`)
+      );
+    } finally {
+      setPincodeLoading(false);
+    }
+  };
+
+  const handleReviewSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!revName.trim() || !revComment.trim()) return;
+    addReview({
+      productId: product.id,
+      authorName: revName.trim(),
+      city: revCity.trim() || 'India',
+      rating: revRating,
+      comment: revComment.trim(),
+    });
+    setRevName('');
+    setRevCity('');
+    setRevComment('');
   };
 
   const whatsappUrl = `https://wa.me/919000010808?text=${encodeURIComponent(
@@ -215,9 +253,10 @@ export function ProductDetailClient({ slug }: { slug: string }) {
               </div>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-[#2B1810] text-[#FCF8F0] text-sm font-semibold cursor-pointer"
+                disabled={pincodeLoading}
+                className="px-4 py-2 rounded-lg bg-[#2B1810] text-[#FCF8F0] text-sm font-semibold cursor-pointer disabled:opacity-60"
               >
-                {pick('తనిఖీ', 'Check')}
+                {pincodeLoading ? '...' : pick('తనిఖీ', 'Check')}
               </button>
             </form>
             {pincodeMsg && <p className="text-xs font-semibold text-[#2D5A36] font-te">{pincodeMsg}</p>}
@@ -243,6 +282,113 @@ export function ProductDetailClient({ slug }: { slug: string }) {
           </div>
         </div>
       </div>
+
+      {/* Frequently Bought Together */}
+      <section className="sdt-manuscript-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p className="text-xs uppercase tracking-wider font-bold text-[#B8862D]">
+              {pick('సంపూర్ణ పూజా కాంబో', 'Sacred Combo')}
+            </p>
+            <h2 className="text-xl font-bold text-[#6E1818] font-display-te">
+              {pick('తరచుగా కలిపి కొనేవి', 'Frequently Bought Together')}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => addBundleToCart(fbtItems.map((i) => i.id))}
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#6E1818] hover:bg-[#571212] text-[#FCF8F0] text-sm font-bold cursor-pointer"
+          >
+            {pick(`అన్నీ బ్యాగ్‌లో వేయండి • ${formatINR(fbtTotal)}`, `Add All 3 to Bag • ${formatINR(fbtTotal)}`)}
+          </button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {fbtItems.map((item) => (
+            <Link
+              key={`fbt-${item.id}`}
+              href={`/products/${item.slug}`}
+              className="flex items-center gap-3 p-2.5 rounded-xl bg-[#F6EDE0] border border-[#DCC8A8] hover:border-[#B8862D]"
+            >
+              <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0">
+                <ProductArtwork category={item.category} slug={item.slug} image={item.image} alt={item.nameEn} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#2B1810] truncate font-te">{pick(item.nameTe, item.nameEn)}</p>
+                <p className="text-sm font-extrabold text-[#6E1818]">{formatINR(item.salePrice ?? item.price)}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Verified Customer Reviews */}
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold text-[#6E1818] font-display-te">
+          {pick('భక్తుల సమీక్షలు', 'Verified Devotee Reviews')} ({productReviews.length})
+        </h2>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 space-y-3">
+            {productReviews.length === 0 ? (
+              <div className="sdt-manuscript-card rounded-2xl p-5 text-sm text-[#6E4A2E]">
+                {pick('ఈ వస్తువుకు మొదటి సమీక్ష రాయండి.', 'Be the first devotee to review this sacred item.')}
+              </div>
+            ) : (
+              productReviews.map((rev) => (
+                <div key={rev.id} className="sdt-manuscript-card rounded-2xl p-4 space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-[#6E1818]">{rev.authorName} ({rev.city})</span>
+                    <span className="text-[#D4911E] font-bold">{'★'.repeat(rev.rating)}</span>
+                  </div>
+                  <p className="text-sm text-[#2B1810]">{rev.comment}</p>
+                </div>
+              ))
+            )}
+          </div>
+          <form onSubmit={handleReviewSubmit} className="lg:col-span-5 sdt-manuscript-card rounded-2xl p-4 space-y-3 h-fit">
+            <p className="text-sm font-bold text-[#6E1818]">{pick('మీ అభిప్రాయం రాయండి', 'Write a Review')}</p>
+            <input
+              type="text"
+              required
+              value={revName}
+              onChange={(e) => setRevName(e.target.value)}
+              placeholder={pick('మీ పేరు *', 'Your Name *')}
+              className="w-full px-3 py-2 rounded-lg bg-[#F6EDE0] border border-[#C8A972] text-sm"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={revCity}
+                onChange={(e) => setRevCity(e.target.value)}
+                placeholder={pick('నగరం', 'City')}
+                className="px-3 py-2 rounded-lg bg-[#F6EDE0] border border-[#C8A972] text-sm"
+              />
+              <select
+                value={revRating}
+                onChange={(e) => setRevRating(Number(e.target.value))}
+                className="px-3 py-2 rounded-lg bg-[#F6EDE0] border border-[#C8A972] text-sm"
+              >
+                {[5, 4, 3, 2, 1].map((r) => (
+                  <option key={r} value={r}>{r} ★</option>
+                ))}
+              </select>
+            </div>
+            <textarea
+              rows={2}
+              required
+              value={revComment}
+              onChange={(e) => setRevComment(e.target.value)}
+              placeholder={pick('మీ అనుభవం...', 'Share your experience...')}
+              className="w-full px-3 py-2 rounded-lg bg-[#F6EDE0] border border-[#C8A972] text-sm"
+            />
+            <button
+              type="submit"
+              className="w-full min-h-[42px] rounded-xl bg-[#6E1818] text-[#FCF8F0] font-bold text-sm cursor-pointer"
+            >
+              {pick('సమీక్ష సమర్పించండి', 'Submit Review')}
+            </button>
+          </form>
+        </div>
+      </section>
 
       {related.length > 0 && (
         <section className="space-y-4">
