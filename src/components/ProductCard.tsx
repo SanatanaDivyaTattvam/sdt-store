@@ -91,80 +91,80 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
 
       {/* Content */}
-      <div className="p-3.5 sm:p-4 flex flex-col flex-1 justify-between gap-3">
-        <div>
-          <Link href={`/products/${product.slug}`} className="block group-hover:text-[#6E1818] transition-colors">
+      <div className="p-3 sm:p-4 flex flex-col flex-1 justify-between gap-2.5 min-w-0">
+        <div className="min-w-0">
+          <Link href={`/products/${product.slug}`} className="block group-hover:text-[#8B1313] transition-colors">
             {mode === 'mixed' ? (
               <>
-                <h3 className="font-te text-[15px] sm:text-base font-bold text-[#2B1810] leading-snug line-clamp-2">
+                <h3 className="font-te text-sm sm:text-base font-bold text-[#2B140D] leading-relaxed">
                   {product.nameTe}
                 </h3>
-                <p className="text-xs sm:text-sm text-[#6E4A2E] mt-0.5 line-clamp-1">{product.nameEn}</p>
+                <p className="text-xs text-[#6E4A2E] mt-0.5 leading-snug">{product.nameEn}</p>
               </>
             ) : mode === 'te' ? (
-              <h3 className="font-te text-[15px] sm:text-base font-bold text-[#2B1810] leading-snug line-clamp-2">
+              <h3 className="font-te text-sm sm:text-base font-bold text-[#2B140D] leading-relaxed">
                 {product.nameTe}
               </h3>
             ) : (
-              <h3 className="font-body-en text-[15px] sm:text-base font-bold text-[#2B1810] leading-snug line-clamp-2">
+              <h3 className="font-body-en text-sm sm:text-base font-bold text-[#2B140D] leading-snug">
                 {product.nameEn}
               </h3>
             )}
           </Link>
 
           {/* Price Row */}
-          <div className="mt-2 flex items-baseline gap-2 flex-wrap">
-            <span className="text-lg sm:text-xl font-extrabold text-[#6E1818]">
+          <div className="mt-2 flex items-baseline gap-1.5 flex-wrap">
+            <span className="text-base sm:text-xl font-extrabold text-[#8B1313]">
               {formatINR(displayPrice)}
             </span>
             {product.salePrice && product.salePrice < product.price && (
-              <span className="text-sm text-[#8A6848] line-through">{formatINR(product.price)}</span>
+              <span className="text-xs sm:text-sm text-[#8A6848] line-through">{formatINR(product.price)}</span>
             )}
-            <span className="text-xs text-[#2D5A36] font-semibold ml-auto">
+            <span className="text-[11px] sm:text-xs text-[#2D5A36] font-semibold ml-auto whitespace-nowrap">
               ★ {product.rating.toFixed(1)} ({product.reviewCount})
             </span>
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="space-y-2 pt-1">
+        <div className="space-y-2 pt-1 min-w-0">
           <button
             type="button"
             onClick={handleAddToCart}
             disabled={!product.inStock}
-            className={`w-full min-h-[44px] px-3 py-2 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`w-full min-h-[44px] px-2.5 py-2 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               addState === 'added'
-                ? 'bg-[#2D5A36] text-[#FCF8F0]'
-                : 'bg-[#6E1818] hover:bg-[#571212] text-[#FCF8F0]'
+                ? 'bg-[#2D5A36] text-[#FFFDF5]'
+                : 'bg-[#8B1313] hover:bg-[#6C0D0D] text-[#FFFDF5]'
             }`}
           >
             {addState === 'adding' ? (
               <span>{pick('చేరుస్తున్నాము...', 'Adding...')}</span>
             ) : addState === 'added' ? (
               <>
-                <Check className="w-4 h-4" />
+                <Check className="w-4 h-4 shrink-0" />
                 <span>{pick('జోడించబడింది', 'Added')}</span>
               </>
             ) : (
               <>
-                <ShoppingBag className="w-4 h-4 text-[#F4D078]" />
-                <span>{pick('బ్యాగ్‌లో వేయండి', 'Add to Bag')}</span>
+                <ShoppingBag className="w-4 h-4 text-[#F2B729] shrink-0" />
+                <span className="leading-snug text-center">{pick('బ్యాగ్‌లో వేయండి', 'Add to Bag')}</span>
               </>
             )}
           </button>
 
-          <div className="flex items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] sm:text-xs">
             <button
               type="button"
               onClick={handleBuyNow}
-              className="flex-1 min-h-[36px] px-2 py-1.5 rounded-lg border border-[#B8862D] text-[#2B1810] font-semibold hover:bg-[#F6EDE0] inline-flex items-center justify-center gap-1 cursor-pointer"
+              className="flex-1 min-w-[76px] min-h-[36px] px-2 py-1.5 rounded-lg border border-[#D48C12] text-[#2B140D] font-semibold hover:bg-[#FBF1DA] inline-flex items-center justify-center gap-1 cursor-pointer"
             >
-              <Zap className="w-3.5 h-3.5 text-[#D4911E]" />
-              <span>{pick('ఇప్పుడే కొనండి', 'Buy Now')}</span>
+              <Zap className="w-3.5 h-3.5 text-[#D48C12] shrink-0" />
+              <span className="whitespace-nowrap">{pick('కొనండి', 'Buy Now')}</span>
             </button>
             <Link
               href={`/products/${product.slug}`}
-              className="min-h-[36px] px-2.5 py-1.5 rounded-lg border border-[#DCC8A8] text-[#6E4A2E] hover:text-[#6E1818] font-medium inline-flex items-center justify-center"
+              className="min-h-[36px] px-2.5 py-1.5 rounded-lg border border-[#E2C58E] text-[#6E4A2E] hover:text-[#8B1313] font-medium inline-flex items-center justify-center whitespace-nowrap"
             >
               {pick('వివరాలు', 'Details')}
             </Link>

@@ -77,12 +77,12 @@ export function Header() {
 
   return (
     <>
-      {/* 1. Sacred Top Announcement Ribbon */}
-      <div className="bg-[#6E1818] text-[#FCF8F0] border-b border-[#B8862D]/60 overflow-hidden py-1.5 text-xs sm:text-sm font-medium">
+      {/* 1. Pasupu-Kumkuma Sacred Top Announcement Ribbon */}
+      <div className="bg-gradient-to-r from-[#8B1313] via-[#6E1818] to-[#8B1313] text-[#FFFDF5] border-b-2 border-[#F2B729] overflow-hidden py-1.5 text-xs sm:text-sm font-medium">
         <div className="animate-sdt-marquee whitespace-nowrap">
           {[...marqueeItems, ...marqueeItems].map((item, i) => (
             <span key={i} className="inline-flex items-center gap-3 mx-6">
-              <span className="text-[#F4D078]">✦</span>
+              <span className="text-[#F2B729]">✦</span>
               <span className={mode !== 'en' ? 'font-te' : ''}>{item}</span>
             </span>
           ))}
@@ -90,7 +90,7 @@ export function Header() {
       </div>
 
       {/* 2. Temple-Style Sticky Header */}
-      <header className="sticky top-0 z-40 bg-[#FCF8F0]/95 backdrop-blur-md border-b-2 border-[#DCC8A8] shadow-[0_4px_20px_rgba(43,24,16,0.08)]">
+      <header className="sticky top-0 z-40 bg-[#FFFCF3]/95 backdrop-blur-md border-b-2 border-[#D48C12] shadow-[0_4px_20px_rgba(139,19,19,0.1)]">
         <div className="max-w-7xl mx-auto px-3 sm:px-6">
           <div className="flex items-center justify-between gap-2 sm:gap-4 h-16 sm:h-20">
             {/* Left: Mobile menu + Brand Emblem */}
@@ -99,25 +99,23 @@ export function Header() {
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open menu"
-                className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-[#DCC8A8] text-[#2B1810] hover:border-[#B8862D]"
+                className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-[#D48C12]/60 bg-[#FBF1DA] text-[#8B1313] shrink-0"
               >
                 <Menu className="w-5 h-5" />
               </button>
 
-              <Link href="/" className="flex items-center gap-2.5 min-w-0 group">
-                <LotusKalashEmblem className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 transition-transform group-hover:scale-105" />
+              <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0 group">
+                <LotusKalashEmblem className="w-11 h-11 sm:w-14 sm:h-14 shrink-0 transition-transform group-hover:scale-105" />
                 <div className="min-w-0">
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="font-display-en text-lg sm:text-2xl font-bold tracking-wide text-[#6E1818] truncate">
-                      SDT Store
-                    </span>
-                  </div>
-                  <p className="text-[11px] sm:text-xs text-[#6E4A2E] font-te truncate leading-tight">
+                  <span className="font-display-en block text-base sm:text-2xl font-bold tracking-wide text-[#8B1313] leading-tight">
+                    SDT Store
+                  </span>
+                  <p className="text-[11px] sm:text-xs text-[#6E4A2E] font-te leading-snug truncate">
                     {mode === 'en'
                       ? 'Sanatana Divya Tattvam'
                       : mode === 'te'
                         ? 'సనాతన దివ్య తత్త్వం'
-                        : 'సనాతన దివ్య తత్త్వం • Sanatana Divya Tattvam'}
+                        : 'సనాతన దివ్య తత్త్వం'}
                   </p>
                 </div>
               </Link>
@@ -128,22 +126,22 @@ export function Header() {
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
-                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#F6EDE0] border border-[#C8A972] text-left text-sm text-[#6E4A2E] hover:border-[#B8862D] hover:shadow-sm transition-all"
+                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#FBF1DA] border border-[#D48C12] text-left text-sm text-[#6E4A2E] hover:border-[#8B1313] hover:shadow-sm transition-all cursor-pointer"
               >
-                <Search className="w-4 h-4 text-[#6E1818] shrink-0" />
+                <Search className="w-4 h-4 text-[#8B1313] shrink-0" />
                 <span className="truncate font-te">
-                  {pick('దీపాలు, విగ్రహాలు, పూజా సామగ్రి వెతకండి...', 'Search Brass Diyas, Idols, Vratham Kits...')}
+                  {pick('దీపాలు, పట్టు చీరలు, సున్నుండలు వెతకండి...', 'Search Diyas, Sarees, Sunnundalu, Books...')}
                 </span>
               </button>
             </div>
 
-            {/* Right: 3-Way Language Switcher + Wishlist + Bag */}
-            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-              {/* 3-Way Language Switcher Pill */}
+            {/* Right: Desktop 3-Way Language Switcher + Wishlist + Account + Bag */}
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+              {/* Desktop/Tablet 3-Way Language Switcher Pill */}
               <div
                 role="group"
                 aria-label="Language Mode"
-                className="inline-flex items-center rounded-full bg-[#F6EDE0] border border-[#B8862D]/70 p-0.5 shadow-inner"
+                className="hidden sm:inline-flex items-center rounded-full bg-[#FBF1DA] border border-[#D48C12] p-0.5 shadow-inner"
               >
                 {LANG_OPTIONS.map((opt) => {
                   const active = mode === opt.value;
@@ -152,10 +150,10 @@ export function Header() {
                       key={opt.value}
                       type="button"
                       onClick={() => setMode(opt.value)}
-                      className={`px-2 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
+                      className={`px-2.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                         active
-                          ? 'bg-[#6E1818] text-[#FCF8F0] shadow-sm'
-                          : 'text-[#2B1810] hover:text-[#6E1818]'
+                          ? 'bg-[#8B1313] text-[#FFFDF5] shadow-sm'
+                          : 'text-[#2B140D] hover:text-[#8B1313]'
                       }`}
                     >
                       {opt.label}
@@ -169,7 +167,7 @@ export function Header() {
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
                 aria-label="Search"
-                className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[#DCC8A8] bg-[#F6EDE0] text-[#2B1810]"
+                className="md:hidden min-w-[42px] min-h-[42px] flex items-center justify-center rounded-full border border-[#D48C12]/70 bg-[#FBF1DA] text-[#8B1313]"
               >
                 <Search className="w-5 h-5" />
               </button>
@@ -178,11 +176,11 @@ export function Header() {
               <Link
                 href="/wishlist"
                 aria-label="Wishlist"
-                className="relative min-w-[44px] min-h-[44px] hidden sm:flex items-center justify-center rounded-full border border-[#DCC8A8] bg-[#F6EDE0] text-[#2B1810] hover:border-[#B8862D] transition-colors"
+                className="relative min-w-[44px] min-h-[44px] hidden sm:flex items-center justify-center rounded-full border border-[#D48C12]/70 bg-[#FBF1DA] text-[#8B1313] hover:border-[#8B1313] transition-colors"
               >
-                <Heart className="w-5 h-5 text-[#6E1818]" />
+                <Heart className="w-5 h-5" />
                 {wishlist.length > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#B8862D] text-[#FCF8F0] text-[11px] font-bold flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#D48C12] text-[#FFFDF5] text-[11px] font-bold flex items-center justify-center">
                     {wishlist.length}
                   </span>
                 )}
@@ -192,9 +190,9 @@ export function Header() {
               <Link
                 href="/account"
                 aria-label="Devotee Account"
-                className="min-w-[44px] min-h-[44px] hidden sm:flex items-center justify-center rounded-full border border-[#DCC8A8] bg-[#F6EDE0] text-[#2B1810] hover:border-[#B8862D] transition-colors"
+                className="min-w-[44px] min-h-[44px] hidden sm:flex items-center justify-center rounded-full border border-[#D48C12]/70 bg-[#FBF1DA] text-[#8B1313] hover:border-[#8B1313] transition-colors"
               >
-                <User className="w-5 h-5 text-[#6E1818]" />
+                <User className="w-5 h-5" />
               </Link>
 
               {/* Pooja Bag (Cart) */}
@@ -202,17 +200,49 @@ export function Header() {
                 type="button"
                 onClick={() => setIsCartOpen(true)}
                 aria-label="Open Pooja Bag"
-                className="relative min-h-[44px] px-3 sm:px-4 flex items-center gap-2 rounded-full bg-[#6E1818] text-[#FCF8F0] hover:bg-[#571212] transition-colors shadow-sm cursor-pointer"
+                className="relative min-h-[42px] sm:min-h-[44px] px-3 sm:px-4 flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#8B1313] text-[#FFFDF5] hover:bg-[#6C0D0D] transition-colors shadow-sm cursor-pointer border border-[#F2B729]/60"
               >
-                <ShoppingBag className="w-5 h-5 text-[#F4D078]" />
+                <ShoppingBag className="w-5 h-5 text-[#F2B729]" />
                 <span className="hidden sm:inline text-sm font-semibold">
                   {pick('పూజా బ్యాగ్', 'Bag')}
                 </span>
-                <span className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#D4911E] text-[#2B1810] text-xs font-extrabold flex items-center justify-center">
+                <span className="min-w-[20px] h-[20px] px-1 rounded-full bg-[#F2B729] text-[#2B140D] text-xs font-extrabold flex items-center justify-center">
                   {cartCount}
                 </span>
               </button>
             </div>
+          </div>
+
+          {/* Mobile-only clean sub-bar for 3-Way Language Switcher & Wishlist (zero crowding/cutting) */}
+          <div className="sm:hidden flex items-center justify-between gap-2 pb-2 pt-0.5 border-t border-[#E2C58E]/60">
+            <div
+              role="group"
+              aria-label="Mobile Language Mode"
+              className="inline-flex items-center rounded-full bg-[#FBF1DA] border border-[#D48C12] p-0.5"
+            >
+              {LANG_OPTIONS.map((opt) => {
+                const active = mode === opt.value;
+                return (
+                  <button
+                    key={`m-${opt.value}`}
+                    type="button"
+                    onClick={() => setMode(opt.value)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${
+                      active ? 'bg-[#8B1313] text-[#FFFDF5]' : 'text-[#2B140D]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+            <Link
+              href="/wishlist"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FBF1DA] border border-[#D48C12]/70 text-xs font-semibold text-[#8B1313]"
+            >
+              <Heart className="w-3.5 h-3.5" />
+              <span>{wishlist.length}</span>
+            </Link>
           </div>
 
           {/* Desktop Mega-Menu Navigation Bar */}

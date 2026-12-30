@@ -7,43 +7,11 @@ import { useStore } from '@/context/StoreContext';
 
 export function LotusKalashEmblem({ className = 'w-10 h-10' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
-      <circle cx="32" cy="32" r="30" fill="#2B1810" stroke="#B8862D" strokeWidth="2" />
-      <circle cx="32" cy="32" r="26" stroke="#D4911E" strokeWidth="0.75" strokeDasharray="2 2" />
-      {/* Sacred Flame / Jyoti */}
-      <path
-        d="M32 10C32 10 38 17 38 22C38 25.3 35.3 28 32 28C28.7 28 26 25.3 26 22C26 17 32 10 32 10Z"
-        fill="#FFD56B"
-        stroke="#D4911E"
-        strokeWidth="1.2"
-      />
-      <path
-        d="M32 14.5C32 14.5 35 18.5 35 21.5C35 23.2 33.6 24.5 32 24.5C30.4 24.5 29 23.2 29 21.5C29 18.5 32 14.5 32 14.5Z"
-        fill="#FFF5D6"
-      />
-      {/* Mango Leaves */}
-      <path d="M24 29C20 26 18 22 21 20C24 22 26 26 27 29" fill="#2D5A36" stroke="#B8862D" strokeWidth="0.8" />
-      <path d="M40 29C44 26 46 22 43 20C40 22 38 26 37 29" fill="#2D5A36" stroke="#B8862D" strokeWidth="0.8" />
-      {/* Kalash Pot */}
-      <path
-        d="M23 30H41L39 34C42 36 43 41 40 46C38 49 35 50 32 50C29 50 26 49 24 46C21 41 22 36 25 34L23 30Z"
-        fill="url(#sdtBrassGrad)"
-        stroke="#FCE8B2"
-        strokeWidth="1"
-      />
-      {/* Lotus Base */}
-      <path
-        d="M18 52C22 49 27 50 32 53C37 50 42 49 46 52C41 55 36 55 32 55C28 55 23 55 18 52Z"
-        fill="#B8862D"
-      />
-      <defs>
-        <linearGradient id="sdtBrassGrad" x1="22" y1="30" x2="42" y2="50" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#F0C76E" />
-          <stop offset="0.5" stopColor="#B8862D" />
-          <stop offset="1" stopColor="#7C5314" />
-        </linearGradient>
-      </defs>
-    </svg>
+    <img
+      src={assetPath('/images/sdt-logo.png')}
+      alt="SDT Store — Sanatana Divya Tattvam"
+      className={`${className} object-contain rounded-full drop-shadow-[0_2px_6px_rgba(139,19,19,0.3)]`}
+    />
   );
 }
 

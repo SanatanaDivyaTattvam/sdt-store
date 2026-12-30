@@ -1,16 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --sdt-parchment: #f6ede0;
-  --sdt-cream: #fcf8f0;
-  --sdt-sandstone: #dcc8a8;
-  --sdt-teak: #2b1810;
-  --sdt-kumkum: #6e1818;
-  --sdt-kumkum-hover: #561111;
-  --sdt-brass: #b8862d;
-  --sdt-brass-gold: #b8862d;
-  --sdt-haldi: #d4911e;
-  --sdt-haldi-saffron: #d4911e;
+  /* Pasupu & Kumkuma Traditional Temple Palette */
+  --sdt-parchment: #fbf1da;
+  --sdt-cream: #fffcf3;
+  --sdt-sandstone: #e2c58e;
+  --sdt-teak: #2b140d;
+  --sdt-kumkum: #8b1313;
+  --sdt-kumkum-hover: #6c0d0d;
+  --sdt-brass: #d48c12;
+  --sdt-brass-gold: #d48c12;
+  --sdt-haldi: #f2b729;
+  --sdt-haldi-saffron: #f2b729;
   --sdt-tulasi: #2d5a36;
   --sdt-tulasi-green: #2d5a36;
 
@@ -37,24 +38,26 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 html[data-lang="en"] {
   --font-heading: var(--font-display-en);
   --font-body: var(--font-body-en);
-  --sdt-body-line-height: 1.55;
+  --sdt-body-line-height: 1.58;
 }
 
 html[data-lang="te"] {
   --font-heading: var(--font-display-te);
   --font-body: var(--font-body-te);
-  --sdt-body-line-height: 1.7;
+  --sdt-body-line-height: 1.75;
 }
 
 html[data-lang="mixed"] {
   --font-heading: var(--font-display-te), var(--font-display-en);
   --font-body: var(--font-body-te), var(--font-body-en);
-  --sdt-body-line-height: 1.65;
+  --sdt-body-line-height: 1.7;
 }
 
 body {
@@ -63,19 +66,23 @@ body {
   font-family: var(--font-body);
   font-size: 16px;
   line-height: var(--sdt-body-line-height);
+  overflow-x: clip;
+  max-width: 100%;
   -webkit-font-smoothing: antialiased;
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(212, 145, 30, 0.08), transparent 55%),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    radial-gradient(circle at 50% 0%, rgba(242, 183, 41, 0.16), transparent 55%),
+    radial-gradient(circle at 0% 100%, rgba(139, 19, 19, 0.06), transparent 50%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
 }
 
-/* Telugu typography safety: prevent clipping of vattulu & gunintalu */
+/* Telugu typography safety: prevent clipping of vattulu & gunintalu on any device */
 .font-te,
 [lang="te"] {
   font-family: "Noto Serif Telugu", "Sree Krushnadevaraya", serif;
-  line-height: 1.7 !important;
-  padding-top: 0.05em;
-  padding-bottom: 0.05em;
+  line-height: 1.75 !important;
+  padding-top: 0.08em;
+  padding-bottom: 0.08em;
+  overflow-wrap: break-word;
 }
 
 .font-display-te,

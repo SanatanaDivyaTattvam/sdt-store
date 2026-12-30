@@ -14,13 +14,14 @@ import { Footer } from '@/components/Footer';
 export const metadata: Metadata = {
   title: 'SDT Store — సనాతన దివ్య తత్త్వం | Sanatana Divya Tattvam',
   description:
-    'Authentic South Indian temple-grade Pooja Samagri, Brass Deepams, Copperware, Idols, and Complete Vratham Kits. 100% Shuddha devotional essentials.',
+    'Authentic South Indian temple-grade Pooja Samagri, Brass Deepams, Copperware, Idols, Traditional Foods, Handloom Attire, Toys & Books. 100% Shuddha.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="te" className="h-full antialiased">
       <head>
+        <link rel="icon" href="/sdt-store/images/sdt-logo.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -28,11 +29,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[#F6EDE0] text-[#2B1810]">
+      <body className="min-h-full flex flex-col bg-[#FBF1DA] text-[#2B140D]">
         <LanguageProvider>
           <StoreProvider>
             <Header />
-            <main className="flex-1">{children}</main>
+            <main className="flex-1 w-full overflow-x-clip">{children}</main>
             <Footer />
             <CartDrawer />
             <QuickViewModal />
