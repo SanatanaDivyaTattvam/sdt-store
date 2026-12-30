@@ -77,20 +77,20 @@ export function Header() {
 
   return (
     <>
-      {/* 1. Pasupu-Kumkuma Sacred Top Announcement Ribbon */}
-      <div className="bg-gradient-to-r from-[#8B1313] via-[#6E1818] to-[#8B1313] text-[#FFFDF5] border-b-2 border-[#F2B729] overflow-hidden py-1.5 text-xs sm:text-sm font-medium">
+      {/* 1. Crimson Kumkuma Top Announcement Bar */}
+      <div className="bg-[#9E0000] text-[#FFFFFF] border-b border-[#F7B733] overflow-hidden py-1.5 text-xs sm:text-sm font-medium">
         <div className="animate-sdt-marquee whitespace-nowrap">
           {[...marqueeItems, ...marqueeItems].map((item, i) => (
             <span key={i} className="inline-flex items-center gap-3 mx-6">
-              <span className="text-[#F2B729]">✦</span>
+              <span className="text-[#F7B733]">✦</span>
               <span className={mode !== 'en' ? 'font-te' : ''}>{item}</span>
             </span>
           ))}
         </div>
       </div>
 
-      {/* 2. Temple-Style Sticky Header */}
-      <header className="sticky top-0 z-40 bg-[#FFFCF3]/95 backdrop-blur-md border-b-2 border-[#D48C12] shadow-[0_4px_20px_rgba(139,19,19,0.1)]">
+      {/* 2. Saffron-Gold Sunburst Sticky Header */}
+      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#F7B733] via-[#E5841A] to-[#C95B0C] border-b-4 border-[#9E0000] shadow-md">
         <div className="max-w-7xl mx-auto px-3 sm:px-6">
           <div className="flex items-center justify-between gap-2 sm:gap-4 h-16 sm:h-20">
             {/* Left: Mobile menu + Brand Emblem */}
@@ -99,7 +99,7 @@ export function Header() {
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open menu"
-                className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-[#D48C12]/60 bg-[#FBF1DA] text-[#8B1313] shrink-0"
+                className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-[#FFFFFF]/60 bg-[#9E0000] text-[#FFFFFF] shrink-0"
               >
                 <Menu className="w-5 h-5" />
               </button>
@@ -107,10 +107,10 @@ export function Header() {
               <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0 group">
                 <LotusKalashEmblem className="w-11 h-11 sm:w-14 sm:h-14 shrink-0 transition-transform group-hover:scale-105" />
                 <div className="min-w-0">
-                  <span className="font-display-en block text-base sm:text-2xl font-bold tracking-wide text-[#8B1313] leading-tight">
+                  <span className="font-display-en block text-base sm:text-2xl font-bold tracking-wide text-[#9E0000] drop-shadow-[0_1px_0_rgba(255,255,255,0.6)] leading-tight">
                     SDT Store
                   </span>
-                  <p className="text-[11px] sm:text-xs text-[#6E4A2E] font-te leading-snug truncate">
+                  <p className="text-[11px] sm:text-xs text-[#3D1409] font-bold font-te leading-snug truncate">
                     {mode === 'en'
                       ? 'Sanatana Divya Tattvam'
                       : mode === 'te'
@@ -126,9 +126,9 @@ export function Header() {
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
-                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#FBF1DA] border border-[#D48C12] text-left text-sm text-[#6E4A2E] hover:border-[#8B1313] hover:shadow-sm transition-all cursor-pointer"
+                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#FFFDF8] border-2 border-[#9E0000]/40 text-left text-sm text-[#3D1409] hover:border-[#9E0000] shadow-sm transition-all cursor-pointer"
               >
-                <Search className="w-4 h-4 text-[#8B1313] shrink-0" />
+                <Search className="w-4 h-4 text-[#9E0000] shrink-0" />
                 <span className="truncate font-te">
                   {pick('దీపాలు, పట్టు చీరలు, సున్నుండలు వెతకండి...', 'Search Diyas, Sarees, Sunnundalu, Books...')}
                 </span>
@@ -141,7 +141,7 @@ export function Header() {
               <div
                 role="group"
                 aria-label="Language Mode"
-                className="hidden sm:inline-flex items-center rounded-full bg-[#FBF1DA] border border-[#D48C12] p-0.5 shadow-inner"
+                className="hidden sm:inline-flex items-center rounded-full bg-[#FFFDF8] border border-[#9E0000] p-0.5 shadow-inner"
               >
                 {LANG_OPTIONS.map((opt) => {
                   const active = mode === opt.value;
@@ -152,8 +152,8 @@ export function Header() {
                       onClick={() => setMode(opt.value)}
                       className={`px-2.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                         active
-                          ? 'bg-[#8B1313] text-[#FFFDF5] shadow-sm'
-                          : 'text-[#2B140D] hover:text-[#8B1313]'
+                          ? 'bg-[#9E0000] text-[#FFFFFF] shadow-sm'
+                          : 'text-[#3D1409] hover:text-[#9E0000]'
                       }`}
                     >
                       {opt.label}
@@ -167,7 +167,7 @@ export function Header() {
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
                 aria-label="Search"
-                className="md:hidden min-w-[42px] min-h-[42px] flex items-center justify-center rounded-full border border-[#D48C12]/70 bg-[#FBF1DA] text-[#8B1313]"
+                className="md:hidden min-w-[42px] min-h-[42px] flex items-center justify-center rounded-full border border-[#9E0000]/50 bg-[#FFFDF8] text-[#9E0000]"
               >
                 <Search className="w-5 h-5" />
               </button>
@@ -176,11 +176,11 @@ export function Header() {
               <Link
                 href="/wishlist"
                 aria-label="Wishlist"
-                className="relative min-w-[44px] min-h-[44px] hidden sm:flex items-center justify-center rounded-full border border-[#D48C12]/70 bg-[#FBF1DA] text-[#8B1313] hover:border-[#8B1313] transition-colors"
+                className="relative min-w-[44px] min-h-[44px] hidden sm:flex items-center justify-center rounded-full border border-[#9E0000]/50 bg-[#FFFDF8] text-[#9E0000] hover:border-[#9E0000] transition-colors"
               >
                 <Heart className="w-5 h-5" />
                 {wishlist.length > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#D48C12] text-[#FFFDF5] text-[11px] font-bold flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#9E0000] text-[#FFFFFF] text-[11px] font-bold flex items-center justify-center">
                     {wishlist.length}
                   </span>
                 )}
@@ -190,7 +190,7 @@ export function Header() {
               <Link
                 href="/account"
                 aria-label="Devotee Account"
-                className="min-w-[44px] min-h-[44px] hidden sm:flex items-center justify-center rounded-full border border-[#D48C12]/70 bg-[#FBF1DA] text-[#8B1313] hover:border-[#8B1313] transition-colors"
+                className="min-w-[44px] min-h-[44px] hidden sm:flex items-center justify-center rounded-full border border-[#9E0000]/50 bg-[#FFFDF8] text-[#9E0000] hover:border-[#9E0000] transition-colors"
               >
                 <User className="w-5 h-5" />
               </Link>
@@ -200,25 +200,25 @@ export function Header() {
                 type="button"
                 onClick={() => setIsCartOpen(true)}
                 aria-label="Open Pooja Bag"
-                className="relative min-h-[42px] sm:min-h-[44px] px-3 sm:px-4 flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#8B1313] text-[#FFFDF5] hover:bg-[#6C0D0D] transition-colors shadow-sm cursor-pointer border border-[#F2B729]/60"
+                className="relative min-h-[42px] sm:min-h-[44px] px-3 sm:px-4 flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#9E0000] text-[#FFFFFF] hover:bg-[#7A0000] transition-colors shadow-sm cursor-pointer border border-[#FFFDF8]/60"
               >
-                <ShoppingBag className="w-5 h-5 text-[#F2B729]" />
+                <ShoppingBag className="w-5 h-5 text-[#F7B733]" />
                 <span className="hidden sm:inline text-sm font-semibold">
                   {pick('పూజా బ్యాగ్', 'Bag')}
                 </span>
-                <span className="min-w-[20px] h-[20px] px-1 rounded-full bg-[#F2B729] text-[#2B140D] text-xs font-extrabold flex items-center justify-center">
+                <span className="min-w-[20px] h-[20px] px-1 rounded-full bg-[#F7B733] text-[#3D1409] text-xs font-extrabold flex items-center justify-center">
                   {cartCount}
                 </span>
               </button>
             </div>
           </div>
 
-          {/* Mobile-only clean sub-bar for 3-Way Language Switcher & Wishlist (zero crowding/cutting) */}
-          <div className="sm:hidden flex items-center justify-between gap-2 pb-2 pt-0.5 border-t border-[#E2C58E]/60">
+          {/* Mobile-only clean sub-bar */}
+          <div className="sm:hidden flex items-center justify-between gap-2 pb-2 pt-1 border-t border-[#9E0000]/20">
             <div
               role="group"
               aria-label="Mobile Language Mode"
-              className="inline-flex items-center rounded-full bg-[#FBF1DA] border border-[#D48C12] p-0.5"
+              className="inline-flex items-center rounded-full bg-[#FFFDF8] border border-[#9E0000] p-0.5"
             >
               {LANG_OPTIONS.map((opt) => {
                 const active = mode === opt.value;
@@ -228,7 +228,7 @@ export function Header() {
                     type="button"
                     onClick={() => setMode(opt.value)}
                     className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${
-                      active ? 'bg-[#8B1313] text-[#FFFDF5]' : 'text-[#2B140D]'
+                      active ? 'bg-[#9E0000] text-[#FFFFFF]' : 'text-[#3D1409]'
                     }`}
                   >
                     {opt.label}
@@ -238,7 +238,7 @@ export function Header() {
             </div>
             <Link
               href="/wishlist"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FBF1DA] border border-[#D48C12]/70 text-xs font-semibold text-[#8B1313]"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFDF8] border border-[#9E0000] text-xs font-semibold text-[#9E0000]"
             >
               <Heart className="w-3.5 h-3.5" />
               <span>{wishlist.length}</span>
@@ -247,13 +247,13 @@ export function Header() {
 
           {/* Desktop Mega-Menu Navigation Bar */}
           <nav
-            className="hidden lg:flex items-center justify-between border-t border-[#DCC8A8]/70 py-2 text-sm"
+            className="hidden lg:flex items-center justify-between bg-[#9E0000] text-[#FFFFFF] -mx-6 px-6 py-2 text-sm"
             aria-label="Primary Categories"
           >
             <div className="flex items-center gap-6">
               <Link
                 href="/collections"
-                className="font-semibold text-[#6E1818] hover:text-[#B8862D] transition-colors py-1"
+                className="font-semibold text-[#F7B733] hover:text-[#FFFFFF] transition-colors py-1"
               >
                 {pick('అన్ని వస్తువులు', 'All Sacred Items')}
               </Link>
@@ -267,12 +267,12 @@ export function Header() {
                 >
                   <Link
                     href={group.href}
-                    className="inline-flex items-center gap-1 font-medium text-[#2B1810] hover:text-[#6E1818] py-1 transition-colors"
+                    className="inline-flex items-center gap-1 font-medium text-[#FFFFFF] hover:text-[#F7B733] py-1 transition-colors"
                   >
                     <span className={mode !== 'en' ? 'font-te' : ''}>
                       {pick(group.labelTe, group.labelEn)}
                     </span>
-                    <ChevronDown className="w-3.5 h-3.5 text-[#B8862D]" />
+                    <ChevronDown className="w-3.5 h-3.5 text-[#F7B733]" />
                   </Link>
 
                   {activeDropdown === group.id && (
@@ -283,7 +283,7 @@ export function Header() {
                             key={lnk.href}
                             href={lnk.href}
                             onClick={() => setActiveDropdown(null)}
-                            className="block px-3 py-2 rounded-lg text-sm text-[#2B1810] hover:bg-[#F6EDE0] hover:text-[#6E1818] transition-colors font-te"
+                            className="block px-3 py-2 rounded-lg text-sm text-[#3D1409] hover:bg-[#F5D7A1]/40 hover:text-[#9E0000] transition-colors font-te"
                           >
                             {pick(lnk.labelTe, lnk.labelEn)}
                           </Link>
@@ -293,33 +293,26 @@ export function Header() {
                   )}
                 </div>
               ))}
-
-              <Link
-                href="/collections?occasion=return-gifts"
-                className="font-medium text-[#2B1810] hover:text-[#6E1818] transition-colors py-1"
-              >
-                {pick('తాంబూలం గిఫ్ట్స్', 'Return Gifts')}
-              </Link>
             </div>
 
-            <div className="flex items-center gap-5 text-sm">
+            <div className="flex items-center gap-4 text-sm">
               <Link
                 href="/#vratham-kits"
-                className="inline-flex items-center gap-1.5 text-[#2D5A36] font-semibold hover:underline"
+                className="inline-flex items-center gap-1.5 text-[#F7B733] font-semibold hover:underline"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>{pick('పూజా మార్గదర్శి', 'Ritual Guides')}</span>
               </Link>
               <Link
                 href="/track-order"
-                className="inline-flex items-center gap-1.5 text-[#6E4A2E] hover:text-[#6E1818] font-medium"
+                className="inline-flex items-center gap-1.5 text-[#FFFFFF] hover:text-[#F7B733] font-medium"
               >
                 <PackageSearch className="w-4 h-4" />
                 <span>{pick('ఆర్డర్ ట్రాక్', 'Track Order')}</span>
               </Link>
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F6EDE0] border border-[#C8A972] text-[#6E1818] hover:bg-[#6E1818] hover:text-[#FCF8F0] transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#FFFDF8] text-[#9E0000] hover:bg-[#F7B733] transition-colors"
               >
                 <span>{pick('అడ్మిన్', 'Admin')}</span>
               </Link>

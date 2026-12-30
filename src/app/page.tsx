@@ -295,54 +295,46 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 6. Popular Categories (2x3 Manuscript Cards) */}
+      {/* 6. Popular Categories (TTD-Inspired Terracotta & Saffron Manuscript Cards) */}
       <section className="space-y-4">
-        <div className="flex items-end justify-between">
+        <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#9E0000] via-[#DF6314] to-[#9E0000] text-[#FFFFFF] shadow-sm">
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#B8862D]">
+            <p className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#F7B733]">
               {pick('పవిత్ర విభాగాలు', 'Sacred Collections')}
             </p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#6E1818] font-display-te">
+            <h2 className="text-xl sm:text-2xl font-bold font-display-te">
               {pick('ప్రధాన పూజా వర్గాలు', 'Popular Categories')}
             </h2>
           </div>
-          <Link href="/collections" className="text-sm font-semibold text-[#6E1818] hover:text-[#B8862D]">
+          <Link href="/collections" className="text-xs sm:text-sm font-bold text-[#FFFDF8] hover:text-[#F7B733] shrink-0">
             {pick('అన్నీ చూడండి →', 'View All →')}
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
           {CATEGORIES.map((cat) => (
             <Link
               key={cat.slug}
               href={`/collections?category=${cat.slug}`}
-              className="sdt-manuscript-card rounded-2xl p-4 sm:p-5 relative group flex flex-col justify-between gap-3"
+              className="rounded-xl p-3.5 sm:p-4 bg-gradient-to-r from-[#9E2812] via-[#B23D17] to-[#8C210E] text-[#FFFFFF] border border-[#F7B733]/50 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all group flex items-center justify-between gap-3"
             >
-              <div className="absolute top-2 left-2">
-                <PadmaCornerFiligree position="tl" />
-              </div>
-              <div className="absolute top-2 right-2">
-                <PadmaCornerFiligree position="tr" />
-              </div>
-
-              <div className="flex items-center gap-3 pt-1">
-                <div className="w-12 h-12 rounded-xl bg-[#F6EDE0] border border-[#B8862D]/60 flex items-center justify-center shrink-0 group-hover:bg-[#6E1818]/10 transition-colors">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-11 h-11 rounded-full bg-[#FFFFFF] flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
                   <CategoryIcon name={cat.icon} />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-sm sm:text-base font-bold text-[#2B1810] group-hover:text-[#6E1818] font-te leading-snug">
+                  <h3 className="text-sm sm:text-base font-bold text-[#FFFFFF] font-te leading-snug">
                     {pick(cat.nameTe, cat.nameEn)}
                   </h3>
-                  <p className="text-xs text-[#6E4A2E] mt-0.5 line-clamp-1 font-te">
+                  <p className="text-[11px] text-[#FFE8C2] mt-0.5 line-clamp-1 font-te">
                     {pick(cat.subtitleTe, cat.subtitleEn)}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-xs font-semibold text-[#B8862D] border-t border-[#DCC8A8]/70 pt-2">
-                <span>{pick(`${cat.itemCount} వస్తువులు`, `${cat.itemCount} Items`)}</span>
-                <span className="group-hover:translate-x-1 transition-transform">→</span>
-              </div>
+              <span className="text-xs font-bold text-[#F7B733] shrink-0 group-hover:translate-x-1 transition-transform">
+                →
+              </span>
             </Link>
           ))}
         </div>

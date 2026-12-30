@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  /* Pasupu & Kumkuma Traditional Temple Palette */
-  --sdt-parchment: #fbf1da;
-  --sdt-cream: #fffcf3;
-  --sdt-sandstone: #e2c58e;
-  --sdt-teak: #2b140d;
-  --sdt-kumkum: #8b1313;
-  --sdt-kumkum-hover: #6c0d0d;
-  --sdt-brass: #d48c12;
-  --sdt-brass-gold: #d48c12;
-  --sdt-haldi: #f2b729;
-  --sdt-haldi-saffron: #f2b729;
-  --sdt-tulasi: #2d5a36;
-  --sdt-tulasi-green: #2d5a36;
+  /* Saffron Sunburst, Crimson Kumkum & Warm Cream Palette */
+  --sdt-parchment: #f5d7a1;
+  --sdt-cream: #fffdf8;
+  --sdt-sandstone: #e5b87a;
+  --sdt-teak: #3d1409;
+  --sdt-kumkum: #9e0000;
+  --sdt-kumkum-hover: #7a0000;
+  --sdt-brass: #df6314;
+  --sdt-brass-gold: #df6314;
+  --sdt-haldi: #f7b733;
+  --sdt-haldi-saffron: #f7b733;
+  --sdt-tulasi: #9e0000;
+  --sdt-tulasi-green: #9e0000;
 
   --font-display-en: "Yatra One", "Cinzel Decorative", Georgia, serif;
   --font-display-te: "Sree Krushnadevaraya", "Noto Serif Telugu", serif;
@@ -61,7 +61,7 @@ html[data-lang="mixed"] {
 }
 
 body {
-  background-color: var(--sdt-parchment);
+  background-color: #fffdf8;
   color: var(--sdt-teak);
   font-family: var(--font-body);
   font-size: 16px;
@@ -70,9 +70,7 @@ body {
   max-width: 100%;
   -webkit-font-smoothing: antialiased;
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(242, 183, 41, 0.16), transparent 55%),
-    radial-gradient(circle at 0% 100%, rgba(139, 19, 19, 0.06), transparent 50%),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+    linear-gradient(90deg, rgba(245, 215, 161, 0.35) 0%, rgba(255, 253, 248, 0) 8%, rgba(255, 253, 248, 0) 92%, rgba(245, 215, 161, 0.35) 100%);
 }
 
 /* Telugu typography safety: prevent clipping of vattulu & gunintalu on any device */

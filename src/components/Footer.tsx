@@ -19,7 +19,7 @@ export function Footer() {
         </div>
       )}
 
-      <footer className="bg-[#2B1810] text-[#F6EDE0] border-t-4 border-[#B8862D] pb-20 lg:pb-8 mt-14">
+      <footer className="bg-gradient-to-b from-[#9E0000] to-[#6E0808] text-[#FFFDF8] border-t-4 border-[#F7B733] pb-20 lg:pb-8 mt-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="space-y-3">
             <div className="flex items-center gap-3">

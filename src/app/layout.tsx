@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[#FBF1DA] text-[#2B140D]">
+      <body className="min-h-full flex flex-col bg-[#FFFDF8] text-[#3D1409]">
         <LanguageProvider>
           <StoreProvider>
             <Header />
