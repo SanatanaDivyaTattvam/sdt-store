@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
+import { assetPath } from '@/lib/assets';
 import { TholuSceneSvg, type TholuSceneKey } from './tholu-scenes/TholuSceneRegistry';
 
 export interface TholuBommalataBannerProps {
@@ -35,6 +36,7 @@ export function TholuBommalataBanner({
   const { mode, pick } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(true);
+  const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -88,9 +90,19 @@ export function TholuBommalataBanner({
         })}
       </svg>
 
-      {/* Bespoke Animated Puppet Scene */}
+      {/* Bespoke Animated Puppet Scene (Real Puppet Video-to-WebP with SVG Fallback) */}
       <div className="absolute inset-0 z-10 pointer-events-none">
-        <TholuSceneSvg scene={scene} />
+        {!imgFailed ? (
+          <img
+            src={assetPath(`/images/puppets/${scene}.webp`)}
+            alt={titleEn}
+            className="w-full h-full object-cover opacity-90"
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+          />
+        ) : (
+          <TholuSceneSvg scene={scene} />
+        )}
       </div>
 
       {/* Crisp High-Contrast Bilingual Cartouche */}
