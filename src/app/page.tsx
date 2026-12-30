@@ -188,13 +188,13 @@ export default function HomePage() {
             className="shrink-0 flex flex-col items-center gap-2 group cursor-pointer"
           >
             <div
-              className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 flex items-center justify-center sdt-medallion-3d ${
+              className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 flex items-center justify-center sdt-medallion-3d relative overflow-hidden ${
                 selectedDeity === 'all'
-                  ? 'bg-[#6E1818] border-[#F4D078] text-[#FCF8F0] shadow-lg scale-105'
-                  : 'bg-[#FCF8F0] border-[#B8862D] text-[#6E1818] hover:border-[#6E1818]'
+                  ? 'bg-gradient-to-br from-[#9E0000] via-[#6E1818] to-[#2B1810] border-[#F7C948] text-[#F7C948] shadow-xl scale-105 ring-2 ring-[#F7C948]/60'
+                  : 'bg-gradient-to-br from-[#F7B733] via-[#D47510] to-[#9E0000] border-[#F7C948] text-[#FFFDF8] hover:scale-105 shadow-md'
               }`}
             >
-              <span className="text-xl font-bold">ॐ</span>
+              <span className="text-2xl sm:text-3xl font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] animate-pulse">ॐ</span>
             </div>
             <span className="text-xs sm:text-sm font-semibold text-[#2B1810] font-te">
               {pick('అందరు దైవాలు', 'All Deities')}
@@ -211,14 +211,22 @@ export default function HomePage() {
                 className="shrink-0 flex flex-col items-center gap-2 group cursor-pointer"
               >
                 <div
-                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 flex flex-col items-center justify-center p-1 sdt-medallion-3d ${
+                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 overflow-hidden relative bg-[#2B1810] sdt-medallion-3d transition-transform group-hover:scale-105 ${
                     active
-                      ? 'bg-[#6E1818] border-[#F4D078] text-[#FCF8F0] shadow-lg scale-105'
-                      : 'bg-[#FCF8F0] border-[#B8862D] text-[#2B1810] hover:border-[#6E1818]'
+                      ? 'border-[#F7C948] shadow-xl scale-105 ring-2 ring-[#9E0000]'
+                      : 'border-[#B8862D] hover:border-[#9E0000] shadow-md'
                   }`}
                 >
-                  <span className="text-lg font-bold text-[#D4911E]">✦</span>
-                  <span className="text-[9px] text-center leading-tight opacity-85 line-clamp-1">{d.mantra}</span>
+                  <video
+                    src={assetPath(`/videos/deities/${d.tag}.mp4`)}
+                    aria-label={d.nameEn}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full object-cover object-top"
+                  />
                 </div>
                 <span className="text-xs sm:text-sm font-semibold text-[#2B1810] font-te">
                   {pick(d.nameTe, d.nameEn)}
