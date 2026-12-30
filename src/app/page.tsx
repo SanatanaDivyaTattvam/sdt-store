@@ -27,8 +27,9 @@ import { getProductHub, PRODUCTS, type DeityTag, type HubSlug } from '@/data/pro
 import { ProductCard } from '@/components/ProductCard';
 import { BeforeAfterSlider } from '@/components/BeforeAfterSlider';
 import { DevotionalReels } from '@/components/DevotionalReels';
-import { BrassRivetCorners, LotusDivider, PadmaCornerFiligree, ProductArtwork } from '@/components/SacredMotifs';
+import { BrassRivetCorners, LotusDivider, ProductArtwork } from '@/components/SacredMotifs';
 import { SacredMandalaBackdrop } from '@/components/Sacred3D';
+import { TholuBommalataBanner } from '@/components/TholuBommalataBanner';
 import { assetPath } from '@/lib/assets';
 
 type PriceFilter = 'all' | 'in-stock' | 'under-500' | '500-1000' | 'above-1000';
@@ -153,7 +154,21 @@ export default function HomePage() {
         </button>
       </section>
 
-      {/* 4. Hero Banner (3D Sacred Mandala + Photographic Temple Pooja Table) */}
+      {/* 4. Hero Banner with Tholu Bommalata Welcome Stage */}
+      <TholuBommalataBanner
+        scene="hero"
+        badgeTe="సనాతన దివ్య తత్త్వం • తోలుబొమ్మలాట ఉత్సవం"
+        badgeEn="Sanatana Divya Tattvam • Sacred Heritage"
+        titleTe="పవిత్ర ఆలయ శుద్ధత మీ ఇంట"
+        titleEn="Bring Sacred Temple Purity Home"
+        descTe="నిత్య పూజలు, ఇత్తడి దీపాలు, పట్టు వస్త్రాలు, సంప్రదాయ ఆహారాలు, కొండపల్లి బొమ్మలు & పెద్దల భక్తి గ్రంథాలు"
+        descEn="Pure Pooja Samagri, Brassware, Handloom Attire, Traditional Telugu Foods, Kondapalli Toys & Large-Print Scriptures"
+        ctaHref="/collections"
+        ctaTe="అన్ని విభాగాలు చూడండి"
+        ctaEn="Explore All 52+ Items"
+      />
+
+      {/* Hero Photographic Showcase */}
       <section className="relative rounded-3xl overflow-hidden border-2 border-[#B8862D] shadow-2xl bg-[#FCF8F0] animate-sdt-unveil">
         <SacredMandalaBackdrop className="absolute -left-24 -top-24 opacity-60" />
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch relative z-10">
@@ -237,15 +252,16 @@ export default function HomePage() {
 
       {/* 5. Shop by Deity & Tradition Strip */}
       <section className="space-y-4">
-        <div className="text-center">
-          <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#B8862D]">
-            {pick('దైవ సంప్రదాయం', 'Devotional Traditions')}
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#6E1818] font-display-te">
-            {pick('దైవాల వారీగా ఎంచుకోండి', 'Shop by Deity & Tradition')}
-          </h2>
-          <LotusDivider />
-        </div>
+        <TholuBommalataBanner
+          scene="shop-by-deity"
+          compact
+          badgeTe="దైవ సంప్రదాయం"
+          badgeEn="Devotional Traditions"
+          titleTe="దైవాల వారీగా ఎంచుకోండి"
+          titleEn="Shop by Deity & Tradition"
+          descTe="శివుడు, వేంకటేశ్వరుడు, లక్ష్మీదేవి, గణపతి, హనుమాన్ & దుర్గామాత ఆరాధన సామగ్రి"
+          descEn="Curated sacred essentials for Shiva, Sri Venkateswara, Lakshmi, Ganesha, Hanuman & Devi worship"
+        />
 
         <div className="flex items-center justify-start sm:justify-center gap-4 sm:gap-6 overflow-x-auto no-scrollbar py-2">
           <button
@@ -295,21 +311,19 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 6. Popular Categories (TTD-Inspired Terracotta & Saffron Manuscript Cards) */}
+      {/* 6. Popular Categories (Tholu Bommalata + TTD Cards) */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#9E0000] via-[#DF6314] to-[#9E0000] text-[#FFFFFF] shadow-sm">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#F7B733]">
-              {pick('పవిత్ర విభాగాలు', 'Sacred Collections')}
-            </p>
-            <h2 className="text-xl sm:text-2xl font-bold font-display-te">
-              {pick('ప్రధాన పూజా వర్గాలు', 'Popular Categories')}
-            </h2>
-          </div>
-          <Link href="/collections" className="text-xs sm:text-sm font-bold text-[#FFFDF8] hover:text-[#F7B733] shrink-0">
-            {pick('అన్నీ చూడండి →', 'View All →')}
-          </Link>
-        </div>
+        <TholuBommalataBanner
+          scene="daily-pooja"
+          compact
+          badgeTe="10 ప్రధాన విభాగాలు"
+          badgeEn="10 Sacred Departments"
+          titleTe="ప్రధాన పూజా & జీవనశైలి వర్గాలు"
+          titleEn="Popular Departments"
+          descTe="నిత్య పూజ నుండి పట్టు చీరలు, సున్నుండలు, కొండపల్లి బొమ్మలు & పెద్దల పుస్తకాల వరకు"
+          descEn="From Daily Pooja & Brassware to Handloom Sarees, Telugu Sweets, Wooden Toys & Elder Scriptures"
+          ctaHref="/collections"
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
           {CATEGORIES.map((cat) => (
@@ -340,16 +354,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 6B. Numbered "Pooja Required Materials" Visual Grid (Inspired by Reference Image 3) */}
+      {/* 6B. Numbered "Pooja Required Materials" Visual Grid */}
       <section className="sdt-manuscript-card rounded-3xl p-5 sm:p-8 space-y-5">
-        <div className="text-center space-y-1">
-          <span className="inline-block px-3.5 py-1 rounded-full bg-[#2D5A36] text-[#FCF8F0] text-xs font-semibold">
-            {pick('సంపూర్ణ పూజకు అవసరమైనవి', 'Essential Items for a Traditional Pooja')}
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#6E1818] font-display-te">
-            {pick('పూజా ఆవశ్యక సామగ్రి', 'Pooja Required Materials')}
-          </h2>
-        </div>
+        <TholuBommalataBanner
+          scene="brass-idols"
+          compact
+          badgeTe="సంపూర్ణ పూజకు అవసరమైనవి"
+          badgeEn="Essential Temple & Pooja Materials"
+          titleTe="పూజా ఆవశ్యక సామగ్రి"
+          titleEn="Pooja Required Materials"
+          descTe="కలశం, పసుపు, కుంకుమ, కర్పూరం, గట్టి వత్తులు, ఆవు నెయ్యి, ఇత్తడి దీపం & గంట"
+          descEn="Kalasham, Pasupu, Kumkum, Bhimseni Camphor, Wicks, Cow Ghee, Brass Diya & Garuda Bell"
+        />
 
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 sm:gap-4">
           {PRODUCTS.slice(0, 12).map((item, idx) => (
@@ -377,16 +393,31 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 7. Filterable Shelf ("Nitya Pooja Essentials") */}
+      {/* 7. Filterable Multi-Category Shelf */}
       <section className="space-y-5">
+        <TholuBommalataBanner
+          scene={
+            selectedHub === 'traditional-foods'
+              ? 'traditional-foods'
+              : selectedHub === 'heritage-attire'
+                ? 'traditional-attire'
+                : selectedHub === 'toys-kids-books'
+                  ? 'traditional-toys'
+                  : selectedHub === 'spiritual-books'
+                    ? 'elder-books'
+                    : 'brass-idols'
+          }
+          compact
+          badgeTe="సనాతన జీవనశైలి విభాగాలు"
+          badgeEn="Multi-Category Heritage Marketplace"
+          titleTe="పూజ, ఆహారాలు, వస్త్రాలు, బొమ్మలు & గ్రంథాలు"
+          titleEn="Curated Heritage Essentials"
+          descTe="ధర, దైవం లేదా విభాగం ఆధారంగా మీకు కావలసిన వస్తువులను వెంటనే ఎంచుకోండి"
+          descEn="Filter across all 52+ items by Department Hub, Deity, Stock & Price Tier"
+        />
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#B8862D]">
-              {pick('సనాతన జీవనశైలి విభాగాలు', 'Multi-Category Heritage Marketplace')}
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#6E1818] font-display-te">
-              {pick('పూజ, ఆహారాలు, వస్త్రాలు, బొమ్మలు & గ్రంథాలు', 'Curated Heritage Essentials')}
-            </h2>
+          <div className="sr-only">
+            <h2>{pick('పూజ, ఆహారాలు, వస్త్రాలు, బొమ్మలు & గ్రంథాలు', 'Curated Heritage Essentials')}</h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -484,14 +515,16 @@ export default function HomePage() {
 
       {/* 8. Shop by Pooja & Vratham (Talapatra Palm-Leaf Cards) */}
       <section id="vratham-kits" className="space-y-4">
-        <div>
-          <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#B8862D]">
-            {pick('తాళపత్ర పూజా జాబితాలు', 'Talapatra Ritual Checklists')}
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#6E1818] font-display-te">
-            {pick('పూజల వారీగా సంపూర్ణ కిట్లు', 'Shop by Pooja & Vratham')}
-          </h2>
-        </div>
+        <TholuBommalataBanner
+          scene="vratham-kits"
+          compact
+          badgeTe="తాళపత్ర పూజా జాబితాలు"
+          badgeEn="Talapatra Ritual Checklists"
+          titleTe="పూజలు & పండుగల వారీగా సంపూర్ణ కిట్లు"
+          titleEn="Shop by Pooja, Vratham & Festival"
+          descTe="గృహప్రవేశం, వరలక్ష్మీ వ్రతం, నామకరణం & పెద్దల కానుకల కోసం 1-క్లిక్ కిట్ బిల్డర్"
+          descEn="Interactive 1-click checklist builder for Gruhapravesham, Varalakshmi Vratham, Naming & Elder Gifting"
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {POOJA_BUNDLES.map((bundle) => (
@@ -534,13 +567,48 @@ export default function HomePage() {
       </section>
 
       {/* 9. SDT Devotional Reels */}
-      <DevotionalReels />
+      <section className="space-y-4">
+        <TholuBommalataBanner
+          scene="reels"
+          compact
+          badgeTe="సూత్రధారుని భక్తి కథనాలు"
+          badgeEn="Sutradhara Devotional Reels"
+          titleTe="SDT భక్తి రీల్స్ & పూజా విధానం"
+          titleEn="SDT Devotional Reels & Craft Stories"
+          descTe="దీపారాధన, ఆత్రేయపురం పూతరేకులు, కొండపల్లి బొమ్మలు & పెద్ద అక్షరాల గీత విశేషాలు"
+          descEn="Watch traditional ritual walkthroughs & artisan stories linked directly to each product"
+        />
+        <DevotionalReels />
+      </section>
 
       {/* 10. Transform Your Home Mandir (Before/After Slider) */}
-      <BeforeAfterSlider />
+      <section className="space-y-4">
+        <TholuBommalataBanner
+          scene="mandir-transform"
+          compact
+          badgeTe="పూజ గది పరివర్తన"
+          badgeEn="Sanctum Transformation"
+          titleTe="మీ పూజ గదిని దివ్యంగా మార్చుకోండి"
+          titleEn="Transform Your Home Mandir"
+          descTe="సాధారణ షెల్ఫ్ నుండి ప్రకాశవంతమైన ఇత్తడి దీపాల ఆలయ మందిరంగా మార్పును చూడండి"
+          descEn="Drag the slider to compare a plain shelf transformed into a glowing brass sanctum"
+        />
+        <BeforeAfterSlider />
+      </section>
 
       {/* 10B. Bulk / Tambulam Return-Gift Inquiry Form */}
-      <section className="sdt-talapatra-card rounded-3xl p-5 sm:p-8 relative space-y-4">
+      <section className="space-y-4">
+        <TholuBommalataBanner
+          scene="bulk-gifts"
+          compact
+          badgeTe="వివాహం & వ్రత తాంబూలం"
+          badgeEn="Weddings & Auspicious Return Gifts"
+          titleTe="బల్క్ తాంబూలం గిఫ్ట్ ఆర్డర్లు"
+          titleEn="Bulk Tambulam Return-Gift Inquiry"
+          descTe="25+ తాంబూలం సెట్లకు ప్రత్యేక రాయితీ మరియు శుభ ప్యాకింగ్"
+          descEn="Custom pasupu-kumkum & brass Tambulam potli gifting for weddings and vrathams"
+        />
+        <div className="sdt-talapatra-card rounded-3xl p-5 sm:p-8 relative space-y-4">
         <BrassRivetCorners />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center px-2">
           <div className="lg:col-span-5 space-y-2">
@@ -598,6 +666,7 @@ export default function HomePage() {
                 : pick('కోటేషన్ అభ్యర్థించండి', 'Request Bulk Tambulam Quote')}
             </button>
           </form>
+        </div>
         </div>
       </section>
 

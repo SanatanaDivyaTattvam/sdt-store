@@ -38,6 +38,7 @@ export function Header() {
   } = useStore();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [desktopSearchFocused, setDesktopSearchFocused] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -117,18 +118,70 @@ export function Header() {
               </Link>
             </div>
 
-            {/* Center: Desktop Search Bar (only at xl: 1280px+ for zero crowding) */}
-            <div className="hidden xl:flex flex-1 max-w-md mx-3 min-w-0">
-              <button
-                type="button"
-                onClick={() => setIsSearchOpen(true)}
-                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#FFFDF8] border-2 border-[#9E0000]/40 text-left text-sm text-[#3D1409] hover:border-[#9E0000] shadow-sm transition-all cursor-pointer min-w-0"
-              >
+            {/* Center: Expanded Live Search Bar on Big Screens (lg: 1024px+ without overlapping) */}
+            <div className="hidden lg:block flex-1 max-w-md mx-2 min-w-0 relative">
+              <div className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-[#FFFDF8] border-2 border-[#9E0000]/50 focus-within:border-[#9E0000] shadow-sm">
                 <Search className="w-4 h-4 text-[#9E0000] shrink-0" />
-                <span className="truncate font-te">
-                  {pick('దీపాలు, పట్టు చీరలు, సున్నుండలు వెతకండి...', 'Search Diyas, Sarees, Sunnundalu, Books...')}
-                </span>
-              </button>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onFocus={() => setDesktopSearchFocused(true)}
+                  onBlur={() => window.setTimeout(() => setDesktopSearchFocused(false), 180)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setDesktopSearchFocused(true);
+                  }}
+                  placeholder={pick('దీపాలు, పట్టు చీరలు, సున్నుండలు వెతకండి...', 'Search Diyas, Sarees, Sunnundalu, Books...')}
+                  className="flex-1 min-w-0 bg-transparent text-sm text-[#3D1409] placeholder:text-[#6E4A2E] focus:outline-none font-te"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="text-xs text-[#9E0000] font-semibold shrink-0 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+
+              {desktopSearchFocused && (
+                <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-[#FFFDF8] border-2 border-[#D48C12] rounded-2xl shadow-2xl p-3 space-y-2 max-h-[70vh] overflow-y-auto">
+                  <div className="flex flex-wrap gap-1.5 pb-2 border-b border-[#E5B87A]/60">
+                    {TRENDING_SEARCHES.slice(0, 4).map((chip) => (
+                      <button
+                        key={`dt-${chip.query}`}
+                        type="button"
+                        onMouseDown={() => setSearchQuery(chip.query)}
+                        className="px-2.5 py-1 rounded-full bg-[#FBF1DA] border border-[#D48C12]/60 text-[11px] font-semibold text-[#3D1409] hover:bg-[#9E0000] hover:text-[#FFFFFF] cursor-pointer"
+                      >
+                        {pick(chip.te, chip.en)}
+                      </button>
+                    ))}
+                  </div>
+                  {searchResults.length === 0 ? (
+                    <p className="text-xs text-[#6E4A2E] py-3 text-center">
+                      {pick('ఫలితాలు లభించలేదు.', 'No matching items found.')}
+                    </p>
+                  ) : (
+                    searchResults.slice(0, 5).map((p) => (
+                      <Link
+                        key={`ds-${p.id}`}
+                        href={`/products/${p.slug}`}
+                        className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#FBF1DA] transition-colors"
+                      >
+                        <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-[#E5B87A]">
+                          <ProductArtwork category={p.category} slug={p.slug} image={p.image} alt={p.nameEn} />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold text-[#3D1409] truncate font-te">{pick(p.nameTe, p.nameEn)}</p>
+                          <p className="text-xs font-extrabold text-[#9E0000]">{formatINR(p.salePrice ?? p.price)}</p>
+                        </div>
+                      </Link>
+                    ))
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Right: Actions */}
@@ -146,7 +199,7 @@ export function Header() {
                       key={opt.value}
                       type="button"
                       onClick={() => setMode(opt.value)}
-                      className={`px-2.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                      className={`px-2 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
                         active
                           ? 'bg-[#9E0000] text-[#FFFFFF] shadow-sm'
                           : 'text-[#3D1409] hover:text-[#9E0000]'
@@ -158,12 +211,12 @@ export function Header() {
                 })}
               </div>
 
-              {/* Search Icon (< 1280px) */}
+              {/* Search Icon (< 1024px) */}
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
                 aria-label="Search"
-                className="xl:hidden w-10 h-10 flex items-center justify-center rounded-full border border-[#9E0000]/50 bg-[#FFFDF8] text-[#9E0000] shrink-0 cursor-pointer"
+                className="lg:hidden w-10 h-10 flex items-center justify-center rounded-full border border-[#9E0000]/50 bg-[#FFFDF8] text-[#9E0000] shrink-0 cursor-pointer"
               >
                 <Search className="w-5 h-5" />
               </button>

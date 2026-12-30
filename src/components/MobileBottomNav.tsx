@@ -9,7 +9,7 @@ import { useStore } from '@/context/StoreContext';
 
 export function MobileBottomNav() {
   const pathname = usePathname();
-  const { mode } = useLanguage();
+  const { mode, pick } = useLanguage();
   const { cartCount, setIsCartOpen, setIsSearchOpen } = useStore();
 
   const renderLabel = (te: string, en: string) => {
@@ -20,10 +20,17 @@ export function MobileBottomNav() {
       return <span className="block w-full truncate text-center text-[11px] leading-tight">{en}</span>;
     }
     return (
-      <span className="flex flex-col items-center w-full leading-none">
-        <span className="w-full truncate text-center text-[10px] font-bold font-te">{te}</span>
-        <span className="w-full truncate text-center text-[9px] opacity-85">{en}</span>
-      </span>
+      <>
+        {/* Folded into 2 rows only on small mobile devices (< 640px) */}
+        <span className="flex sm:hidden flex-col items-center w-full leading-none">
+          <span className="w-full truncate text-center text-[10px] font-bold font-te">{te}</span>
+          <span className="w-full truncate text-center text-[9px] opacity-85">{en}</span>
+        </span>
+        {/* Normal single-row label on larger devices (>= 640px) */}
+        <span className="hidden sm:block w-full truncate text-center text-xs font-medium font-te">
+          {pick(te, en)}
+        </span>
+      </>
     );
   };
 

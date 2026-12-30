@@ -14,7 +14,8 @@ import {
   type OccasionTag,
 } from '@/data/products';
 import { ProductCard } from '@/components/ProductCard';
-import { SacredMandalaBackdrop } from '@/components/Sacred3D';
+import { TholuBommalataBanner } from '@/components/TholuBommalataBanner';
+import type { TholuSceneKey } from '@/components/tholu-scenes/TholuSceneRegistry';
 
 type PriceTier = 'all' | 'in-stock' | 'under-500' | '500-1000' | 'above-1000';
 type SortMode = 'recommended' | 'price-asc' | 'price-desc' | 'newest';
@@ -112,34 +113,52 @@ function CollectionsContent() {
     setKeyword('');
   };
 
+  const activeScene: TholuSceneKey =
+    category === 'daily-pooja'
+      ? 'daily-pooja'
+      : category === 'brass-utensils' || category === 'devotional-idols'
+        ? 'brass-idols'
+        : category === 'vratham-kits' || category === 'photo-frames'
+          ? 'vratham-kits'
+          : category === 'traditional-foods' || hub === 'traditional-foods'
+            ? 'traditional-foods'
+            : category === 'womens-attire' || category === 'mens-attire' || category === 'kids-attire' || hub === 'heritage-attire'
+              ? 'traditional-attire'
+              : category === 'kids-toys'
+                ? 'traditional-toys'
+                : category === 'kids-books'
+                  ? 'kids-books'
+                  : category === 'elders-books' || hub === 'spiritual-books'
+                    ? 'elder-books'
+                    : 'hero';
+
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-10 space-y-6">
-      <div className="relative rounded-2xl overflow-hidden border border-[#B8862D]/70 bg-gradient-to-r from-[#FCF8F0] via-[#F7ECDA] to-[#FCF8F0] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 shadow-md animate-sdt-unveil">
-        <SacredMandalaBackdrop className="absolute -right-24 -top-24 opacity-50" />
-        <div className="relative z-10">
-          <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#B8862D]">
-            {pick('సనాతన దివ్య తత్త్వం • 50+ వస్తువులు', 'SDT Sanatana Lifestyle • 50+ Items')}
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#6E1818] font-display-te">
-            {pick('పూజ, వస్త్రాలు, ఆహారాలు, బొమ్మలు & గ్రంథాలు', 'Sacred Pooja, Attire, Foods, Toys & Books')}
-          </h1>
-        </div>
+      <TholuBommalataBanner
+        scene={activeScene}
+        compact
+        badgeTe="సనాతన దివ్య తత్త్వం • 52+ వస్తువులు"
+        badgeEn="SDT Sanatana Lifestyle • 52+ Items"
+        titleTe="పూజ, వస్త్రాలు, ఆహారాలు, బొమ్మలు & గ్రంథాలు"
+        titleEn="Sacred Pooja, Attire, Foods, Toys & Books"
+        descTe="100% శుద్ధ ఆలయ సామగ్రి, చేనేత వస్త్రాలు, సాత్విక ఆహారాలు, కొండపల్లి బొమ్మలు & పెద్దల గ్రంథాలు"
+        descEn="Filter across all 10 departments by Hub, Deity, Attire, Large-Print & Price Tier"
+      />
 
-        <div className="relative z-10 flex items-center gap-3">
-          <span className="text-sm font-semibold text-[#6E4A2E]">
-            {pick(`${filtered.length} వస్తువులు`, `${filtered.length} Items`)}
-          </span>
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortMode)}
-            className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#FCF8F0] border border-[#C8A972] text-sm font-semibold text-[#2B1810]"
-          >
-            <option value="recommended">{pick('సిఫార్సు చేసినవి', 'Recommended')}</option>
-            <option value="price-asc">{pick('ధర: తక్కువ నుండి ఎక్కువ', 'Price: Low to High')}</option>
-            <option value="price-desc">{pick('ధర: ఎక్కువ నుండి తక్కువ', 'Price: High to Low')}</option>
-            <option value="newest">{pick('కొత్తవి', 'Newest')}</option>
-          </select>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <span className="text-sm font-bold text-[#9E0000]">
+          {pick(`${filtered.length} వస్తువులు లభించాయి`, `${filtered.length} Sacred Items Found`)}
+        </span>
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value as SortMode)}
+          className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#FFFDF8] border border-[#D48C12] text-sm font-semibold text-[#3D1409]"
+        >
+          <option value="recommended">{pick('సిఫార్సు చేసినవి', 'Recommended')}</option>
+          <option value="price-asc">{pick('ధర: తక్కువ నుండి ఎక్కువ', 'Price: Low to High')}</option>
+          <option value="price-desc">{pick('ధర: ఎక్కువ నుండి తక్కువ', 'Price: High to Low')}</option>
+          <option value="newest">{pick('కొత్తవి', 'Newest')}</option>
+        </select>
       </div>
 
       {/* 5 Top-Level Hub Pills */}
