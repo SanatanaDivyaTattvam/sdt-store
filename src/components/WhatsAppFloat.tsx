@@ -6,7 +6,8 @@ import { useLanguage } from '@/context/LanguageContext';
 
 export function WhatsAppFloat() {
   const { pick } = useLanguage();
-  const url = `https://wa.me/919000010808?text=${encodeURIComponent(
+  const waNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919505317049';
+  const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(
     '🙏 Namaskaram SDT Store! I need help with a Pooja order.'
   )}`;
 

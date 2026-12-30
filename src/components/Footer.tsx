@@ -101,22 +101,26 @@ export function Footer() {
             </h4>
             <p className="flex items-center gap-2">
               <Phone className="w-4 h-4 text-[#F4D078] shrink-0" />
-              <span>+91 90000 10808</span>
+              <a href="tel:+919505317049" className="hover:text-[#F4D078] transition-colors">
+                +91 9505317049
+              </a>
             </p>
             <p className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-[#F4D078] shrink-0" />
-              <span>seva@sanatanadivyatattvam.in</span>
+              <a href="mailto:sanatanadivyatattvam@gmail.com" className="hover:text-[#F4D078] transition-colors break-all">
+                sanatanadivyatattvam@gmail.com
+              </a>
             </p>
             <p className="flex items-start gap-2">
               <MapPin className="w-4 h-4 text-[#F4D078] shrink-0 mt-1" />
-              <span>Tirupati &amp; Hyderabad, Andhra Pradesh / Telangana, India</span>
+              <span>Hyderabad, Andhra Pradesh / Telangana, India</span>
             </p>
           </div>
         </div>
 
         <div className="border-t border-[#B8862D]/30 pt-5 px-4 text-center text-xs text-[#DCC8A8]">
           <p>
-            © 2026 SDT Store — సనాతన దివ్య తత్త్వం (Sanatana Divya Tattvam).{' '}
+            © 2027 SDT Store — సనాతన దివ్య తత్త్వం (Sanatana Divya Tattvam).{' '}
             {pick('సర్వే జనాః సుఖినో భవంతు', 'Sarve Jana Sukhino Bhavantu')}.
           </p>
         </div>

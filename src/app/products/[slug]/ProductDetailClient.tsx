@@ -98,7 +98,8 @@ export function ProductDetailClient({ slug }: { slug: string }) {
     setRevComment('');
   };
 
-  const whatsappUrl = `https://wa.me/919000010808?text=${encodeURIComponent(
+  const waNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919505317049';
+  const whatsappUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
     `🙏 Namaskaram SDT Store! I want to order: ${product.nameEn} (${activeVariant.labelEn}) - ${formatINR(displayPrice)}`
   )}`;
 

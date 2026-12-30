@@ -234,17 +234,17 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right Real-World 3D Animated Photographic Showcase */}
+          {/* Right Real-World 3D Animated Photographic Showcase — Sri Venkateswara Swamy Kalyanam */}
           <div className="lg:col-span-6 relative min-h-[260px] sm:min-h-[360px] lg:min-h-[430px] bg-[#2B1810] overflow-hidden sdt-3d-photo-frame group">
             <img
-              src={assetPath('/images/hero-pooja-table.jpg')}
-              alt="SDT Store Daily Pooja Essentials"
-              className="w-full h-full object-cover sdt-3d-photo-img"
+              src={assetPath('/images/hero-venkateswara-kalyanam.jpg')}
+              alt="Sri Venkateswara Swamy Kalyanam — SDT Store"
+              className="w-full h-full object-cover object-center sdt-3d-photo-img"
             />
             <div className="sdt-3d-photo-sheen" />
             <div className="absolute inset-0 bg-gradient-to-r from-[#F3E2C7]/40 via-transparent to-transparent lg:block hidden pointer-events-none" />
             <div className="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-[#2B1810]/85 border border-[#F4D078] text-[#F4D078] text-xs font-semibold animate-sdt-float">
-              {pick('శుభం కలుగుగాక • SDT Store', 'Shubham • SDT Store')}
+              {pick('శ్రీ వేంకటేశ్వర కళ్యాణం • SDT Store', 'Sri Venkateswara Kalyanam • SDT Store')}
             </div>
           </div>
         </div>

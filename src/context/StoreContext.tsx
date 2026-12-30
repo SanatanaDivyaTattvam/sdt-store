@@ -722,7 +722,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const buildWhatsAppOrderUrl = (customText?: string) => {
-    const waNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919000010808';
+    const waNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919505317049';
     if (customText) {
       return `https://wa.me/${waNumber}?text=${encodeURIComponent(customText)}`;
     }

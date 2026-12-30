@@ -35,14 +35,24 @@ export function TholuBommalataBanner({
 }: TholuBommalataBannerProps) {
   const { mode, pick } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(true);
-  const [imgFailed, setImgFailed] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
     const obs = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+        const vid = videoRef.current;
+        if (!vid) return;
+        if (entry.isIntersecting) {
+          vid.play().catch(() => {});
+        } else {
+          vid.pause();
+        }
+      },
       { threshold: 0.05 }
     );
     obs.observe(el);
@@ -64,10 +74,6 @@ export function TholuBommalataBanner({
       >
         {/* Backlit Oil-Lamp Glow */}
         <div className="tholu-backlight" />
-
-        {/* Slim Crimson Stage Side Curtains (edges only, never covering puppets) */}
-        <div className="tholu-curtain-left !w-3 sm:!w-5" />
-        <div className="tholu-curtain-right !w-3 sm:!w-5" />
 
         {/* Top Mango-Leaf Marigold Toranam & Swaying Brass Bells */}
         <svg
@@ -96,15 +102,20 @@ export function TholuBommalataBanner({
           })}
         </svg>
 
-        {/* Bespoke Animated Puppet Scene (Real Puppet Video-to-WebP with SVG Fallback) */}
+        {/* Bespoke 15s Animated Puppet Video Scene (Curtain-Free MP4 with SVG Fallback) */}
         <div className="absolute inset-0 z-10 pointer-events-none">
-          {!imgFailed ? (
-            <img
-              src={assetPath(`/images/puppets/${scene}.webp`)}
-              alt={titleEn}
+          {!videoFailed ? (
+            <video
+              ref={videoRef}
+              src={assetPath(`/videos/puppets/${scene}.mp4`)}
+              aria-label={titleEn}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="metadata"
               className="w-full h-full object-cover object-[50%_22%]"
-              loading="lazy"
-              onError={() => setImgFailed(true)}
+              onError={() => setVideoFailed(true)}
             />
           ) : (
             <TholuSceneSvg scene={scene} />

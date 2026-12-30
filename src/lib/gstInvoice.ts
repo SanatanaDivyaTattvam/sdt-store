@@ -42,8 +42,8 @@ export function downloadGstInvoicePdf(order: InvoiceOrderData) {
   doc.setFontSize(20);
   doc.text('SDT Store - Sanatana Divya Tattvam', 40, 38);
   doc.setFontSize(10);
-  doc.text('Tax Invoice / Bill of Supply  |  Tirupati & Hyderabad, Telangana', 40, 58);
-  doc.text('GSTIN: 36AAACS1234F1Z5  |  seva@sanatanadivyatattvam.in', 40, 72);
+  doc.text('Tax Invoice / Bill of Supply  |  Hyderabad, Andhra Pradesh / Telangana, India', 40, 58);
+  doc.text('GSTIN: 36AAACS1234F1Z5  |  sanatanadivyatattvam@gmail.com  |  +91 9505317049', 40, 72);
 
   // Invoice Metadata
   doc.setTextColor(43, 24, 16);
