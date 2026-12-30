@@ -52,85 +52,94 @@ export function TholuBommalataBanner({
   return (
     <div
       ref={containerRef}
-      className={`tholu-theater ${compact ? 'min-h-[148px] sm:min-h-[168px]' : 'min-h-[175px] sm:min-h-[205px]'} ${
-        inView ? '' : 'tholu-paused'
-      }`}
+      className={`tholu-theater flex flex-col ${inView ? '' : 'tholu-paused'}`}
     >
-      {/* Backlit Oil-Lamp Glow */}
-      <div className="tholu-backlight" />
-
-      {/* Crimson Stage Side Curtains */}
-      <div className="tholu-curtain-left hidden sm:block" />
-      <div className="tholu-curtain-right hidden sm:block" />
-
-      {/* Top Mango-Leaf Marigold Toranam & Swaying Brass Bells */}
-      <svg
-        viewBox="0 0 960 34"
-        className="absolute top-0 inset-x-0 w-full h-7 z-20 pointer-events-none"
-        preserveAspectRatio="none"
-        aria-hidden="true"
+      {/* Unobstructed Animated Puppet Stage */}
+      <div
+        className={`relative w-full overflow-hidden ${
+          compact
+            ? 'h-[180px] sm:h-[240px] md:h-[280px]'
+            : 'h-[200px] sm:h-[260px] md:h-[310px]'
+        }`}
       >
-        <path d="M0 0 H960 V10 Q480 26 0 10 Z" fill="#2A8C4A" stroke="#24110A" strokeWidth="1.2" />
-        {Array.from({ length: 16 }).map((_, i) => {
-          const x = 30 + i * 60;
-          return (
-            <g key={i}>
-              <circle cx={x} cy={13} r="6.5" fill="#F4A21D" stroke="#24110A" strokeWidth="1" />
-              {i % 3 === 1 && (
-                <path
-                  d={`M${x - 4} 18 L${x + 4} 18 L${x + 6} 27 H${x - 6} Z`}
-                  fill="#F7C948"
-                  stroke="#24110A"
-                  strokeWidth="1"
-                  className="tholu-bell"
-                />
-              )}
-            </g>
-          );
-        })}
-      </svg>
+        {/* Backlit Oil-Lamp Glow */}
+        <div className="tholu-backlight" />
 
-      {/* Bespoke Animated Puppet Scene (Real Puppet Video-to-WebP with SVG Fallback) */}
-      <div className="absolute inset-0 z-10 pointer-events-none">
-        {!imgFailed ? (
-          <img
-            src={assetPath(`/images/puppets/${scene}.webp`)}
-            alt={titleEn}
-            className="w-full h-full object-cover opacity-90"
-            loading="lazy"
-            onError={() => setImgFailed(true)}
-          />
-        ) : (
-          <TholuSceneSvg scene={scene} />
-        )}
+        {/* Slim Crimson Stage Side Curtains (edges only, never covering puppets) */}
+        <div className="tholu-curtain-left !w-3 sm:!w-5" />
+        <div className="tholu-curtain-right !w-3 sm:!w-5" />
+
+        {/* Top Mango-Leaf Marigold Toranam & Swaying Brass Bells */}
+        <svg
+          viewBox="0 0 960 34"
+          className="absolute top-0 inset-x-0 w-full h-6 sm:h-7 z-20 pointer-events-none"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M0 0 H960 V10 Q480 26 0 10 Z" fill="#2A8C4A" stroke="#24110A" strokeWidth="1.2" />
+          {Array.from({ length: 16 }).map((_, i) => {
+            const x = 30 + i * 60;
+            return (
+              <g key={i}>
+                <circle cx={x} cy={13} r="6.5" fill="#F4A21D" stroke="#24110A" strokeWidth="1" />
+                {i % 3 === 1 && (
+                  <path
+                    d={`M${x - 4} 18 L${x + 4} 18 L${x + 6} 27 H${x - 6} Z`}
+                    fill="#F7C948"
+                    stroke="#24110A"
+                    strokeWidth="1"
+                    className="tholu-bell"
+                  />
+                )}
+              </g>
+            );
+          })}
+        </svg>
+
+        {/* Bespoke Animated Puppet Scene (Real Puppet Video-to-WebP with SVG Fallback) */}
+        <div className="absolute inset-0 z-10 pointer-events-none">
+          {!imgFailed ? (
+            <img
+              src={assetPath(`/images/puppets/${scene}.webp`)}
+              alt={titleEn}
+              className="w-full h-full object-cover object-[50%_22%]"
+              loading="lazy"
+              onError={() => setImgFailed(true)}
+            />
+          ) : (
+            <TholuSceneSvg scene={scene} />
+          )}
+        </div>
       </div>
 
-      {/* Crisp High-Contrast Bilingual Cartouche */}
-      <div className="relative z-30 flex items-center justify-center px-4 sm:px-10 py-6 sm:py-8">
-        <div className="w-full max-w-2xl rounded-2xl bg-[#24110A]/82 backdrop-blur-sm border-2 border-[#F7C948] px-4 sm:px-6 py-3.5 sm:py-4 text-center shadow-2xl space-y-1.5">
-          <span className="inline-block px-3 py-0.5 rounded-full bg-[#9E0000] border border-[#F7C948] text-[#F7C948] text-[11px] font-bold">
-            {pick(badgeTe, badgeEn)}
-          </span>
+      {/* Sleek Bottom-Docked Bilingual Cartouche (Zero Overlap with Puppets) */}
+      <div className="relative z-30 border-t-2 border-[#F7C948] bg-gradient-to-r from-[#24110A] via-[#3A190E] to-[#24110A] px-4 sm:px-6 py-3 sm:py-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div className="space-y-1 text-center sm:text-left">
+            <span className="inline-block px-3 py-0.5 rounded-full bg-[#9E0000] border border-[#F7C948] text-[#F7C948] text-[11px] font-bold">
+              {pick(badgeTe, badgeEn)}
+            </span>
 
-          <h2 className="text-lg sm:text-2xl font-bold text-[#FFF3D6] leading-snug">
-            {mode === 'te' ? (
-              <span className="font-display-te">{titleTe}</span>
-            ) : mode === 'en' ? (
-              <span className="font-display-en">{titleEn}</span>
-            ) : (
-              <span className="font-te">{titleTe} • {titleEn}</span>
-            )}
-          </h2>
+            <h2 className="text-base sm:text-xl font-bold text-[#FFF3D6] leading-snug">
+              {mode === 'te' ? (
+                <span className="font-display-te">{titleTe}</span>
+              ) : mode === 'en' ? (
+                <span className="font-display-en">{titleEn}</span>
+              ) : (
+                <span className="font-te">{titleTe} • {titleEn}</span>
+              )}
+            </h2>
 
-          <p className="text-xs sm:text-sm text-[#F5D7A1] font-te leading-relaxed">
-            {pick(descTe, descEn)}
-          </p>
+            <p className="text-xs sm:text-sm text-[#F5D7A1] font-te leading-relaxed">
+              {pick(descTe, descEn)}
+            </p>
+          </div>
 
           {ctaHref && (
-            <div className="pt-1">
+            <div className="shrink-0 flex justify-center sm:justify-end">
               <Link
                 href={ctaHref}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#F7C948] hover:bg-[#F4A21D] text-[#24110A] text-xs font-extrabold transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F7C948] hover:bg-[#F4A21D] text-[#24110A] text-xs font-extrabold transition-colors shadow-md"
               >
                 <span>{pick(ctaTe, ctaEn)} →</span>
               </Link>
