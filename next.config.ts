@@ -1,13 +1,16 @@
 import type { NextConfig } from "next";
 
-const isGithubPages = process.env.GITHUB_PAGES === "true";
+const isStaticExport =
+  process.env.GITHUB_PAGES === "true" ||
+  process.env.CF_PAGES === "1" ||
+  process.env.STATIC_EXPORT === "true";
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 const nextConfig: NextConfig = {
-  ...(isGithubPages
+  ...(isStaticExport
     ? {
         output: "export",
-        basePath,
+        ...(basePath ? { basePath } : {}),
         images: { unoptimized: true },
       }
     : {
