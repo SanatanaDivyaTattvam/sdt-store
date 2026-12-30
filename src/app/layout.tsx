@@ -1,0 +1,49 @@
+import React, { Suspense } from 'react';
+import type { Metadata } from 'next';
+import './globals.css';
+import { LanguageProvider } from '@/context/LanguageContext';
+import { StoreProvider } from '@/context/StoreContext';
+import { Header } from '@/components/Header';
+import { CartDrawer } from '@/components/CartDrawer';
+import { QuickViewModal } from '@/components/QuickViewModal';
+import { VrathamKitModal } from '@/components/VrathamKitModal';
+import { WhatsAppFloat } from '@/components/WhatsAppFloat';
+import { MobileBottomNav } from '@/components/MobileBottomNav';
+import { Footer } from '@/components/Footer';
+
+export const metadata: Metadata = {
+  title: 'SDT Store — సనాతన దివ్య తత్త్వం | Sanatana Divya Tattvam',
+  description:
+    'Authentic South Indian temple-grade Pooja Samagri, Brass Deepams, Copperware, Idols, and Complete Vratham Kits. 100% Shuddha devotional essentials.',
+};
+
+export default function RootLayout({ children }: LayoutProps<'/'>) {
+  return (
+    <html lang="te" className="h-full antialiased">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Eczar:wght@400;500;600;700;800&family=Noto+Serif+Telugu:wght@400;500;600;700;800&family=Sree+Krushnadevaraya&family=Yatra+One&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-full flex flex-col bg-[#F6EDE0] text-[#2B1810]">
+        <LanguageProvider>
+          <StoreProvider>
+            <Header />
+            <main className="flex-1">{children}</main>
+            <Footer />
+            <CartDrawer />
+            <QuickViewModal />
+            <VrathamKitModal />
+            <WhatsAppFloat />
+            <Suspense fallback={null}>
+              <MobileBottomNav />
+            </Suspense>
+          </StoreProvider>
+        </LanguageProvider>
+      </body>
+    </html>
+  );
+}

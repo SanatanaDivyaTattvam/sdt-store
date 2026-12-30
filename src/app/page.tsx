@@ -1,0 +1,566 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
+import {
+  ArrowRight,
+  Flame,
+  Frame,
+  Gift,
+  Lamp,
+  MessageCircle,
+  PackageCheck,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Truck,
+  Wind,
+} from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
+import { useStore } from '@/context/StoreContext';
+import { CATEGORIES, DEITIES, DEVOTEE_REVIEWS, POOJA_BUNDLES, TRENDING_SEARCHES } from '@/data/content';
+import { PRODUCTS, type DeityTag } from '@/data/products';
+import { ProductCard } from '@/components/ProductCard';
+import { BeforeAfterSlider } from '@/components/BeforeAfterSlider';
+import { DevotionalReels } from '@/components/DevotionalReels';
+import { BrassRivetCorners, LotusDivider, PadmaCornerFiligree, ProductArtwork } from '@/components/SacredMotifs';
+import { SacredMandalaBackdrop } from '@/components/Sacred3D';
+import { assetPath } from '@/lib/assets';
+
+type PriceFilter = 'all' | 'in-stock' | 'under-500' | '500-1000' | 'above-1000';
+type SortOption = 'recommended' | 'price-asc' | 'price-desc' | 'newest';
+
+function CategoryIcon({ name }: { name: string }) {
+  const cls = 'w-6 h-6 text-[#6E1818]';
+  switch (name) {
+    case 'flame':
+      return <Flame className={cls} />;
+    case 'lamp':
+      return <Lamp className={cls} />;
+    case 'sparkles':
+      return <Sparkles className={cls} />;
+    case 'frame':
+      return <Frame className={cls} />;
+    case 'wind':
+      return <Wind className={cls} />;
+    default:
+      return <Gift className={cls} />;
+  }
+}
+
+export default function HomePage() {
+  const { mode, pick } = useLanguage();
+  const { setActiveBundle, setIsSearchOpen } = useStore();
+
+  const [selectedDeity, setSelectedDeity] = useState<DeityTag>('all');
+  const [priceFilter, setPriceFilter] = useState<PriceFilter>('all');
+  const [sortBy, setSortBy] = useState<SortOption>('recommended');
+
+  const filteredProducts = useMemo(() => {
+    let list = [...PRODUCTS];
+
+    if (selectedDeity !== 'all') {
+      list = list.filter((p) => p.deities.includes(selectedDeity));
+    }
+
+    if (priceFilter === 'in-stock') {
+      list = list.filter((p) => p.inStock);
+    } else if (priceFilter === 'under-500') {
+      list = list.filter((p) => (p.salePrice ?? p.price) < 500);
+    } else if (priceFilter === '500-1000') {
+      list = list.filter((p) => {
+        const pr = p.salePrice ?? p.price;
+        return pr >= 500 && pr <= 1000;
+      });
+    } else if (priceFilter === 'above-1000') {
+      list = list.filter((p) => (p.salePrice ?? p.price) > 1000);
+    }
+
+    if (sortBy === 'price-asc') {
+      list.sort((a, b) => (a.salePrice ?? a.price) - (b.salePrice ?? b.price));
+    } else if (sortBy === 'price-desc') {
+      list.sort((a, b) => (b.salePrice ?? b.price) - (a.salePrice ?? a.price));
+    } else if (sortBy === 'newest') {
+      list.reverse();
+    } else {
+      list.sort((a, b) => Number(Boolean(b.isBestseller)) - Number(Boolean(a.isBestseller)));
+    }
+
+    return list.slice(0, 8);
+  }, [selectedDeity, priceFilter, sortBy]);
+
+  const filterPills: { key: PriceFilter; te: string; en: string }[] = [
+    { key: 'all', te: 'అన్నీ', en: 'All' },
+    { key: 'in-stock', te: 'స్టాక్‌లో', en: 'In Stock' },
+    { key: 'under-500', te: '₹500 లోపు', en: 'Under ₹500' },
+    { key: '500-1000', te: '₹500–₹1,000', en: '₹500–₹1,000' },
+    { key: 'above-1000', te: '₹1,000+', en: 'Above ₹1,000' },
+  ];
+
+  return (
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-10 sm:space-y-14">
+      {/* 3. Auspicious Quick-Search Chips */}
+      <section aria-label="Quick Search Topics" className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        {TRENDING_SEARCHES.map((chip) => (
+          <Link
+            key={chip.query}
+            href={`/collections?q=${encodeURIComponent(chip.query)}`}
+            className="shrink-0 px-3.5 py-1.5 rounded-full bg-[#FCF8F0] border border-[#B8862D]/70 text-xs sm:text-sm font-semibold text-[#2B1810] hover:bg-[#6E1818] hover:text-[#FCF8F0] transition-colors font-te"
+          >
+            ✦ {pick(chip.te, chip.en)}
+          </Link>
+        ))}
+        <button
+          type="button"
+          onClick={() => setIsSearchOpen(true)}
+          className="shrink-0 px-3.5 py-1.5 rounded-full bg-[#F6EDE0] border border-[#DCC8A8] text-xs sm:text-sm font-medium text-[#6E1818] cursor-pointer"
+        >
+          {pick('ఇంకా వెతకండి...', 'More Search...')}
+        </button>
+      </section>
+
+      {/* 4. Hero Banner (3D Sacred Mandala + Photographic Temple Pooja Table) */}
+      <section className="relative rounded-3xl overflow-hidden border-2 border-[#B8862D] shadow-2xl bg-[#FCF8F0] animate-sdt-unveil">
+        <SacredMandalaBackdrop className="absolute -left-24 -top-24 opacity-60" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch relative z-10">
+          {/* Left Content Column */}
+          <div className="lg:col-span-6 p-6 sm:p-10 lg:p-12 flex flex-col justify-center space-y-4 bg-gradient-to-br from-[#FCF8F0] via-[#F7ECDA] to-[#F3E2C7]">
+            <div className="inline-flex items-center gap-2 self-start px-3.5 py-1 rounded-full bg-[#6E1818] text-[#F4D078] text-xs font-semibold shadow-sm">
+              <span>ॐ</span>
+              <span className={mode !== 'en' ? 'font-te' : ''}>
+                {pick('సనాతన దివ్య తత్త్వం • నిత్య పూజా సామగ్రి', 'Sanatana Divya Tattvam • Daily Pooja Essentials')}
+              </span>
+            </div>
+
+            <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-bold text-[#6E1818] leading-tight">
+              {mode === 'te' ? (
+                <span className="font-display-te block">పవిత్ర ఆలయ శుద్ధత మీ ఇంట</span>
+              ) : mode === 'en' ? (
+                <span className="font-display-en block">Bring Sacred Temple Purity Home</span>
+              ) : (
+                <>
+                  <span className="font-display-te block text-2xl sm:text-4xl">పవిత్ర ఆలయ శుద్ధత మీ ఇంట</span>
+                  <span className="font-display-en block text-xl sm:text-3xl text-[#2B1810] mt-1">
+                    Daily Pooja Essentials
+                  </span>
+                </>
+              )}
+            </h1>
+
+            {/* Haldi-Yellow Brushstroke Highlight Pill (Matching Reference Image 2) */}
+            <div className="inline-block self-start px-4 py-1.5 rounded-lg bg-[#F4C44E] text-[#2B1810] font-bold text-sm sm:text-base shadow-sm font-te">
+              {pick('శాంతి, ఐశ్వర్యం & శుభ ఫలితాల కోసం', 'For Peace, Prosperity & Positivity')}
+            </div>
+
+            {/* 3-Pillar Purity Strip (Matching Reference Image 1) */}
+            <div className="grid grid-cols-3 gap-2 px-3 py-2.5 rounded-xl bg-[#FCF8F0]/90 border border-[#C8A972] text-[11px] sm:text-xs font-semibold text-[#2B1810]">
+              <div className="flex items-center gap-1.5">
+                <span className="w-6 h-6 rounded-full bg-[#6E1818] text-[#F4D078] flex items-center justify-center shrink-0">✦</span>
+                <span className="leading-tight font-te">{pick('100% శుద్ధం', 'Pure & Authentic')}</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-6 h-6 rounded-full bg-[#2D5A36] text-[#F4D078] flex items-center justify-center shrink-0">✓</span>
+                <span className="leading-tight font-te">{pick('ఆలయ నాణ్యత', 'Temple Quality')}</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-6 h-6 rounded-full bg-[#B8862D] text-[#FCF8F0] flex items-center justify-center shrink-0">ॐ</span>
+                <span className="leading-tight font-te">{pick('నిత్య పూజకు', 'Every Day Pooja')}</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                href="/collections?category=daily-pooja"
+                className="min-h-[48px] px-6 py-3 rounded-xl bg-[#6E1818] hover:bg-[#571212] text-[#FCF8F0] border border-[#B8862D] font-bold text-sm sm:text-base inline-flex items-center gap-2 shadow-lg transition-transform hover:-translate-y-0.5"
+              >
+                <span>{pick('నిత్య పూజ సామగ్రి', 'Shop Daily Essentials')}</span>
+                <ArrowRight className="w-4 h-4 text-[#F4D078]" />
+              </Link>
+              <a
+                href="#vratham-kits"
+                className="min-h-[48px] px-6 py-3 rounded-xl bg-[#FCF8F0] hover:bg-[#F6EDE0] text-[#6E1818] border-2 border-[#B8862D] font-bold text-sm sm:text-base inline-flex items-center gap-2"
+              >
+                <span>{pick('వ్రత కిట్లు చూడండి', 'Shop by Vratham')}</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Right Real-World 3D Animated Photographic Showcase */}
+          <div className="lg:col-span-6 relative min-h-[260px] sm:min-h-[360px] lg:min-h-[430px] bg-[#2B1810] overflow-hidden sdt-3d-photo-frame group">
+            <img
+              src={assetPath('/images/hero-pooja-table.jpg')}
+              alt="SDT Store Daily Pooja Essentials"
+              className="w-full h-full object-cover sdt-3d-photo-img"
+            />
+            <div className="sdt-3d-photo-sheen" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#F3E2C7]/40 via-transparent to-transparent lg:block hidden pointer-events-none" />
+            <div className="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-[#2B1810]/85 border border-[#F4D078] text-[#F4D078] text-xs font-semibold animate-sdt-float">
+              {pick('శుభం కలుగుగాక • SDT Store', 'Shubham • SDT Store')}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Shop by Deity & Tradition Strip */}
+      <section className="space-y-4">
+        <div className="text-center">
+          <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#B8862D]">
+            {pick('దైవ సంప్రదాయం', 'Devotional Traditions')}
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#6E1818] font-display-te">
+            {pick('దైవాల వారీగా ఎంచుకోండి', 'Shop by Deity & Tradition')}
+          </h2>
+          <LotusDivider />
+        </div>
+
+        <div className="flex items-center justify-start sm:justify-center gap-4 sm:gap-6 overflow-x-auto no-scrollbar py-2">
+          <button
+            type="button"
+            onClick={() => setSelectedDeity('all')}
+            className="shrink-0 flex flex-col items-center gap-2 group cursor-pointer"
+          >
+            <div
+              className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 flex items-center justify-center sdt-medallion-3d ${
+                selectedDeity === 'all'
+                  ? 'bg-[#6E1818] border-[#F4D078] text-[#FCF8F0] shadow-lg scale-105'
+                  : 'bg-[#FCF8F0] border-[#B8862D] text-[#6E1818] hover:border-[#6E1818]'
+              }`}
+            >
+              <span className="text-xl font-bold">ॐ</span>
+            </div>
+            <span className="text-xs sm:text-sm font-semibold text-[#2B1810] font-te">
+              {pick('అందరు దైవాలు', 'All Deities')}
+            </span>
+          </button>
+
+          {DEITIES.map((d) => {
+            const active = selectedDeity === d.tag;
+            return (
+              <button
+                key={d.tag}
+                type="button"
+                onClick={() => setSelectedDeity(active ? 'all' : d.tag)}
+                className="shrink-0 flex flex-col items-center gap-2 group cursor-pointer"
+              >
+                <div
+                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 flex flex-col items-center justify-center p-1 sdt-medallion-3d ${
+                    active
+                      ? 'bg-[#6E1818] border-[#F4D078] text-[#FCF8F0] shadow-lg scale-105'
+                      : 'bg-[#FCF8F0] border-[#B8862D] text-[#2B1810] hover:border-[#6E1818]'
+                  }`}
+                >
+                  <span className="text-lg font-bold text-[#D4911E]">✦</span>
+                  <span className="text-[9px] text-center leading-tight opacity-85 line-clamp-1">{d.mantra}</span>
+                </div>
+                <span className="text-xs sm:text-sm font-semibold text-[#2B1810] font-te">
+                  {pick(d.nameTe, d.nameEn)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 6. Popular Categories (2x3 Manuscript Cards) */}
+      <section className="space-y-4">
+        <div className="flex items-end justify-between">
+          <div>
+            <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#B8862D]">
+              {pick('పవిత్ర విభాగాలు', 'Sacred Collections')}
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#6E1818] font-display-te">
+              {pick('ప్రధాన పూజా వర్గాలు', 'Popular Categories')}
+            </h2>
+          </div>
+          <Link href="/collections" className="text-sm font-semibold text-[#6E1818] hover:text-[#B8862D]">
+            {pick('అన్నీ చూడండి →', 'View All →')}
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
+          {CATEGORIES.map((cat) => (
+            <Link
+              key={cat.slug}
+              href={`/collections?category=${cat.slug}`}
+              className="sdt-manuscript-card rounded-2xl p-4 sm:p-5 relative group flex flex-col justify-between gap-3"
+            >
+              <div className="absolute top-2 left-2">
+                <PadmaCornerFiligree position="tl" />
+              </div>
+              <div className="absolute top-2 right-2">
+                <PadmaCornerFiligree position="tr" />
+              </div>
+
+              <div className="flex items-center gap-3 pt-1">
+                <div className="w-12 h-12 rounded-xl bg-[#F6EDE0] border border-[#B8862D]/60 flex items-center justify-center shrink-0 group-hover:bg-[#6E1818]/10 transition-colors">
+                  <CategoryIcon name={cat.icon} />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-bold text-[#2B1810] group-hover:text-[#6E1818] font-te leading-snug">
+                    {pick(cat.nameTe, cat.nameEn)}
+                  </h3>
+                  <p className="text-xs text-[#6E4A2E] mt-0.5 line-clamp-1 font-te">
+                    {pick(cat.subtitleTe, cat.subtitleEn)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between text-xs font-semibold text-[#B8862D] border-t border-[#DCC8A8]/70 pt-2">
+                <span>{pick(`${cat.itemCount} వస్తువులు`, `${cat.itemCount} Items`)}</span>
+                <span className="group-hover:translate-x-1 transition-transform">→</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 6B. Numbered "Pooja Required Materials" Visual Grid (Inspired by Reference Image 3) */}
+      <section className="sdt-manuscript-card rounded-3xl p-5 sm:p-8 space-y-5">
+        <div className="text-center space-y-1">
+          <span className="inline-block px-3.5 py-1 rounded-full bg-[#2D5A36] text-[#FCF8F0] text-xs font-semibold">
+            {pick('సంపూర్ణ పూజకు అవసరమైనవి', 'Essential Items for a Traditional Pooja')}
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#6E1818] font-display-te">
+            {pick('పూజా ఆవశ్యక సామగ్రి', 'Pooja Required Materials')}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 sm:gap-4">
+          {PRODUCTS.slice(0, 12).map((item, idx) => (
+            <Link
+              key={item.id}
+              href={`/products/${item.slug}`}
+              className="group flex flex-col items-center text-center gap-2 p-2 rounded-xl hover:bg-[#F6EDE0] transition-colors"
+            >
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#C8A972] group-hover:border-[#6E1818] shadow-sm transition-transform group-hover:scale-105">
+                <ProductArtwork
+                  category={item.category}
+                  slug={item.slug}
+                  image={item.image}
+                  alt={item.nameEn}
+                />
+              </div>
+              <div className="flex items-start gap-1 text-xs font-semibold text-[#2B1810] leading-snug font-te">
+                <span className="w-4 h-4 rounded-full bg-[#6E1818] text-[#FCF8F0] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  {idx + 1}
+                </span>
+                <span className="line-clamp-2 text-left">{pick(item.nameTe, item.nameEn)}</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 7. Filterable Shelf ("Nitya Pooja Essentials") */}
+      <section className="space-y-5">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#B8862D]">
+              {pick('నిత్య పూజ • Nitya Pooja', 'Nitya Pooja Essentials')}
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#6E1818] font-display-te">
+              {pick('నిత్య పూజ సామగ్రి', 'Daily Pooja Essentials')}
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              {filterPills.map((pill) => {
+                const active = priceFilter === pill.key;
+                return (
+                  <button
+                    key={pill.key}
+                    type="button"
+                    onClick={() => setPriceFilter(pill.key)}
+                    className={`shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#6E1818] text-[#FCF8F0] border-[#6E1818]'
+                        : 'bg-[#FCF8F0] text-[#2B1810] border-[#C8A972] hover:border-[#6E1818]'
+                    }`}
+                  >
+                    {pick(pill.te, pill.en)}
+                  </button>
+                );
+              })}
+            </div>
+
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              aria-label="Sort Products"
+              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#FCF8F0] border border-[#C8A972] text-xs sm:text-sm font-semibold text-[#2B1810] focus:outline-none focus:border-[#6E1818]"
+            >
+              <option value="recommended">{pick('సిఫార్సు చేసినవి', 'Recommended')}</option>
+              <option value="price-asc">{pick('ధర: తక్కువ నుండి ఎక్కువ', 'Price: Low to High')}</option>
+              <option value="price-desc">{pick('ధర: ఎక్కువ నుండి తక్కువ', 'Price: High to Low')}</option>
+              <option value="newest">{pick('కొత్తవి', 'Newest')}</option>
+            </select>
+          </div>
+        </div>
+
+        {filteredProducts.length === 0 ? (
+          <div className="sdt-manuscript-card rounded-2xl p-8 text-center space-y-3">
+            <p className="text-base font-semibold text-[#2B1810] font-te">
+              {pick('ఈ ఫిల్టర్లకు వస్తువులు లభించలేదు.', 'No items match the selected filter.')}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedDeity('all');
+                setPriceFilter('all');
+              }}
+              className="px-4 py-2 rounded-xl bg-[#6E1818] text-[#FCF8F0] text-sm font-semibold cursor-pointer"
+            >
+              {pick('ఫిల్టర్లు రీసెట్ చేయండి', 'Reset Filters')}
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            {filteredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
+
+        <div className="text-center pt-2">
+          <Link
+            href="/collections"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border-2 border-[#B8862D] bg-[#FCF8F0] hover:bg-[#6E1818] hover:text-[#FCF8F0] text-[#6E1818] font-bold text-sm transition-colors"
+          >
+            <span>{pick('మొత్తం 24+ పూజా వస్తువులు చూడండి', 'Explore Full 24+ Item Catalog')}</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* 8. Shop by Pooja & Vratham (Talapatra Palm-Leaf Cards) */}
+      <section id="vratham-kits" className="space-y-4">
+        <div>
+          <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#B8862D]">
+            {pick('తాళపత్ర పూజా జాబితాలు', 'Talapatra Ritual Checklists')}
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#6E1818] font-display-te">
+            {pick('పూజల వారీగా సంపూర్ణ కిట్లు', 'Shop by Pooja & Vratham')}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {POOJA_BUNDLES.map((bundle) => (
+            <div
+              key={bundle.id}
+              className="sdt-talapatra-card rounded-2xl p-5 sm:p-6 relative flex flex-col justify-between gap-4"
+            >
+              <BrassRivetCorners />
+              <div className="space-y-1.5 px-2">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#6E1818] text-[#F4D078] text-xs font-bold">
+                  {pick(`${bundle.itemCount} శుద్ధ వస్తువులు`, `${bundle.itemCount} Sacred Items`)}
+                </span>
+                <h3 className="text-lg sm:text-xl font-bold text-[#2B1810] font-display-te">
+                  {pick(bundle.titleTe, bundle.titleEn)}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#6E4A2E] font-te">
+                  {pick(bundle.subtitleTe, bundle.subtitleEn)}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 px-2 pt-2 border-t border-[#C8A972]/60">
+                <button
+                  type="button"
+                  onClick={() => setActiveBundle(bundle)}
+                  className="min-h-[42px] px-4 py-2 rounded-xl bg-[#6E1818] hover:bg-[#571212] text-[#FCF8F0] text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
+                >
+                  <span>{pick('పూర్తి కిట్ చూడండి', 'View Full Kit')}</span>
+                  <ArrowRight className="w-4 h-4 text-[#F4D078]" />
+                </button>
+                <Link
+                  href={`/collections?occasion=${bundle.occasion}`}
+                  className="text-xs font-semibold text-[#6E1818] hover:underline"
+                >
+                  {pick('వస్తువులు చూడండి', 'Browse Items')}
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 9. SDT Devotional Reels */}
+      <DevotionalReels />
+
+      {/* 10. Transform Your Home Mandir (Before/After Slider) */}
+      <BeforeAfterSlider />
+
+      {/* 11. Devotee Reviews & 4 Brass Trust Pillars */}
+      <section className="space-y-8">
+        <div className="text-center">
+          <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#B8862D]">
+            {pick('భక్తుల అనుభవాలు', 'Devotee Blessings & Trust')}
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#6E1818] font-display-te">
+            {pick('భక్తుల విశ్వాసం', 'Trusted by Devotional Families')}
+          </h2>
+          <LotusDivider />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {DEVOTEE_REVIEWS.map((rev) => (
+            <div key={rev.id} className="sdt-manuscript-card rounded-2xl p-5 space-y-3">
+              <div className="flex items-center gap-1 text-[#D4911E]">
+                {Array.from({ length: rev.rating }).map((_, i) => (
+                  <Star key={i} className="w-4 h-4 fill-current" />
+                ))}
+              </div>
+              <p className="text-sm text-[#2B1810] leading-relaxed font-te">
+                “{pick(rev.quoteTe, rev.quoteEn)}”
+              </p>
+              <div className="pt-2 border-t border-[#DCC8A8] text-xs">
+                <p className="font-bold text-[#6E1818] font-te">{pick(rev.nameTe, rev.nameEn)}</p>
+                <p className="text-[#6E4A2E]">{pick(rev.cityTe, rev.cityEn)}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {[
+            {
+              icon: ShieldCheck,
+              te: '100% శుద్ధ ఆలయ నాణ్యత',
+              en: '100% Shuddha Authentic Quality',
+            },
+            {
+              icon: PackageCheck,
+              te: 'భద్రమైన ఆలయ శైలి ప్యాకింగ్',
+              en: 'Safe Temple-Grade Packaging',
+            },
+            {
+              icon: Truck,
+              te: '₹499+ ఆర్డర్లకు ఉచిత డెలివరీ',
+              en: 'Free Delivery Above ₹499',
+            },
+            {
+              icon: MessageCircle,
+              te: 'సులభ UPI & WhatsApp ఆర్డర్',
+              en: 'Easy UPI & WhatsApp Ordering',
+            },
+          ].map((pillar, idx) => {
+            const Icon = pillar.icon;
+            return (
+              <div
+                key={idx}
+                className="sdt-manuscript-card rounded-2xl p-4 flex flex-col items-center text-center gap-2"
+              >
+                <div className="w-12 h-12 rounded-full bg-[#2B1810] border-2 border-[#B8862D] flex items-center justify-center">
+                  <Icon className="w-6 h-6 text-[#F4D078]" />
+                </div>
+                <p className="text-xs sm:text-sm font-bold text-[#2B1810] font-te">
+                  {pick(pillar.te, pillar.en)}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}

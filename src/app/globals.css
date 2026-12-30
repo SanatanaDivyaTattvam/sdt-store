@@ -1,0 +1,415 @@
+@import "tailwindcss";
+
+:root {
+  --sdt-parchment: #f6ede0;
+  --sdt-cream: #fcf8f0;
+  --sdt-sandstone: #dcc8a8;
+  --sdt-teak: #2b1810;
+  --sdt-kumkum: #6e1818;
+  --sdt-kumkum-hover: #561111;
+  --sdt-brass: #b8862d;
+  --sdt-brass-gold: #b8862d;
+  --sdt-haldi: #d4911e;
+  --sdt-haldi-saffron: #d4911e;
+  --sdt-tulasi: #2d5a36;
+  --sdt-tulasi-green: #2d5a36;
+
+  --font-display-en: "Yatra One", "Cinzel Decorative", Georgia, serif;
+  --font-display-te: "Sree Krushnadevaraya", "Noto Serif Telugu", serif;
+  --font-body-en: "Eczar", Georgia, serif;
+  --font-body-te: "Noto Serif Telugu", serif;
+
+  --font-heading: var(--font-display-te), var(--font-display-en);
+  --font-body: var(--font-body-te), var(--font-body-en);
+  --sdt-body-line-height: 1.65;
+}
+
+@theme inline {
+  --color-parchment: var(--sdt-parchment);
+  --color-cream: var(--sdt-cream);
+  --color-sandstone: var(--sdt-sandstone);
+  --color-teak: var(--sdt-teak);
+  --color-kumkum: var(--sdt-kumkum);
+  --color-brass: var(--sdt-brass);
+  --color-haldi: var(--sdt-haldi);
+  --color-tulasi: var(--sdt-tulasi);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html[data-lang="en"] {
+  --font-heading: var(--font-display-en);
+  --font-body: var(--font-body-en);
+  --sdt-body-line-height: 1.55;
+}
+
+html[data-lang="te"] {
+  --font-heading: var(--font-display-te);
+  --font-body: var(--font-body-te);
+  --sdt-body-line-height: 1.7;
+}
+
+html[data-lang="mixed"] {
+  --font-heading: var(--font-display-te), var(--font-display-en);
+  --font-body: var(--font-body-te), var(--font-body-en);
+  --sdt-body-line-height: 1.65;
+}
+
+body {
+  background-color: var(--sdt-parchment);
+  color: var(--sdt-teak);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: var(--sdt-body-line-height);
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(212, 145, 30, 0.08), transparent 55%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
+/* Telugu typography safety: prevent clipping of vattulu & gunintalu */
+.font-te,
+[lang="te"] {
+  font-family: "Noto Serif Telugu", "Sree Krushnadevaraya", serif;
+  line-height: 1.7 !important;
+  padding-top: 0.05em;
+  padding-bottom: 0.05em;
+}
+
+.font-display-te,
+.sdt-heading-te {
+  font-family: "Sree Krushnadevaraya", "Noto Serif Telugu", serif;
+  line-height: 1.55 !important;
+}
+
+.font-display-en,
+.sdt-heading-en {
+  font-family: "Yatra One", "Cinzel Decorative", Georgia, serif;
+  letter-spacing: 0.02em;
+}
+
+.font-body-en {
+  font-family: "Eczar", "Noto Serif Telugu", Georgia, serif;
+}
+
+.sdt-heading {
+  font-family: var(--font-heading);
+  color: var(--sdt-kumkum);
+  letter-spacing: 0.015em;
+  line-height: 1.35;
+}
+
+.sdt-price {
+  font-family: var(--font-body-en);
+  font-weight: 700;
+  color: var(--sdt-teak);
+  font-variant-numeric: tabular-nums;
+}
+
+.sdt-manuscript-card {
+  background-color: var(--sdt-cream);
+  border: 1px solid var(--sdt-sandstone);
+  box-shadow:
+    inset 0 0 0 3px var(--sdt-cream),
+    inset 0 0 0 4px rgba(184, 134, 45, 0.35),
+    0 4px 16px rgba(43, 24, 16, 0.06);
+  transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+}
+
+.sdt-manuscript-card:hover {
+  border-color: var(--sdt-brass-gold);
+  box-shadow:
+    inset 0 0 0 3px var(--sdt-cream),
+    inset 0 0 0 4px rgba(184, 134, 45, 0.6),
+    0 10px 28px rgba(184, 134, 45, 0.2);
+}
+
+.sdt-talapatra-card {
+  background: linear-gradient(180deg, #f8eed9 0%, #f1e2c3 100%);
+  border: 1.5px solid var(--sdt-brass-gold);
+  box-shadow:
+    inset 0 0 0 3px rgba(252, 248, 240, 0.7),
+    0 6px 18px rgba(43, 24, 16, 0.08);
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 23px,
+    rgba(184, 134, 45, 0.1) 24px
+  );
+}
+
+.sdt-prabhavali-arch {
+  border-radius: 999px 999px 14px 14px;
+  border: 2px solid var(--sdt-brass-gold);
+  box-shadow:
+    0 0 0 4px var(--sdt-cream),
+    0 0 0 5.5px rgba(184, 134, 45, 0.45),
+    0 12px 32px rgba(110, 24, 24, 0.14);
+  overflow: hidden;
+}
+
+.sdt-shuddha-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: var(--sdt-tulasi-green);
+  color: #fcf8f0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(252, 248, 240, 0.35);
+}
+
+.sdt-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.25rem;
+  background-color: var(--sdt-kumkum);
+  color: var(--sdt-cream);
+  border: 1px solid var(--sdt-brass-gold);
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.sdt-btn-primary:hover {
+  background-color: var(--sdt-kumkum-hover);
+  box-shadow: 0 6px 16px rgba(110, 24, 24, 0.25);
+}
+
+.sdt-lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background-color: rgba(43, 24, 16, 0.08);
+  border: 1px solid var(--sdt-brass-gold);
+  border-radius: 9999px;
+}
+
+.sdt-lang-pill {
+  min-height: 34px;
+  padding: 0.25rem 0.75rem;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--sdt-teak);
+  font-family: var(--font-body-te), var(--font-body-en);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.sdt-lang-pill--active {
+  background-color: var(--sdt-kumkum);
+  color: #fcf8f0;
+  box-shadow: 0 2px 6px rgba(110, 24, 24, 0.28);
+}
+
+.sdt-diya-glow {
+  background: radial-gradient(
+    circle at center,
+    rgba(212, 145, 30, 0.26) 0%,
+    rgba(184, 134, 45, 0.1) 45%,
+    transparent 72%
+  );
+}
+
+@keyframes sdt-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-sdt-marquee {
+  display: flex;
+  width: max-content;
+  animation: sdt-marquee 26s linear infinite;
+}
+
+.animate-sdt-marquee:hover {
+  animation-play-state: paused;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ==========================================================================
+   3D Devotional Perspective, Sacred Mandala & Ancient Tradition Animations
+   ========================================================================== */
+
+.sdt-3d-stage {
+  perspective: 1200px;
+}
+
+.sdt-3d-preserve {
+  transform-style: preserve-3d;
+}
+
+@keyframes sdt-mandala-spin {
+  0% {
+    transform: rotateX(18deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(18deg) rotateZ(360deg);
+  }
+}
+
+@keyframes sdt-mandala-counter {
+  0% {
+    transform: rotateX(18deg) rotateZ(360deg);
+  }
+  100% {
+    transform: rotateX(18deg) rotateZ(0deg);
+  }
+}
+
+@keyframes sdt-sacred-float {
+  0%, 100% {
+    transform: translateY(0px) translateZ(0px);
+  }
+  50% {
+    transform: translateY(-6px) translateZ(10px);
+  }
+}
+
+@keyframes sdt-diya-flicker {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  35% {
+    opacity: 0.92;
+    transform: scale(1.04);
+  }
+  70% {
+    opacity: 0.8;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes sdt-unveil-3d {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(8deg) translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translateY(0px);
+  }
+}
+
+.animate-sdt-mandala {
+  animation: sdt-mandala-spin 58s linear infinite;
+  transform-origin: center center;
+}
+
+.animate-sdt-mandala-reverse {
+  animation: sdt-mandala-counter 42s linear infinite;
+  transform-origin: center center;
+}
+
+.animate-sdt-float {
+  animation: sdt-sacred-float 4.8s ease-in-out infinite;
+}
+
+.animate-sdt-diya {
+  animation: sdt-diya-flicker 3.2s ease-in-out infinite;
+}
+
+.animate-sdt-unveil {
+  animation: sdt-unveil-3d 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sdt-medallion-3d {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+  transform-style: preserve-3d;
+}
+
+.sdt-medallion-3d:hover {
+  transform: perspective(600px) translateY(-5px) rotateX(10deg) scale(1.06);
+  box-shadow: 0 14px 26px rgba(184, 134, 45, 0.35);
+}
+
+/* 3D Animated Photorealistic Product Image Frame */
+@keyframes sdt-img-3d-breathe {
+  0%, 100% {
+    transform: perspective(800px) rotateX(1.5deg) rotateY(-2deg) scale(1.02);
+  }
+  50% {
+    transform: perspective(800px) rotateX(-1.5deg) rotateY(2deg) scale(1.05);
+  }
+}
+
+@keyframes sdt-gold-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.sdt-3d-photo-frame {
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.sdt-3d-photo-img {
+  animation: sdt-img-3d-breathe 6.5s ease-in-out infinite;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  will-change: transform;
+}
+
+.group:hover .sdt-3d-photo-img,
+.sdt-3d-photo-frame:hover .sdt-3d-photo-img {
+  animation-play-state: paused;
+  transform: perspective(800px) translateZ(18px) scale(1.09);
+  filter: contrast(1.05) saturate(1.08);
+}
+
+.sdt-3d-photo-sheen {
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 232, 168, 0.28),
+    transparent
+  );
+  animation: sdt-gold-sweep 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sdt-mandala,
+  .animate-sdt-mandala-reverse,
+  .animate-sdt-float,
+  .animate-sdt-diya,
+  .animate-sdt-unveil,
+  .animate-sdt-marquee,
+  .sdt-3d-photo-img,
+  .sdt-3d-photo-sheen {
+    animation: none !important;
+  }
+  .sdt-medallion-3d:hover,
+  .group:hover .sdt-3d-photo-img {
+    transform: none;
+  }
+}
