@@ -1,10 +1,12 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   Flame,
   Frame,
   Gift,
@@ -67,6 +69,10 @@ export default function HomePage() {
 
   const [selectedHub, setSelectedHub] = useState<HubSlug | 'all'>('all');
   const [selectedDeity, setSelectedDeity] = useState<DeityTag>('all');
+  const deityScrollRef = useRef<HTMLDivElement>(null);
+  const scrollDeities = (dir: 'left' | 'right') => {
+    deityScrollRef.current?.scrollBy({ left: dir === 'left' ? -240 : 240, behavior: 'smooth' });
+  };
   const [priceFilter, setPriceFilter] = useState<PriceFilter>('all');
   const [sortBy, setSortBy] = useState<SortOption>('recommended');
   const [bulkForm, setBulkForm] = useState({
@@ -181,59 +187,99 @@ export default function HomePage() {
           descEn="Curated sacred essentials for Shiva, Sri Venkateswara, Lakshmi, Ganesha, Hanuman & Devi worship"
         />
 
-        <div className="flex items-center justify-start sm:justify-center gap-4 sm:gap-6 overflow-x-auto no-scrollbar py-2">
+        <div className="relative flex items-center">
           <button
             type="button"
-            onClick={() => setSelectedDeity('all')}
-            className="shrink-0 flex flex-col items-center gap-2 group cursor-pointer"
+            onClick={() => scrollDeities('left')}
+            aria-label="Scroll deities left"
+            className="shrink-0 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#6E1818] hover:bg-[#9E0000] text-[#F7C948] border-2 border-[#F7C948] shadow-lg flex items-center justify-center transition-transform hover:scale-105 cursor-pointer mr-2"
           >
-            <div
-              className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 flex items-center justify-center sdt-medallion-3d relative overflow-hidden ${
-                selectedDeity === 'all'
-                  ? 'bg-gradient-to-br from-[#9E0000] via-[#6E1818] to-[#2B1810] border-[#F7C948] text-[#F7C948] shadow-xl scale-105 ring-2 ring-[#F7C948]/60'
-                  : 'bg-gradient-to-br from-[#F7B733] via-[#D47510] to-[#9E0000] border-[#F7C948] text-[#FFFDF8] hover:scale-105 shadow-md'
-              }`}
-            >
-              <span className="text-2xl sm:text-3xl font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] animate-pulse">ॐ</span>
-            </div>
-            <span className="text-xs sm:text-sm font-semibold text-[#2B1810] font-te">
-              {pick('అందరు దైవాలు', 'All Deities')}
-            </span>
+            <ChevronLeft className="w-5 h-5" />
           </button>
 
-          {DEITIES.map((d) => {
-            const active = selectedDeity === d.tag;
-            return (
-              <button
-                key={d.tag}
-                type="button"
-                onClick={() => setSelectedDeity(active ? 'all' : d.tag)}
-                className="shrink-0 flex flex-col items-center gap-2 group cursor-pointer"
+          <div
+            ref={deityScrollRef}
+            className="flex-1 flex items-center justify-start sm:justify-center gap-4 sm:gap-5 overflow-x-auto no-scrollbar py-2 px-1 scroll-smooth"
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedDeity('all')}
+              className="shrink-0 flex flex-col items-center gap-2 group cursor-pointer"
+            >
+              <div
+                className={`w-[72px] h-[72px] sm:w-[88px] sm:h-[88px] rounded-full p-1.5 bg-[#9E0000] border-2 flex items-center justify-center sdt-medallion-3d transition-transform group-hover:scale-105 ${
+                  selectedDeity === 'all'
+                    ? 'border-[#F7C948] shadow-xl scale-105 ring-2 ring-[#F7C948]'
+                    : 'border-[#F7C948]/80 shadow-md'
+                }`}
               >
-                <div
-                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 overflow-hidden relative bg-[#2B1810] sdt-medallion-3d transition-transform group-hover:scale-105 ${
-                    active
-                      ? 'border-[#F7C948] shadow-xl scale-105 ring-2 ring-[#9E0000]'
-                      : 'border-[#B8862D] hover:border-[#9E0000] shadow-md'
-                  }`}
-                >
-                  <video
-                    src={assetPath(`/videos/deities/${d.tag}.mp4`)}
-                    aria-label={d.nameEn}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    preload="metadata"
-                    className="w-full h-full object-cover object-top"
-                  />
+                <div className="w-full h-full rounded-full bg-[#6E1818] border border-[#F7C948] flex items-center justify-center text-[#F7C948]">
+                  <span className="text-2xl sm:text-3xl font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] animate-pulse">ॐ</span>
                 </div>
-                <span className="text-xs sm:text-sm font-semibold text-[#2B1810] font-te">
-                  {pick(d.nameTe, d.nameEn)}
-                </span>
-              </button>
-            );
-          })}
+              </div>
+              <span className="text-xs sm:text-sm font-semibold text-[#2B1810] font-te">
+                {pick('అందరు దైవాలు', 'All Deities')}
+              </span>
+            </button>
+
+            {DEITIES.map((d) => {
+              const active = selectedDeity === d.tag;
+              const solidBgMap: Record<string, string> = {
+                shiva: '#1D3557',
+                venkateswara: '#6E1818',
+                lakshmi: '#0E7C7B',
+                ganesha: '#D97706',
+                hanuman: '#B91C1C',
+                durga: '#4C1D95',
+              };
+              const solidBg = solidBgMap[d.tag] || d.accent || '#6E1818';
+              return (
+                <button
+                  key={d.tag}
+                  type="button"
+                  onClick={() => setSelectedDeity(active ? 'all' : d.tag)}
+                  className="shrink-0 flex flex-col items-center gap-2 group cursor-pointer"
+                >
+                  <div
+                    style={{ backgroundColor: solidBg }}
+                    className={`w-[72px] h-[72px] sm:w-[88px] sm:h-[88px] rounded-full p-1.5 border-2 sdt-medallion-3d transition-transform group-hover:scale-105 ${
+                      active
+                        ? 'border-[#F7C948] shadow-xl scale-105 ring-2 ring-[#9E0000]'
+                        : 'border-[#F7C948]/85 hover:border-[#F7C948] shadow-md'
+                    }`}
+                  >
+                    <div
+                      style={{ backgroundColor: solidBg }}
+                      className="w-full h-full rounded-full overflow-hidden border border-[#F7C948]/80"
+                    >
+                      <video
+                        src={assetPath(`/videos/deities/${d.tag}.mp4`)}
+                        aria-label={d.nameEn}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-full object-cover object-top"
+                      />
+                    </div>
+                  </div>
+                  <span className="text-xs sm:text-sm font-semibold text-[#2B1810] font-te">
+                    {pick(d.nameTe, d.nameEn)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scrollDeities('right')}
+            aria-label="Scroll deities right"
+            className="shrink-0 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#6E1818] hover:bg-[#9E0000] text-[#F7C948] border-2 border-[#F7C948] shadow-lg flex items-center justify-center transition-transform hover:scale-105 cursor-pointer ml-2"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
         </div>
       </section>
 
