@@ -154,101 +154,19 @@ export default function HomePage() {
         </button>
       </section>
 
-      {/* 4. Hero Banner with Tholu Bommalata Welcome Stage */}
+      {/* 4. 1st Main Homepage Banner — Grand Sri Venkateswara Swamy Kalyanam Puppet Marriage Video */}
       <TholuBommalataBanner
         scene="hero"
-        badgeTe="సనాతన దివ్య తత్త్వం • తోలుబొమ్మలాట ఉత్సవం"
-        badgeEn="Sanatana Divya Tattvam • Sacred Heritage"
+        badgeTe="శ్రీ వేంకటేశ్వర స్వామి కళ్యాణ మహోత్సవం • సనాతన దివ్య తత్త్వం"
+        badgeEn="Sri Venkateswara Swamy Kalyanam • Sanatana Divya Tattvam"
         titleTe="పవిత్ర ఆలయ శుద్ధత మీ ఇంట"
         titleEn="Bring Sacred Temple Purity Home"
-        descTe="నిత్య పూజలు, ఇత్తడి దీపాలు, పట్టు వస్త్రాలు, సంప్రదాయ ఆహారాలు, కొండపల్లి బొమ్మలు & పెద్దల భక్తి గ్రంథాలు"
-        descEn="Pure Pooja Samagri, Brassware, Handloom Attire, Traditional Telugu Foods, Kondapalli Toys & Large-Print Scriptures"
+        descTe="శ్రీ వేంకటేశ్వర కళ్యాణ తోలుబొమ్మలాట ఉత్సవం — నిత్య పూజలు, ఇత్తడి దీపాలు, పట్టు వస్త్రాలు, సంప్రదాయ ఆహారాలు, కొండపల్లి బొమ్మలు & భక్తి గ్రంథాలు"
+        descEn="Grand Animated Puppet Marriage Ceremony — Pure Pooja Samagri, Brassware, Handloom Attire, Traditional Telugu Foods, Kondapalli Toys & Scriptures"
         ctaHref="/collections"
         ctaTe="అన్ని విభాగాలు చూడండి"
         ctaEn="Explore All 52+ Items"
       />
-
-      {/* Hero Photographic Showcase */}
-      <section className="relative rounded-3xl overflow-hidden border-2 border-[#B8862D] shadow-2xl bg-[#FCF8F0] animate-sdt-unveil">
-        <SacredMandalaBackdrop className="absolute -left-24 -top-24 opacity-60" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch relative z-10">
-          {/* Left Content Column */}
-          <div className="lg:col-span-6 p-6 sm:p-10 lg:p-12 flex flex-col justify-center space-y-4 bg-gradient-to-br from-[#FCF8F0] via-[#F7ECDA] to-[#F3E2C7]">
-            <div className="inline-flex items-center gap-2 self-start px-3.5 py-1 rounded-full bg-[#6E1818] text-[#F4D078] text-xs font-semibold shadow-sm">
-              <span>ॐ</span>
-              <span className={mode !== 'en' ? 'font-te' : ''}>
-                {pick('సనాతన దివ్య తత్త్వం • నిత్య పూజా సామగ్రి', 'Sanatana Divya Tattvam • Daily Pooja Essentials')}
-              </span>
-            </div>
-
-            <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-bold text-[#6E1818] leading-tight">
-              {mode === 'te' ? (
-                <span className="font-display-te block">పవిత్ర ఆలయ శుద్ధత మీ ఇంట</span>
-              ) : mode === 'en' ? (
-                <span className="font-display-en block">Bring Sacred Temple Purity Home</span>
-              ) : (
-                <>
-                  <span className="font-display-te block text-2xl sm:text-4xl">పవిత్ర ఆలయ శుద్ధత మీ ఇంట</span>
-                  <span className="font-display-en block text-xl sm:text-3xl text-[#2B1810] mt-1">
-                    Daily Pooja Essentials
-                  </span>
-                </>
-              )}
-            </h1>
-
-            {/* Haldi-Yellow Brushstroke Highlight Pill (Matching Reference Image 2) */}
-            <div className="inline-block self-start px-4 py-1.5 rounded-lg bg-[#F4C44E] text-[#2B1810] font-bold text-sm sm:text-base shadow-sm font-te">
-              {pick('శాంతి, ఐశ్వర్యం & శుభ ఫలితాల కోసం', 'For Peace, Prosperity & Positivity')}
-            </div>
-
-            {/* 3-Pillar Purity Strip (Matching Reference Image 1) */}
-            <div className="grid grid-cols-3 gap-2 px-3 py-2.5 rounded-xl bg-[#FCF8F0]/90 border border-[#C8A972] text-[11px] sm:text-xs font-semibold text-[#2B1810]">
-              <div className="flex items-center gap-1.5">
-                <span className="w-6 h-6 rounded-full bg-[#6E1818] text-[#F4D078] flex items-center justify-center shrink-0">✦</span>
-                <span className="leading-tight font-te">{pick('100% శుద్ధం', 'Pure & Authentic')}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-6 h-6 rounded-full bg-[#2D5A36] text-[#F4D078] flex items-center justify-center shrink-0">✓</span>
-                <span className="leading-tight font-te">{pick('ఆలయ నాణ్యత', 'Temple Quality')}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-6 h-6 rounded-full bg-[#B8862D] text-[#FCF8F0] flex items-center justify-center shrink-0">ॐ</span>
-                <span className="leading-tight font-te">{pick('నిత్య పూజకు', 'Every Day Pooja')}</span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href="/collections?category=daily-pooja"
-                className="min-h-[48px] px-6 py-3 rounded-xl bg-[#6E1818] hover:bg-[#571212] text-[#FCF8F0] border border-[#B8862D] font-bold text-sm sm:text-base inline-flex items-center gap-2 shadow-lg transition-transform hover:-translate-y-0.5"
-              >
-                <span>{pick('నిత్య పూజ సామగ్రి', 'Shop Daily Essentials')}</span>
-                <ArrowRight className="w-4 h-4 text-[#F4D078]" />
-              </Link>
-              <a
-                href="#vratham-kits"
-                className="min-h-[48px] px-6 py-3 rounded-xl bg-[#FCF8F0] hover:bg-[#F6EDE0] text-[#6E1818] border-2 border-[#B8862D] font-bold text-sm sm:text-base inline-flex items-center gap-2"
-              >
-                <span>{pick('వ్రత కిట్లు చూడండి', 'Shop by Vratham')}</span>
-              </a>
-            </div>
-          </div>
-
-          {/* Right Real-World 3D Animated Photographic Showcase — Sri Venkateswara Swamy Kalyanam */}
-          <div className="lg:col-span-6 relative min-h-[260px] sm:min-h-[360px] lg:min-h-[430px] bg-[#2B1810] overflow-hidden sdt-3d-photo-frame group">
-            <img
-              src={assetPath('/images/hero-venkateswara-kalyanam.jpg')}
-              alt="Sri Venkateswara Swamy Kalyanam — SDT Store"
-              className="w-full h-full object-cover object-center sdt-3d-photo-img"
-            />
-            <div className="sdt-3d-photo-sheen" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#F3E2C7]/40 via-transparent to-transparent lg:block hidden pointer-events-none" />
-            <div className="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-[#2B1810]/85 border border-[#F4D078] text-[#F4D078] text-xs font-semibold animate-sdt-float">
-              {pick('శ్రీ వేంకటేశ్వర కళ్యాణం • SDT Store', 'Sri Venkateswara Kalyanam • SDT Store')}
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* 5. Shop by Deity & Tradition Strip */}
       <section className="space-y-4">

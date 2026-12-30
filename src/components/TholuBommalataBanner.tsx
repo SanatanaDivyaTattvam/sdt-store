@@ -69,7 +69,7 @@ export function TholuBommalataBanner({
         className={`relative w-full overflow-hidden ${
           compact
             ? 'h-[180px] sm:h-[240px] md:h-[280px]'
-            : 'h-[200px] sm:h-[260px] md:h-[310px]'
+            : 'h-[230px] sm:h-[330px] md:h-[410px]'
         }`}
       >
         {/* Backlit Oil-Lamp Glow */}
