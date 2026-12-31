@@ -25,7 +25,7 @@ import {
 import { useLanguage } from '@/context/LanguageContext';
 import { useStore } from '@/context/StoreContext';
 import { useStoreConfig, type FoodSubcategorySlug } from '@/context/StoreConfigContext';
-import { CATEGORIES, DEITIES, DEVOTEE_REVIEWS, FOOD_SUBCATEGORIES, FOOD_TRENDING_SEARCHES, HUBS, POOJA_BUNDLES, TRENDING_SEARCHES } from '@/data/content';
+import { CATEGORIES, DEITIES, DEVOTEE_REVIEWS, FOOD_REVIEWS, FOOD_SUBCATEGORIES, FOOD_TRENDING_SEARCHES, HUBS, POOJA_BUNDLES, TRENDING_SEARCHES } from '@/data/content';
 import { getFoodSubcategory, getProductHub, PRODUCTS, type DeityTag, type HubSlug } from '@/data/products';
 import { ProductCard } from '@/components/ProductCard';
 import { BeforeAfterSlider } from '@/components/BeforeAfterSlider';
@@ -722,7 +722,8 @@ export default function HomePage() {
       </>
       )}
 
-      {/* 10B. Bulk / Tambulam Return-Gift Inquiry Form */}
+      {/* 10B. Bulk / Tambulam Return-Gift Inquiry Form (Full Store Mode Only) */}
+      {!isFoodsOnly && (
       <section className="space-y-4">
         <TholuBommalataBanner
           scene="bulk-gifts"
@@ -795,21 +796,26 @@ export default function HomePage() {
         </div>
         </div>
       </section>
+      )}
 
-      {/* 11. Devotee Reviews & 4 Brass Trust Pillars */}
+      {/* 11. Devotee / Food Families Reviews & 4 Brass Trust Pillars */}
       <section className="space-y-8">
         <div className="text-center">
           <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#B8862D]">
-            {pick('భక్తుల అనుభవాలు', 'Devotee Blessings & Trust')}
+            {isFoodsOnly
+              ? pick('స్వచ్ఛమైన అమ్మ చేతి వంట రుచులు', 'Pure Homemade Telugu Taste & Trust')
+              : pick('భక్తుల అనుభవాలు', 'Devotee Blessings & Trust')}
           </p>
           <h2 className="text-2xl sm:text-3xl font-bold text-[#6E1818] font-display-te">
-            {pick('భక్తుల విశ్వాసం', 'Trusted by Devotional Families')}
+            {isFoodsOnly
+              ? pick('తెలుగు కుటుంబాల అభిమాన రుచులు', 'Trusted by Telugu Families for Authentic Foods')
+              : pick('భక్తుల విశ్వాసం', 'Trusted by Devotional Families')}
           </h2>
           <LotusDivider />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {DEVOTEE_REVIEWS.map((rev) => (
+          {(isFoodsOnly ? FOOD_REVIEWS : DEVOTEE_REVIEWS).map((rev) => (
             <div key={rev.id} className="sdt-manuscript-card rounded-2xl p-5 space-y-3">
               <div className="flex items-center gap-1 text-[#D4911E]">
                 {Array.from({ length: rev.rating }).map((_, i) => (
@@ -828,28 +834,52 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {[
-            {
-              icon: ShieldCheck,
-              te: '100% శుద్ధ ఆలయ నాణ్యత',
-              en: '100% Shuddha Authentic Quality',
-            },
-            {
-              icon: PackageCheck,
-              te: 'భద్రమైన ఆలయ శైలి ప్యాకింగ్',
-              en: 'Safe Temple-Grade Packaging',
-            },
-            {
-              icon: Truck,
-              te: '₹499+ ఆర్డర్లకు ఉచిత డెలివరీ',
-              en: 'Free Delivery Above ₹499',
-            },
-            {
-              icon: MessageCircle,
-              te: 'సులభ UPI & WhatsApp ఆర్డర్',
-              en: 'Easy UPI & WhatsApp Ordering',
-            },
-          ].map((pillar, idx) => {
+          {(isFoodsOnly
+            ? [
+                {
+                  icon: ShieldCheck,
+                  te: 'ప్రిజర్వేటివ్స్ లేని స్వచ్ఛత',
+                  en: 'Zero Preservatives • Homemade',
+                },
+                {
+                  icon: PackageCheck,
+                  te: 'గాలి చొరబడని సురక్షిత ప్యాకింగ్',
+                  en: 'Airtight Crush-Proof Packing',
+                },
+                {
+                  icon: Truck,
+                  te: '₹499+ ఆర్డర్లకు ఉచిత డెలివరీ',
+                  en: 'Free Fresh Delivery > ₹499',
+                },
+                {
+                  icon: MessageCircle,
+                  te: 'సులభ UPI & WhatsApp ఆర్డర్',
+                  en: 'Easy UPI & WhatsApp Ordering',
+                },
+              ]
+            : [
+                {
+                  icon: ShieldCheck,
+                  te: '100% శుద్ధ ఆలయ నాణ్యత',
+                  en: '100% Shuddha Authentic Quality',
+                },
+                {
+                  icon: PackageCheck,
+                  te: 'భద్రమైన ఆలయ శైలి ప్యాకింగ్',
+                  en: 'Safe Temple-Grade Packaging',
+                },
+                {
+                  icon: Truck,
+                  te: '₹499+ ఆర్డర్లకు ఉచిత డెలివరీ',
+                  en: 'Free Delivery Above ₹499',
+                },
+                {
+                  icon: MessageCircle,
+                  te: 'సులభ UPI & WhatsApp ఆర్డర్',
+                  en: 'Easy UPI & WhatsApp Ordering',
+                },
+              ]
+          ).map((pillar, idx) => {
             const Icon = pillar.icon;
             return (
               <div

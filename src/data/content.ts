@@ -360,6 +360,39 @@ export const TRENDING_SEARCHES = [
   { query: 'Pasupu', te: 'శుద్ధ పసుపు', en: 'Pure Pasupu' },
 ];
 
+export const FOOD_REVIEWS = [
+  {
+    id: 'frev-1',
+    nameTe: 'శ్రీమతి అన్నపూర్ణ దేవి',
+    nameEn: 'Smt. Annapurna Devi',
+    cityTe: 'గుంటూరు',
+    cityEn: 'Guntur',
+    rating: 5,
+    quoteTe: 'ఆవకాయ, గోంగూర పచ్చడి మరియు కంది పొడి అచ్చం మా అమ్మగారు పెట్టినట్లే ఉన్నాయి. గానుగ నువ్వుల నూనె వాసన అద్భుతం!',
+    quoteEn: 'The Avakaya, Guntur Gongura pickle, and Kandi Podi taste just like homemade! Pure wood-pressed sesame oil aroma.',
+  },
+  {
+    id: 'frev-2',
+    nameTe: 'శ్రీ రామకృష్ణ శర్మ',
+    nameEn: 'Sri Ramakrishna Sharma',
+    cityTe: 'హైదరాబాద్',
+    cityEn: 'Hyderabad',
+    rating: 5,
+    quoteTe: 'మినుప సున్నుండలు, బెల్లం అరిసెలు మరియు చెక్కలు ఎంతో తాజాగా వచ్చాయి. ప్రిజర్వేటివ్స్ లేకపోవడం మా కుటుంబానికి చాలా నచ్చింది.',
+    quoteEn: 'Minapa Sunnundalu, Bellam Ariselu, and crispy Chekkalu arrived super fresh. Zero preservatives—perfect for our elders and kids.',
+  },
+  {
+    id: 'frev-3',
+    nameTe: 'శ్రీమతి భవాని ప్రసాద్',
+    nameEn: 'Smt. Bhavani Prasad',
+    cityTe: 'రాజమండ్రి',
+    cityEn: 'Rajahmundry',
+    rating: 5,
+    quoteTe: 'ఆత్రేయపురం పూతరేకులు మరియు తెలంగాణ సకినాలు పండుగకు ఆర్డర్ చేశాము. ప్యాకింగ్ కూడా ఒక్క ముక్క విరగకుండా చాలా భద్రంగా ఉంది.',
+    quoteEn: 'Ordered Atreyapuram Pootharekulu and Telangana Sakinalu for the festival—crush-proof packaging and authentic traditional taste.',
+  },
+];
+
 export const DEVOTEE_REVIEWS = [
   {
     id: 'rev-1',

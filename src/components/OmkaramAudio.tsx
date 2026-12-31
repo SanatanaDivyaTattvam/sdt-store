@@ -4,31 +4,39 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { assetPath } from '@/lib/assets';
 import { useLanguage } from '@/context/LanguageContext';
+import { useStoreConfig } from '@/context/StoreConfigContext';
 
-const STORAGE_KEY = 'sdt_omkaram_muted';
-const OMKARAM_VOLUME = 0.6; // 60% volume
+const STORAGE_KEY_OMKARAM = 'sdt_omkaram_muted';
+const STORAGE_KEY_GHATO = 'sdt_ghatotkacha_muted';
+const BGM_VOLUME = 0.6; // 60% volume
 
 export function OmkaramAudio() {
   const { mode } = useLanguage();
+  const { isFoodsOnly } = useStoreConfig();
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
 
-  // Restore saved preference and start playback immediately at 60% volume
+  const storageKey = isFoodsOnly ? STORAGE_KEY_GHATO : STORAGE_KEY_OMKARAM;
+  const audioSrc = assetPath(isFoodsOnly ? '/audio/ghatotkacha.mp3' : '/audio/omkaram.mp3');
+
+  // Restore saved preference and switch/start playback immediately at 60% volume when mode changes
   useEffect(() => {
     let savedMuted = false;
     try {
-      savedMuted = localStorage.getItem(STORAGE_KEY) === 'true';
-      if (savedMuted) setIsMuted(true);
+      savedMuted = localStorage.getItem(storageKey) === 'true';
     } catch {
       // ignore storage errors
     }
+    setIsMuted(savedMuted);
 
     const audio = audioRef.current;
     if (!audio) return;
 
-    audio.volume = OMKARAM_VOLUME;
+    audio.volume = BGM_VOLUME;
     audio.muted = savedMuted;
+    audio.load();
+
     if (savedMuted) {
       audio.pause();
       setIsPlaying(false);
@@ -38,7 +46,7 @@ export function OmkaramAudio() {
     let cleanedUp = false;
     const tryPlay = () => {
       if (cleanedUp || audio.muted) return;
-      audio.volume = OMKARAM_VOLUME;
+      audio.volume = BGM_VOLUME;
       audio
         .play()
         .then(() => {
@@ -64,20 +72,20 @@ export function OmkaramAudio() {
       cleanedUp = true;
       detach();
     };
-  }, []);
+  }, [storageKey, audioSrc]);
 
   const toggleMute = () => {
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
     try {
-      localStorage.setItem(STORAGE_KEY, String(nextMuted));
+      localStorage.setItem(storageKey, String(nextMuted));
     } catch {
       // ignore storage errors
     }
 
     const audio = audioRef.current;
     if (!audio) return;
-    audio.volume = OMKARAM_VOLUME;
+    audio.volume = BGM_VOLUME;
     if (nextMuted) {
       audio.muted = true;
       audio.pause();
@@ -91,23 +99,35 @@ export function OmkaramAudio() {
     }
   };
 
-  const label = isMuted
-    ? mode === 'te'
-      ? 'ఓంకారం ఆన్'
-      : 'Turn on OMKARAM'
-    : mode === 'te'
-      ? 'ఓంకారం ఆఫ్'
-      : 'Turn off OMKARAM';
+  const label = isFoodsOnly
+    ? isMuted
+      ? mode === 'te'
+        ? 'ఘటోత్కచ ఆన్'
+        : 'Turn on Ghatotkacha'
+      : mode === 'te'
+        ? 'ఘటోత్కచ ఆఫ్'
+        : 'Turn off Ghatotkacha'
+    : isMuted
+      ? mode === 'te'
+        ? 'ఓంకారం ఆన్'
+        : 'Turn on OMKARAM'
+      : mode === 'te'
+        ? 'ఓంకారం ఆఫ్'
+        : 'Turn off OMKARAM';
 
-  const titleText = isMuted
-    ? 'Speaker Off — Click to Turn on OMKARAM (60%)'
-    : 'Speaker On — Click to Turn off OMKARAM';
+  const titleText = isFoodsOnly
+    ? isMuted
+      ? 'Speaker Off — Click to Turn on Ghatotkacha (60%)'
+      : 'Speaker On — Click to Turn off Ghatotkacha'
+    : isMuted
+      ? 'Speaker Off — Click to Turn on OMKARAM (60%)'
+      : 'Speaker On — Click to Turn off OMKARAM';
 
   return (
     <>
       <audio
         ref={audioRef}
-        src={assetPath('/audio/omkaram.mp3')}
+        src={audioSrc}
         loop
         preload="auto"
         playsInline
