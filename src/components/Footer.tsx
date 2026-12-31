@@ -5,11 +5,13 @@ import Link from 'next/link';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useStore } from '@/context/StoreContext';
+import { useStoreConfig } from '@/context/StoreConfigContext';
 import { LotusKalashEmblem } from './SacredMotifs';
 
 export function Footer() {
   const { pick } = useLanguage();
   const { toastMessage } = useStore();
+  const { isFoodsOnly } = useStoreConfig();
 
   return (
     <>
@@ -25,51 +27,89 @@ export function Footer() {
             <div className="flex items-center gap-3">
               <LotusKalashEmblem className="w-11 h-11" />
               <div>
-                <h3 className="font-display-en text-xl text-[#F4D078]">SDT Store</h3>
+                <h3 className="font-display-en text-xl text-[#F4D078]">
+                  {isFoodsOnly ? 'SDT Foods' : 'SDT Store'}
+                </h3>
                 <p className="text-xs text-[#DCC8A8] font-te">
-                  సనాతన దివ్య తత్త్వం • Sanatana Divya Tattvam
+                  {isFoodsOnly
+                    ? 'సనాతన దివ్య రుచులు • Sanatana Traditional Foods'
+                    : 'సనాతన దివ్య తత్త్వం • Sanatana Divya Tattvam'}
                 </p>
               </div>
             </div>
             <p className="text-sm text-[#DCC8A8] leading-relaxed font-te">
-              {pick(
-                'సనాతన ధర్మ సంప్రదాయాలను గౌరవిస్తూ, 100% శుద్ధమైన ఆలయ స్థాయి పూజా సామగ్రిని మీ ఇంటికి భక్తితో అందిస్తున్నాము.',
-                'Preserving Sanatana Dharma traditions by delivering 100% Shuddha, temple-grade pooja samagri and handcrafted brassware to your home mandir.'
-              )}
+              {isFoodsOnly
+                ? pick(
+                    'అమ్మ చేతి వంట రుచితో, ప్రిజర్వేటివ్స్ లేకుండా గానుగ నూనె మరియు దేశీ ఆవు నెయ్యితో తయారు చేసిన స్వచ్ఛమైన తెలుగు తినుబండారాలు, స్వీట్లు & పచ్చళ్లు.',
+                    'Authentic homemade Telugu savouries, sweets, pickles, podis & A2 ghee crafted with wood-pressed oils and zero preservatives.'
+                  )
+                : pick(
+                    'సనాతన ధర్మ సంప్రదాయాలను గౌరవిస్తూ, 100% శుద్ధమైన ఆలయ స్థాయి పూజా సామగ్రిని మీ ఇంటికి భక్తితో అందిస్తున్నాము.',
+                    'Preserving Sanatana Dharma traditions by delivering 100% Shuddha, temple-grade pooja samagri and handcrafted brassware to your home mandir.'
+                  )}
             </p>
           </div>
 
           <div>
             <h4 className="font-bold text-[#F4D078] mb-3 text-sm uppercase tracking-wider">
-              {pick('ప్రధాన వర్గాలు', 'Sacred Categories')}
+              {isFoodsOnly
+                ? pick('రుచుల విభాగాలు', 'SDT Foods Categories')
+                : pick('ప్రధాన వర్గాలు', 'Sacred Categories')}
             </h4>
-            <ul className="space-y-2 text-sm text-[#DCC8A8]">
-              <li>
-                <Link href="/collections?category=daily-pooja" className="hover:text-[#F4D078]">
-                  {pick('నిత్య పూజ సామగ్రి', 'Daily Pooja Samagri')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/collections?category=brass-utensils" className="hover:text-[#F4D078]">
-                  {pick('ఇత్తడి దీపాలు & రాగి పాత్రలు', 'Brass & Copperware')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/collections?category=devotional-idols" className="hover:text-[#F4D078]">
-                  {pick('ఆలయ దైవ విగ్రహాలు', 'Temple-Grade Idols')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/collections?category=vratham-kits" className="hover:text-[#F4D078]">
-                  {pick('సంపూర్ణ వ్రత కిట్లు', 'Complete Vratham Kits')}
-                </Link>
-              </li>
-            </ul>
+            {isFoodsOnly ? (
+              <ul className="space-y-2 text-sm text-[#DCC8A8]">
+                <li>
+                  <Link href="/collections?category=traditional-foods&foodSub=foods-savouries" className="hover:text-[#F4D078]">
+                    {pick('కారం తినుబండారాలు (చెక్కలు, చక్రాలు)', 'Traditional Savouries (Chekkalu, Chakralu)')}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/collections?category=traditional-foods&foodSub=foods-sweets" className="hover:text-[#F4D078]">
+                    {pick('తీపి వంటకాలు (అరిసెలు, సున్నుండలు)', 'Traditional Sweets (Ariselu, Sunnundalu)')}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/collections?category=traditional-foods&foodSub=foods-pickles" className="hover:text-[#F4D078]">
+                    {pick('ఆవకాయ & నిల్వ పచ్చళ్లు', 'Authentic Andhra Pickles (Avakaya)')}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/collections?category=traditional-foods&foodSub=foods-podis" className="hover:text-[#F4D078]">
+                    {pick('కారం పొడులు & సేంద్రియ నెయ్యి', 'Traditional Podis & A2 Cow Ghee')}
+                  </Link>
+                </li>
+              </ul>
+            ) : (
+              <ul className="space-y-2 text-sm text-[#DCC8A8]">
+                <li>
+                  <Link href="/collections?category=daily-pooja" className="hover:text-[#F4D078]">
+                    {pick('నిత్య పూజ సామగ్రి', 'Daily Pooja Samagri')}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/collections?category=brass-utensils" className="hover:text-[#F4D078]">
+                    {pick('ఇత్తడి దీపాలు & రాగి పాత్రలు', 'Brass & Copperware')}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/collections?category=devotional-idols" className="hover:text-[#F4D078]">
+                    {pick('ఆలయ దైవ విగ్రహాలు', 'Temple-Grade Idols')}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/collections?category=vratham-kits" className="hover:text-[#F4D078]">
+                    {pick('సంపూర్ణ వ్రత కిట్లు', 'Complete Vratham Kits')}
+                  </Link>
+                </li>
+              </ul>
+            )}
           </div>
 
           <div>
             <h4 className="font-bold text-[#F4D078] mb-3 text-sm uppercase tracking-wider">
-              {pick('భక్తుల సేవలు', 'Devotee Care')}
+              {isFoodsOnly
+                ? pick('కస్టమర్ సేవలు', 'Customer Care')
+                : pick('భక్తుల సేవలు', 'Devotee Care')}
             </h4>
             <ul className="space-y-2 text-sm text-[#DCC8A8]">
               <li>
@@ -87,17 +127,21 @@ export function Footer() {
                   {pick('చెకౌట్ & UPI చెల్లింపు', 'Checkout & UPI')}
                 </Link>
               </li>
-              <li>
-                <Link href="/collections?occasion=return-gifts" className="hover:text-[#F4D078]">
-                  {pick('తాంబూలం గిఫ్ట్ ఆర్డర్లు', 'Bulk Tambulam Gifts')}
-                </Link>
-              </li>
+              {!isFoodsOnly && (
+                <li>
+                  <Link href="/collections?occasion=return-gifts" className="hover:text-[#F4D078]">
+                    {pick('తాంబూలం గిఫ్ట్ ఆర్డర్లు', 'Bulk Tambulam Gifts')}
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 
           <div className="space-y-2.5 text-sm text-[#DCC8A8]">
             <h4 className="font-bold text-[#F4D078] mb-3 text-sm uppercase tracking-wider">
-              {pick('సంప్రదించండి', 'Sanctum Support')}
+              {isFoodsOnly
+                ? pick('సంప్రదించండి', 'Food Support')
+                : pick('సంప్రదించండి', 'Sanctum Support')}
             </h4>
             <p className="flex items-center gap-2">
               <Phone className="w-4 h-4 text-[#F4D078] shrink-0" />

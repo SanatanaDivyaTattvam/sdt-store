@@ -626,10 +626,14 @@ export default function HomePage() {
 
         <div className="text-center pt-2">
           <Link
-            href="/collections"
+            href={isFoodsOnly ? '/collections?category=traditional-foods' : '/collections'}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border-2 border-[#B8862D] bg-[#FCF8F0] hover:bg-[#6E1818] hover:text-[#FCF8F0] text-[#6E1818] font-bold text-sm transition-colors"
           >
-            <span>{pick('మొత్తం 24+ పూజా వస్తువులు చూడండి', 'Explore Full 24+ Item Catalog')}</span>
+            <span>
+              {isFoodsOnly
+                ? pick('అన్ని సంప్రదాయ రుచులు చూడండి', 'Explore All 35+ SDT Foods')
+                : pick('మొత్తం 80+ వస్తువులు చూడండి', 'Explore Full 80+ Item Catalog')}
+            </span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
