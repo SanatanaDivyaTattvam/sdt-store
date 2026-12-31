@@ -13,31 +13,23 @@ export function OmkaramAudio() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
-  // Restore saved preference
+  // Restore saved preference and start playback immediately at 60% volume
   useEffect(() => {
-    setMounted(true);
+    let savedMuted = false;
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === 'true') {
-        setIsMuted(true);
-      }
+      savedMuted = localStorage.getItem(STORAGE_KEY) === 'true';
+      if (savedMuted) setIsMuted(true);
     } catch {
       // ignore storage errors
     }
-  }, []);
 
-  // Attempt playback at 60% volume and unlock on first user interaction if browser blocks autoplay
-  useEffect(() => {
-    if (!mounted) return;
     const audio = audioRef.current;
     if (!audio) return;
 
     audio.volume = OMKARAM_VOLUME;
-    audio.muted = isMuted;
-
-    if (isMuted) {
+    audio.muted = savedMuted;
+    if (savedMuted) {
       audio.pause();
       setIsPlaying(false);
       return;
@@ -45,36 +37,34 @@ export function OmkaramAudio() {
 
     let cleanedUp = false;
     const tryPlay = () => {
-      if (cleanedUp || isMuted) return;
+      if (cleanedUp || audio.muted) return;
       audio.volume = OMKARAM_VOLUME;
-      audio.muted = false;
       audio
         .play()
         .then(() => {
-          if (!cleanedUp) setIsPlaying(true);
+          if (!cleanedUp) {
+            setIsPlaying(true);
+            detach();
+          }
         })
         .catch(() => {
           if (!cleanedUp) setIsPlaying(false);
         });
     };
 
-    tryPlay();
-
-    const unlock = () => {
-      tryPlay();
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
+    const events = ['pointerdown', 'touchstart', 'mousedown', 'click', 'keydown'] as const;
+    const detach = () => {
+      events.forEach((ev) => window.removeEventListener(ev, tryPlay));
     };
 
-    window.addEventListener('pointerdown', unlock, { passive: true });
-    window.addEventListener('keydown', unlock, { passive: true });
+    tryPlay();
+    events.forEach((ev) => window.addEventListener(ev, tryPlay, { passive: true }));
 
     return () => {
       cleanedUp = true;
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
+      detach();
     };
-  }, [mounted, isMuted]);
+  }, []);
 
   const toggleMute = () => {
     const nextMuted = !isMuted;
