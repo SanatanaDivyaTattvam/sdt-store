@@ -139,7 +139,7 @@ export function OmkaramAudio() {
         title={titleText}
         aria-label={titleText}
         aria-pressed={!isMuted}
-        className={`fixed bottom-20 lg:bottom-6 left-3 sm:left-4 z-30 inline-flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-full border-2 shadow-xl transition-all cursor-pointer hover:scale-105 ${
+        className={`fixed bottom-[76px] lg:bottom-5 left-3 sm:left-4 z-30 inline-flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-full border-2 shadow-xl transition-all cursor-pointer hover:scale-105 ${
           isMuted
             ? 'bg-[#2B1810]/95 hover:bg-[#3D1409] text-[#F5D7A1] border-[#B8862D]'
             : 'bg-[#6E1818] hover:bg-[#9E0000] text-[#FFFDF8] border-[#F7C948]'

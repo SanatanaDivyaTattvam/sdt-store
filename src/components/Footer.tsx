@@ -21,7 +21,7 @@ export function Footer() {
         </div>
       )}
 
-      <footer className="bg-gradient-to-b from-[#9E0000] to-[#6E0808] text-[#FFFDF8] border-t-4 border-[#F7B733] pb-20 lg:pb-8 mt-14">
+      <footer className="bg-gradient-to-b from-[#9E0000] to-[#6E0808] text-[#FFFDF8] border-t-4 border-[#F7B733] pb-36 lg:pb-24 mt-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="space-y-3">
             <div className="flex items-center gap-3">
@@ -162,10 +162,13 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-[#B8862D]/30 pt-5 px-4 text-center text-xs text-[#DCC8A8]">
-          <p>
-            © 2027 SDT Store — సనాతన దివ్య తత్త్వం (Sanatana Divya Tattvam).{' '}
-            {pick('సర్వే జనాః సుఖినో భవంతు', 'Sarve Jana Sukhino Bhavantu')}.
+        <div className="border-t border-[#B8862D]/30 pt-5 pb-2 px-4 sm:px-6 text-center text-xs text-[#DCC8A8]">
+          <p className="leading-relaxed">
+            © 2027{' '}
+            {isFoodsOnly
+              ? 'SDT Foods — సనాతన దివ్య రుచులు (Sanatana Traditional Foods)'
+              : 'SDT Store — సనాతన దివ్య తత్త్వం (Sanatana Divya Tattvam)'}
+            . {pick('సర్వే జనాః సుఖినో భవంతు', 'Sarve Jana Sukhino Bhavantu')}.
           </p>
         </div>
       </footer>
