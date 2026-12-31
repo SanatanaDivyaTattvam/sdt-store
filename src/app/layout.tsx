@@ -8,6 +8,7 @@ import { CartDrawer } from '@/components/CartDrawer';
 import { QuickViewModal } from '@/components/QuickViewModal';
 import { VrathamKitModal } from '@/components/VrathamKitModal';
 import { WhatsAppFloat } from '@/components/WhatsAppFloat';
+import { OmkaramAudio } from '@/components/OmkaramAudio';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { Footer } from '@/components/Footer';
 
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
             <CartDrawer />
             <QuickViewModal />
             <VrathamKitModal />
+            <OmkaramAudio />
             <WhatsAppFloat />
             <Suspense fallback={null}>
               <MobileBottomNav />
