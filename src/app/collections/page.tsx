@@ -1,11 +1,13 @@
 'use client';
 
-import React, { Suspense, useMemo, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { SlidersHorizontal } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
-import { CATEGORIES, DEITIES, HUBS } from '@/data/content';
+import { useStoreConfig, type FoodSubcategorySlug } from '@/context/StoreConfigContext';
+import { CATEGORIES, DEITIES, FOOD_SUBCATEGORIES, HUBS } from '@/data/content';
 import {
+  getFoodSubcategory,
   getProductHub,
   PRODUCTS,
   type CategorySlug,
@@ -21,17 +23,21 @@ type PriceTier = 'all' | 'in-stock' | 'under-500' | '500-1000' | 'above-1000';
 type SortMode = 'recommended' | 'price-asc' | 'price-desc' | 'newest';
 
 function CollectionsContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const { pick } = useLanguage();
+  const { isFoodsOnly, isCategoryVisible, isFoodSubcategoryVisible, isProductVisible } = useStoreConfig();
 
   const initialHub = (searchParams.get('hub') as HubSlug | 'all') || 'all';
   const initialCategory = (searchParams.get('category') as CategorySlug | 'all') || 'all';
+  const initialFoodSub = (searchParams.get('foodSub') as FoodSubcategorySlug | 'all') || 'all';
   const initialDeity = (searchParams.get('deity') as DeityTag) || 'all';
   const initialOccasion = (searchParams.get('occasion') as OccasionTag | 'all') || 'all';
   const initialQuery = searchParams.get('q') || '';
 
   const [hub, setHub] = useState<HubSlug | 'all'>(initialHub);
   const [category, setCategory] = useState<CategorySlug | 'all'>(initialCategory);
+  const [foodSub, setFoodSub] = useState<FoodSubcategorySlug | 'all'>(initialFoodSub);
   const [deity, setDeity] = useState<DeityTag>(initialDeity);
   const [occasion, setOccasion] = useState<OccasionTag | 'all'>(initialOccasion);
   const [genderAge, setGenderAge] = useState<'all' | 'women' | 'men' | 'girls' | 'boys'>('all');
@@ -41,8 +47,19 @@ function CollectionsContent() {
   const [sortBy, setSortBy] = useState<SortMode>('recommended');
   const [keyword, setKeyword] = useState(initialQuery);
 
+  // Redirect cleanly to Home if a disabled category or food subcategory URL is visited directly
+  useEffect(() => {
+    if (category !== 'all' && !isCategoryVisible(category)) {
+      router.replace('/');
+      return;
+    }
+    if (foodSub !== 'all' && !isFoodSubcategoryVisible(foodSub)) {
+      router.replace('/');
+    }
+  }, [category, foodSub, isCategoryVisible, isFoodSubcategoryVisible, router]);
+
   const filtered = useMemo(() => {
-    let list = [...PRODUCTS];
+    let list = PRODUCTS.filter(isProductVisible);
 
     if (keyword.trim()) {
       const q = keyword.trim().toLowerCase();
@@ -59,6 +76,9 @@ function CollectionsContent() {
     }
     if (category !== 'all') {
       list = list.filter((p) => p.category === category);
+    }
+    if (foodSub !== 'all') {
+      list = list.filter((p) => getFoodSubcategory(p) === foodSub);
     }
     if (deity !== 'all') {
       list = list.filter((p) => p.deities.includes(deity));
@@ -99,11 +119,12 @@ function CollectionsContent() {
     }
 
     return list;
-  }, [hub, category, deity, occasion, genderAge, largePrintOnly, sattvicOnly, priceTier, sortBy, keyword]);
+  }, [isProductVisible, hub, category, foodSub, deity, occasion, genderAge, largePrintOnly, sattvicOnly, priceTier, sortBy, keyword]);
 
   const resetAll = () => {
     setHub('all');
     setCategory('all');
+    setFoodSub('all');
     setDeity('all');
     setOccasion('all');
     setGenderAge('all');
@@ -114,14 +135,14 @@ function CollectionsContent() {
   };
 
   const activeScene: TholuSceneKey =
-    category === 'daily-pooja'
-      ? 'daily-pooja'
-      : category === 'brass-utensils' || category === 'devotional-idols'
-        ? 'brass-idols'
-        : category === 'vratham-kits' || category === 'photo-frames'
-          ? 'vratham-kits'
-          : category === 'traditional-foods' || hub === 'traditional-foods'
-            ? 'traditional-foods'
+    isFoodsOnly || category === 'traditional-foods' || hub === 'traditional-foods'
+      ? 'ghatotkacha-feast'
+      : category === 'daily-pooja'
+        ? 'daily-pooja'
+        : category === 'brass-utensils' || category === 'devotional-idols'
+          ? 'brass-idols'
+          : category === 'vratham-kits' || category === 'photo-frames'
+            ? 'vratham-kits'
             : category === 'womens-attire' || category === 'mens-attire' || category === 'kids-attire' || hub === 'heritage-attire'
               ? 'traditional-attire'
               : category === 'kids-toys'
@@ -137,12 +158,20 @@ function CollectionsContent() {
       <TholuBommalataBanner
         scene={activeScene}
         compact
-        badgeTe="సనాతన దివ్య తత్త్వం • 52+ వస్తువులు"
-        badgeEn="SDT Sanatana Lifestyle • 52+ Items"
-        titleTe="పూజ, వస్త్రాలు, ఆహారాలు, బొమ్మలు & గ్రంథాలు"
-        titleEn="Sacred Pooja, Attire, Foods, Toys & Books"
-        descTe="100% శుద్ధ ఆలయ సామగ్రి, చేనేత వస్త్రాలు, సాత్విక ఆహారాలు, కొండపల్లి బొమ్మలు & పెద్దల గ్రంథాలు"
-        descEn="Filter across all 10 departments by Hub, Deity, Attire, Large-Print & Price Tier"
+        badgeTe={isFoodsOnly ? '100% స్వచ్ఛమైన సంప్రదాయ రుచులు' : 'సనాతన దివ్య తత్త్వం • 82+ వస్తువులు'}
+        badgeEn={isFoodsOnly ? 'SDT Foods • No Preservatives' : 'SDT Sanatana Lifestyle • 82+ Items'}
+        titleTe={isFoodsOnly ? 'SDT ఫుడ్స్ • చెక్కలు, సున్నుండలు & ఆవకాయ' : 'పూజ, వస్త్రాలు, ఆహారాలు, బొమ్మలు & గ్రంథాలు'}
+        titleEn={isFoodsOnly ? 'SDT Foods — Authentic Telugu Snacks & Pickles' : 'Sacred Pooja, Attire, Foods, Toys & Books'}
+        descTe={
+          isFoodsOnly
+            ? 'కారం తినుబండారాలు, తీపి వంటకాలు, నిల్వ పచ్చళ్లు, కారం పొడులు & దేశీ ఆవు నెయ్యి'
+            : '100% శుద్ధ ఆలయ సామగ్రి, చేనేత వస్త్రాలు, సాత్విక ఆహారాలు, కొండపల్లి బొమ్మలు & పెద్దల గ్రంథాలు'
+        }
+        descEn={
+          isFoodsOnly
+            ? 'Filter across Savouries, Sweets, Authentic Pickles, Podis & Organic Staples'
+            : 'Filter across all enabled departments by Hub, Deity, Attire, Large-Print & Price Tier'
+        }
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
@@ -161,36 +190,65 @@ function CollectionsContent() {
         </select>
       </div>
 
-      {/* 5 Top-Level Hub Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        <button
-          type="button"
-          onClick={() => {
-            setHub('all');
-            setCategory('all');
-          }}
-          className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border cursor-pointer ${
-            hub === 'all' ? 'bg-[#6E1818] text-[#FCF8F0] border-[#6E1818]' : 'bg-[#FCF8F0] border-[#C8A972]'
-          }`}
-        >
-          {pick('అన్ని విభాగాలు (52)', 'All Hubs (52)')}
-        </button>
-        {HUBS.map((h) => (
+      {/* Quick Hub / Food Subcategory Pills */}
+      {isFoodsOnly ? (
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           <button
-            key={h.slug}
             type="button"
             onClick={() => {
-              setHub(h.slug);
+              setFoodSub('all');
               setCategory('all');
             }}
-            className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border cursor-pointer font-te ${
-              hub === h.slug ? 'bg-[#6E1818] text-[#FCF8F0] border-[#6E1818]' : 'bg-[#FCF8F0] border-[#C8A972]'
+            className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border cursor-pointer ${
+              foodSub === 'all' ? 'bg-[#6E1818] text-[#FCF8F0] border-[#6E1818]' : 'bg-[#FCF8F0] border-[#C8A972]'
             }`}
           >
-            {pick(h.nameTe, h.nameEn)}
+            {pick('అన్ని రుచులు', 'All SDT Foods')}
           </button>
-        ))}
-      </div>
+          {FOOD_SUBCATEGORIES.filter((s) => isFoodSubcategoryVisible(s.slug)).map((sub) => (
+            <button
+              key={sub.slug}
+              type="button"
+              onClick={() => setFoodSub(sub.slug)}
+              className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border cursor-pointer font-te ${
+                foodSub === sub.slug ? 'bg-[#6E1818] text-[#FCF8F0] border-[#6E1818]' : 'bg-[#FCF8F0] border-[#C8A972]'
+              }`}
+            >
+              {sub.emoji} {pick(sub.nameTe, sub.nameEn)}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button
+            type="button"
+            onClick={() => {
+              setHub('all');
+              setCategory('all');
+            }}
+            className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border cursor-pointer ${
+              hub === 'all' ? 'bg-[#6E1818] text-[#FCF8F0] border-[#6E1818]' : 'bg-[#FCF8F0] border-[#C8A972]'
+            }`}
+          >
+            {pick('అన్ని విభాగాలు', 'All Hubs')}
+          </button>
+          {HUBS.filter((h) => h.categories.some((c) => isCategoryVisible(c))).map((h) => (
+            <button
+              key={h.slug}
+              type="button"
+              onClick={() => {
+                setHub(h.slug);
+                setCategory('all');
+              }}
+              className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border cursor-pointer font-te ${
+                hub === h.slug ? 'bg-[#6E1818] text-[#FCF8F0] border-[#6E1818]' : 'bg-[#FCF8F0] border-[#C8A972]'
+              }`}
+            >
+              {pick(h.nameTe, h.nameEn)}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <aside className="lg:col-span-3 space-y-5 sdt-manuscript-card rounded-2xl p-4 h-fit">
@@ -229,7 +287,20 @@ function CollectionsContent() {
               >
                 {pick('అన్ని విభాగాలు', 'All Departments')}
               </button>
-              {CATEGORIES.map((c) => (
+              {isFoodsOnly
+                ? FOOD_SUBCATEGORIES.filter((s) => isFoodSubcategoryVisible(s.slug)).map((sub) => (
+                    <button
+                      key={sub.slug}
+                      type="button"
+                      onClick={() => setFoodSub(sub.slug)}
+                      className={`w-full text-left px-3 py-1.5 rounded-lg cursor-pointer font-te ${
+                        foodSub === sub.slug ? 'bg-[#6E1818] text-[#FCF8F0] font-semibold' : 'hover:bg-[#F6EDE0]'
+                      }`}
+                    >
+                      {sub.emoji} {pick(sub.nameTe, sub.nameEn)}
+                    </button>
+                  ))
+                : CATEGORIES.filter((c) => isCategoryVisible(c.slug)).map((c) => (
                 <button
                   key={c.slug}
                   type="button"

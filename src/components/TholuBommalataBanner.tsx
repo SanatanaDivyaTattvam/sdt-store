@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { assetPath } from '@/lib/assets';
 import { TholuSceneSvg, type TholuSceneKey } from './tholu-scenes/TholuSceneRegistry';
+import { GhatotkachaFeastScene } from './tholu-scenes/GhatotkachaFeastScene';
 
 export interface TholuBommalataBannerProps {
   scene: TholuSceneKey;
@@ -102,9 +103,11 @@ export function TholuBommalataBanner({
           })}
         </svg>
 
-        {/* Bespoke 15s Animated Puppet Video Scene (Curtain-Free MP4 with SVG Fallback) */}
+        {/* Bespoke 8s/60fps Animated Puppet Scene */}
         <div className="absolute inset-0 z-10 pointer-events-none">
-          {!videoFailed ? (
+          {scene === 'ghatotkacha-feast' ? (
+            <GhatotkachaFeastScene />
+          ) : !videoFailed ? (
             <video
               ref={videoRef}
               src={assetPath(`/videos/puppets/${scene}.mp4`)}
@@ -121,10 +124,49 @@ export function TholuBommalataBanner({
             <TholuSceneSvg scene={scene} />
           )}
         </div>
+
+        {/* Left-Anchored Cartouche on Desktop for Ghatotkacha Feast (Never Blocks Puppet or Flying Snacks) */}
+        {scene === 'ghatotkacha-feast' && (
+          <div className="hidden md:flex absolute inset-y-0 left-0 z-30 items-center pl-6 pr-4 w-[44%] pointer-events-auto">
+            <div className="rounded-2xl bg-[#24110A]/90 backdrop-blur-sm border-2 border-[#F7C948] p-5 shadow-2xl space-y-2.5">
+              <span className="inline-block px-3 py-0.5 rounded-full bg-[#9E0000] border border-[#F7C948] text-[#F7C948] text-[11px] font-bold">
+                {pick(badgeTe, badgeEn)}
+              </span>
+              <h2 className="text-xl lg:text-2xl font-bold text-[#FFF3D6] leading-snug">
+                {mode === 'te' ? (
+                  <span className="font-display-te">{titleTe}</span>
+                ) : mode === 'en' ? (
+                  <span className="font-display-en">{titleEn}</span>
+                ) : (
+                  <span className="font-te">
+                    {titleTe} • {titleEn}
+                  </span>
+                )}
+              </h2>
+              <p className="text-xs lg:text-sm text-[#F5D7A1] font-te leading-relaxed">
+                {pick(descTe, descEn)}
+              </p>
+              {ctaHref && (
+                <div className="pt-1">
+                  <Link
+                    href={ctaHref}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F7C948] hover:bg-[#F4A21D] text-[#24110A] text-xs font-extrabold transition-colors shadow-md"
+                  >
+                    <span>{pick(ctaTe, ctaEn)} →</span>
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Sleek Bottom-Docked Bilingual Cartouche (Zero Overlap with Puppets) */}
-      <div className="relative z-30 border-t-2 border-[#F7C948] bg-gradient-to-r from-[#24110A] via-[#3A190E] to-[#24110A] px-4 sm:px-6 py-3 sm:py-3.5">
+      {/* Sleek Bottom-Docked Bilingual Cartouche (Hidden on md+ for ghatotkacha-feast since left-docked above) */}
+      <div
+        className={`relative z-30 border-t-2 border-[#F7C948] bg-gradient-to-r from-[#24110A] via-[#3A190E] to-[#24110A] px-4 sm:px-6 py-3 sm:py-3.5 ${
+          scene === 'ghatotkacha-feast' ? 'md:hidden' : ''
+        }`}
+      >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <div className="space-y-1 text-center sm:text-left">
             <span className="inline-block px-3 py-0.5 rounded-full bg-[#9E0000] border border-[#F7C948] text-[#F7C948] text-[11px] font-bold">

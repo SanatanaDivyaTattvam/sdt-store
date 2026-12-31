@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import './globals.css';
 import { LanguageProvider } from '@/context/LanguageContext';
+import { StoreConfigProvider } from '@/context/StoreConfigContext';
 import { StoreProvider } from '@/context/StoreContext';
 import { Header } from '@/components/Header';
 import { CartDrawer } from '@/components/CartDrawer';
@@ -32,19 +33,21 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       </head>
       <body className="min-h-full flex flex-col bg-[#FFFDF8] text-[#3D1409]">
         <LanguageProvider>
-          <StoreProvider>
-            <Header />
-            <main className="flex-1 w-full overflow-x-clip">{children}</main>
-            <Footer />
-            <CartDrawer />
-            <QuickViewModal />
-            <VrathamKitModal />
-            <OmkaramAudio />
-            <WhatsAppFloat />
-            <Suspense fallback={null}>
-              <MobileBottomNav />
-            </Suspense>
-          </StoreProvider>
+          <StoreConfigProvider>
+            <StoreProvider>
+              <Header />
+              <main className="flex-1 w-full overflow-x-clip">{children}</main>
+              <Footer />
+              <CartDrawer />
+              <QuickViewModal />
+              <VrathamKitModal />
+              <OmkaramAudio />
+              <WhatsAppFloat />
+              <Suspense fallback={null}>
+                <MobileBottomNav />
+              </Suspense>
+            </StoreProvider>
+          </StoreConfigProvider>
         </LanguageProvider>
       </body>
     </html>

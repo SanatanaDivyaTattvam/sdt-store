@@ -1,9 +1,11 @@
 'use client';
 
 import React from 'react';
+import { GhatotkachaFeastScene } from './GhatotkachaFeastScene';
 
 export type TholuSceneKey =
   | 'hero'
+  | 'ghatotkacha-feast'
   | 'daily-pooja'
   | 'brass-idols'
   | 'shop-by-deity'
@@ -95,6 +97,9 @@ function PuppetFigure({
 }
 
 export function TholuSceneSvg({ scene }: { scene: TholuSceneKey }) {
+  if (scene === 'ghatotkacha-feast') {
+    return <GhatotkachaFeastScene />;
+  }
   return (
     <svg
       viewBox="0 0 960 220"

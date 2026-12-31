@@ -24,8 +24,9 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useStore } from '@/context/StoreContext';
-import { CATEGORIES, DEITIES, DEVOTEE_REVIEWS, HUBS, POOJA_BUNDLES, TRENDING_SEARCHES } from '@/data/content';
-import { getProductHub, PRODUCTS, type DeityTag, type HubSlug } from '@/data/products';
+import { useStoreConfig, type FoodSubcategorySlug } from '@/context/StoreConfigContext';
+import { CATEGORIES, DEITIES, DEVOTEE_REVIEWS, FOOD_SUBCATEGORIES, FOOD_TRENDING_SEARCHES, HUBS, POOJA_BUNDLES, TRENDING_SEARCHES } from '@/data/content';
+import { getFoodSubcategory, getProductHub, PRODUCTS, type DeityTag, type HubSlug } from '@/data/products';
 import { ProductCard } from '@/components/ProductCard';
 import { BeforeAfterSlider } from '@/components/BeforeAfterSlider';
 import { DevotionalReels } from '@/components/DevotionalReels';
@@ -66,8 +67,10 @@ function CategoryIcon({ name }: { name: string }) {
 export default function HomePage() {
   const { mode, pick } = useLanguage();
   const { setActiveBundle, setIsSearchOpen, submitBulkInquiry } = useStore();
+  const { isFoodsOnly, isCategoryVisible, isFoodSubcategoryVisible, isProductVisible } = useStoreConfig();
 
   const [selectedHub, setSelectedHub] = useState<HubSlug | 'all'>('all');
+  const [selectedFoodSub, setSelectedFoodSub] = useState<FoodSubcategorySlug | 'all'>('all');
   const [selectedDeity, setSelectedDeity] = useState<DeityTag>('all');
   const deityScrollRef = useRef<HTMLDivElement>(null);
   const quickSearchRef = useRef<HTMLDivElement>(null);
@@ -106,14 +109,19 @@ export default function HomePage() {
   };
 
   const filteredProducts = useMemo(() => {
-    let list = [...PRODUCTS];
+    let list = PRODUCTS.filter(isProductVisible);
 
-    if (selectedHub !== 'all') {
-      list = list.filter((p) => getProductHub(p.category) === selectedHub);
-    }
-
-    if (selectedDeity !== 'all') {
-      list = list.filter((p) => p.deities.includes(selectedDeity));
+    if (isFoodsOnly) {
+      if (selectedFoodSub !== 'all') {
+        list = list.filter((p) => getFoodSubcategory(p) === selectedFoodSub);
+      }
+    } else {
+      if (selectedHub !== 'all') {
+        list = list.filter((p) => getProductHub(p.category) === selectedHub);
+      }
+      if (selectedDeity !== 'all') {
+        list = list.filter((p) => p.deities.includes(selectedDeity));
+      }
     }
 
     if (priceFilter === 'in-stock') {
@@ -139,8 +147,8 @@ export default function HomePage() {
       list.sort((a, b) => Number(Boolean(b.isBestseller)) - Number(Boolean(a.isBestseller)));
     }
 
-    return list.slice(0, 8);
-  }, [selectedHub, selectedDeity, priceFilter, sortBy]);
+    return list.slice(0, isFoodsOnly ? 12 : 8);
+  }, [isProductVisible, isFoodsOnly, selectedFoodSub, selectedHub, selectedDeity, priceFilter, sortBy]);
 
   const filterPills: { key: PriceFilter; te: string; en: string }[] = [
     { key: 'all', te: 'అన్నీ', en: 'All' },
@@ -167,7 +175,7 @@ export default function HomePage() {
           ref={quickSearchRef}
           className="min-w-0 flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar py-1 scroll-smooth"
         >
-          {TRENDING_SEARCHES.map((chip) => (
+          {(isFoodsOnly ? FOOD_TRENDING_SEARCHES : TRENDING_SEARCHES).map((chip) => (
             <Link
               key={chip.query}
               href={`/collections?q=${encodeURIComponent(chip.query)}`}
@@ -195,21 +203,88 @@ export default function HomePage() {
         </button>
       </section>
 
-      {/* 4. 1st Main Homepage Banner — Grand Sri Venkateswara Swamy Kalyanam Puppet Marriage Video */}
-      <TholuBommalataBanner
-        scene="hero"
-        badgeTe="శ్రీ వేంకటేశ్వర స్వామి కళ్యాణ మహోత్సవం • సనాతన దివ్య తత్త్వం"
-        badgeEn="Sri Venkateswara Swamy Kalyanam • Sanatana Divya Tattvam"
-        titleTe="పవిత్ర ఆలయ శుద్ధత మీ ఇంట"
-        titleEn="Bring Sacred Temple Purity Home"
-        descTe="శ్రీ వేంకటేశ్వర కళ్యాణ తోలుబొమ్మలాట ఉత్సవం — నిత్య పూజలు, ఇత్తడి దీపాలు, పట్టు వస్త్రాలు, సంప్రదాయ ఆహారాలు, కొండపల్లి బొమ్మలు & భక్తి గ్రంథాలు"
-        descEn="Grand Animated Puppet Marriage Ceremony — Pure Pooja Samagri, Brassware, Handloom Attire, Traditional Telugu Foods, Kondapalli Toys & Scriptures"
-        ctaHref="/collections"
-        ctaTe="అన్ని విభాగాలు చూడండి"
-        ctaEn="Explore All 52+ Items"
-      />
+      {/* 4. 1st Main Homepage Banner — Ghatotkacha Feast (SDT Foods Mode) OR Venkateswara Kalyanam (Full Store Mode) */}
+      {isFoodsOnly ? (
+        <TholuBommalataBanner
+          scene="ghatotkacha-feast"
+          badgeTe="100% స్వచ్ఛమైన సంప్రదాయ రుచులు • No Preservatives"
+          badgeEn="100% Pure Traditional Taste • No Preservatives"
+          titleTe="SDT ఫుడ్స్ • సనాతన దివ్య రుచులు"
+          titleEn="SDT Foods • Authentic Telugu Snacks & Pickles"
+          descTe="చెక్కలు, చక్రాలు, బెల్లం అరిసెలు, సున్నుండలు, ఆవకాయ — అమ్మ చేతి వంట రుచి మీ ఇంట!"
+          descEn="Chekkalu, Chakralu, Bellam Ariselu, Sunnundalu, Avakaya — Homemade Taste Delivered Fresh!"
+          ctaHref="/collections?category=traditional-foods"
+          ctaTe="రుచులు చూడండి"
+          ctaEn="Shop All Snacks"
+        />
+      ) : (
+        <TholuBommalataBanner
+          scene="hero"
+          badgeTe="శ్రీ వేంకటేశ్వర స్వామి కళ్యాణ మహోత్సవం • సనాతన దివ్య తత్త్వం"
+          badgeEn="Sri Venkateswara Swamy Kalyanam • Sanatana Divya Tattvam"
+          titleTe="పవిత్ర ఆలయ శుద్ధత మీ ఇంట"
+          titleEn="Bring Sacred Temple Purity Home"
+          descTe="శ్రీ వేంకటేశ్వర కళ్యాణ తోలుబొమ్మలాట ఉత్సవం — నిత్య పూజలు, ఇత్తడి దీపాలు, పట్టు వస్త్రాలు, సంప్రదాయ ఆహారాలు, కొండపల్లి బొమ్మలు & భక్తి గ్రంథాలు"
+          descEn="Grand Animated Puppet Marriage Ceremony — Pure Pooja Samagri, Brassware, Handloom Attire, Traditional Telugu Foods, Kondapalli Toys & Scriptures"
+          ctaHref="/collections"
+          ctaTe="అన్ని విభాగాలు చూడండి"
+          ctaEn="Explore All Items"
+        />
+      )}
 
-      {/* 5. Shop by Deity & Tradition Strip */}
+      {/* 4B. SDT Foods 5-Category Taste Strip (Visible in SDT Foods Mode) */}
+      {isFoodsOnly && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg sm:text-2xl font-bold text-[#6E1818] font-display-te">
+              {pick('సంప్రదాయ రుచుల విభాగాలు', 'Shop SDT Foods by Taste')}
+            </h2>
+            {selectedFoodSub !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setSelectedFoodSub('all')}
+                className="text-xs font-bold text-[#9E0000] underline cursor-pointer"
+              >
+                {pick('అన్నీ చూపించు', 'Show All')}
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {FOOD_SUBCATEGORIES.filter((s) => isFoodSubcategoryVisible(s.slug)).map((sub) => {
+              const active = selectedFoodSub === sub.slug;
+              return (
+                <button
+                  key={sub.slug}
+                  type="button"
+                  onClick={() => setSelectedFoodSub(active ? 'all' : sub.slug)}
+                  className={`rounded-xl p-3.5 text-left border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                    active
+                      ? 'bg-[#6E1818] text-[#FFFFFF] border-[#F7C948] shadow-lg'
+                      : 'bg-gradient-to-r from-[#9E2812] via-[#B23D17] to-[#8C210E] text-[#FFFFFF] border-[#F7B733]/50 hover:-translate-y-0.5 shadow-md'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-10 h-10 rounded-full bg-[#FFFFFF] flex items-center justify-center text-lg shrink-0 shadow-sm">
+                      {sub.emoji}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-bold leading-snug font-te">{pick(sub.nameTe, sub.nameEn)}</h3>
+                      <p className="text-[11px] text-[#FFE8C2] line-clamp-1 font-te">
+                        {pick(sub.subtitleTe, sub.subtitleEn)}
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* 5. Shop by Deity & Tradition Strip (Full Store Mode Only) */}
+      {!isFoodsOnly && (
+      <>
       <section className="space-y-4">
         <TholuBommalataBanner
           scene="shop-by-deity"
@@ -401,28 +476,40 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+      </>
+      )}
 
       {/* 7. Filterable Multi-Category Shelf */}
       <section className="space-y-5">
         <TholuBommalataBanner
           scene={
-            selectedHub === 'traditional-foods'
+            isFoodsOnly
               ? 'traditional-foods'
-              : selectedHub === 'heritage-attire'
-                ? 'traditional-attire'
-                : selectedHub === 'toys-kids-books'
-                  ? 'traditional-toys'
-                  : selectedHub === 'spiritual-books'
-                    ? 'elder-books'
-                    : 'brass-idols'
+              : selectedHub === 'traditional-foods'
+                ? 'ghatotkacha-feast'
+                : selectedHub === 'heritage-attire'
+                  ? 'traditional-attire'
+                  : selectedHub === 'toys-kids-books'
+                    ? 'traditional-toys'
+                    : selectedHub === 'spiritual-books'
+                      ? 'elder-books'
+                      : 'brass-idols'
           }
           compact
-          badgeTe="సనాతన జీవనశైలి విభాగాలు"
-          badgeEn="Multi-Category Heritage Marketplace"
-          titleTe="పూజ, ఆహారాలు, వస్త్రాలు, బొమ్మలు & గ్రంథాలు"
-          titleEn="Curated Heritage Essentials"
-          descTe="ధర, దైవం లేదా విభాగం ఆధారంగా మీకు కావలసిన వస్తువులను వెంటనే ఎంచుకోండి"
-          descEn="Filter across all 52+ items by Department Hub, Deity, Stock & Price Tier"
+          badgeTe={isFoodsOnly ? 'సంప్రదాయ తెలుగు రుచులు' : 'సనాతన జీవనశైలి విభాగాలు'}
+          badgeEn={isFoodsOnly ? 'SDT Foods • Fresh Homemade Taste' : 'Multi-Category Heritage Marketplace'}
+          titleTe={isFoodsOnly ? 'చెక్కలు, సున్నుండలు, అరిసెలు, ఆవకాయ & పొడులు' : 'పూజ, ఆహారాలు, వస్త్రాలు, బొమ్మలు & గ్రంథాలు'}
+          titleEn={isFoodsOnly ? 'Curated SDT Foods & Pickles' : 'Curated Heritage Essentials'}
+          descTe={
+            isFoodsOnly
+              ? 'కారం తినుబండారాలు, తీపి వంటకాలు, నిల్వ పచ్చళ్లు, కారం పొడులు & దేశీ నెయ్యి'
+              : 'ధర, దైవం లేదా విభాగం ఆధారంగా మీకు కావలసిన వస్తువులను వెంటనే ఎంచుకోండి'
+          }
+          descEn={
+            isFoodsOnly
+              ? 'Filter across Savouries, Sweets, Authentic Pickles, Podis & Organic Staples'
+              : 'Filter across all enabled departments by Hub, Deity, Stock & Price Tier'
+          }
         />
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="sr-only">
@@ -430,29 +517,55 @@ export default function HomePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-              <button
-                type="button"
-                onClick={() => setSelectedHub('all')}
-                className={`shrink-0 min-h-[36px] px-3 py-1 rounded-full text-xs font-bold border cursor-pointer ${
-                  selectedHub === 'all' ? 'bg-[#2B1810] text-[#F4D078] border-[#2B1810]' : 'bg-[#FCF8F0] border-[#C8A972]'
-                }`}
-              >
-                {pick('అన్నీ', 'All Hubs')}
-              </button>
-              {HUBS.map((h) => (
+            {isFoodsOnly ? (
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
                 <button
-                  key={h.slug}
                   type="button"
-                  onClick={() => setSelectedHub(h.slug)}
-                  className={`shrink-0 min-h-[36px] px-3 py-1 rounded-full text-xs font-bold border cursor-pointer font-te ${
-                    selectedHub === h.slug ? 'bg-[#2B1810] text-[#F4D078] border-[#2B1810]' : 'bg-[#FCF8F0] border-[#C8A972]'
+                  onClick={() => setSelectedFoodSub('all')}
+                  className={`shrink-0 min-h-[36px] px-3 py-1 rounded-full text-xs font-bold border cursor-pointer ${
+                    selectedFoodSub === 'all' ? 'bg-[#2B1810] text-[#F4D078] border-[#2B1810]' : 'bg-[#FCF8F0] border-[#C8A972]'
                   }`}
                 >
-                  {pick(h.nameTe, h.nameEn)}
+                  {pick('అన్నీ', 'All Foods')}
                 </button>
-              ))}
-            </div>
+                {FOOD_SUBCATEGORIES.filter((s) => isFoodSubcategoryVisible(s.slug)).map((sub) => (
+                  <button
+                    key={sub.slug}
+                    type="button"
+                    onClick={() => setSelectedFoodSub(sub.slug)}
+                    className={`shrink-0 min-h-[36px] px-3 py-1 rounded-full text-xs font-bold border cursor-pointer font-te ${
+                      selectedFoodSub === sub.slug ? 'bg-[#2B1810] text-[#F4D078] border-[#2B1810]' : 'bg-[#FCF8F0] border-[#C8A972]'
+                    }`}
+                  >
+                    {sub.emoji} {pick(sub.nameTe, sub.nameEn)}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                <button
+                  type="button"
+                  onClick={() => setSelectedHub('all')}
+                  className={`shrink-0 min-h-[36px] px-3 py-1 rounded-full text-xs font-bold border cursor-pointer ${
+                    selectedHub === 'all' ? 'bg-[#2B1810] text-[#F4D078] border-[#2B1810]' : 'bg-[#FCF8F0] border-[#C8A972]'
+                  }`}
+                >
+                  {pick('అన్నీ', 'All Hubs')}
+                </button>
+                {HUBS.filter((h) => h.categories.some((c) => isCategoryVisible(c))).map((h) => (
+                  <button
+                    key={h.slug}
+                    type="button"
+                    onClick={() => setSelectedHub(h.slug)}
+                    className={`shrink-0 min-h-[36px] px-3 py-1 rounded-full text-xs font-bold border cursor-pointer font-te ${
+                      selectedHub === h.slug ? 'bg-[#2B1810] text-[#F4D078] border-[#2B1810]' : 'bg-[#FCF8F0] border-[#C8A972]'
+                    }`}
+                  >
+                    {pick(h.nameTe, h.nameEn)}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
               {filterPills.map((pill) => {
                 const active = priceFilter === pill.key;
@@ -522,7 +635,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 8. Shop by Pooja & Vratham (Talapatra Palm-Leaf Cards) */}
+      {/* 8. Shop by Pooja & Vratham (Full Store Mode Only) */}
+      {!isFoodsOnly && (
+      <>
       <section id="vratham-kits" className="space-y-4">
         <TholuBommalataBanner
           scene="vratham-kits"
@@ -604,6 +719,8 @@ export default function HomePage() {
         />
         <BeforeAfterSlider />
       </section>
+      </>
+      )}
 
       {/* 10B. Bulk / Tambulam Return-Gift Inquiry Form */}
       <section className="space-y-4">

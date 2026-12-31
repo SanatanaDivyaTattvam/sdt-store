@@ -68,9 +68,11 @@ alter table public.products enable row level security;
 create policy "Public can read products" on public.products
   for select using (true);
 create policy "Admins manage products" on public.products
-  for all using (
-    exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
-  );
+  for insert with check (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+create policy "Admins update products" on public.products
+  for update using (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+create policy "Admins delete products" on public.products
+  for delete using (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
 
 -- 4. COUPONS
 create table if not exists public.coupons (
@@ -85,10 +87,12 @@ alter table public.coupons enable row level security;
 
 create policy "Public can read active coupons" on public.coupons
   for select using (is_active = true);
-create policy "Admins manage coupons" on public.coupons
-  for all using (
-    exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
-  );
+create policy "Admins insert coupons" on public.coupons
+  for insert with check (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+create policy "Admins update coupons" on public.coupons
+  for update using (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+create policy "Admins delete coupons" on public.coupons
+  for delete using (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
 
 -- 5. ORDERS
 create table if not exists public.orders (
@@ -121,13 +125,13 @@ create table if not exists public.orders (
 alter table public.orders enable row level security;
 
 create policy "Users view own orders" on public.orders
-  for select using (auth.uid() = user_id);
+  for select using (auth.uid() = user_id or auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
 create policy "Anyone can insert order (guest checkout)" on public.orders
   for insert with check (true);
-create policy "Admins manage all orders" on public.orders
-  for all using (
-    exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
-  );
+create policy "Admins update orders" on public.orders
+  for update using (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+create policy "Admins delete orders" on public.orders
+  for delete using (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
 
 -- 6. ORDER ITEMS
 create table if not exists public.order_items (
@@ -146,14 +150,15 @@ alter table public.order_items enable row level security;
 
 create policy "Users view own order items" on public.order_items
   for select using (
-    exists (select 1 from public.orders o where o.id = order_id and o.user_id = auth.uid())
+    auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com'
+    or exists (select 1 from public.orders o where o.id = order_id and o.user_id = auth.uid())
   );
 create policy "Anyone can insert order items" on public.order_items
   for insert with check (true);
-create policy "Admins manage all order items" on public.order_items
-  for all using (
-    exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
-  );
+create policy "Admins update order items" on public.order_items
+  for update using (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+create policy "Admins delete order items" on public.order_items
+  for delete using (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
 
 -- 7. REVIEWS
 create table if not exists public.reviews (
@@ -170,13 +175,13 @@ create table if not exists public.reviews (
 alter table public.reviews enable row level security;
 
 create policy "Public read approved reviews" on public.reviews
-  for select using (is_approved = true);
+  for select using (is_approved = true or auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
 create policy "Public can submit review" on public.reviews
   for insert with check (true);
-create policy "Admins moderate reviews" on public.reviews
-  for all using (
-    exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
-  );
+create policy "Admins update reviews" on public.reviews
+  for update using (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+create policy "Admins delete reviews" on public.reviews
+  for delete using (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
 
 -- 8. BULK / TAMBULAM INQUIRIES
 create table if not exists public.bulk_inquiries (
@@ -195,7 +200,54 @@ alter table public.bulk_inquiries enable row level security;
 
 create policy "Public can submit bulk inquiry" on public.bulk_inquiries
   for insert with check (true);
-create policy "Admins manage bulk inquiries" on public.bulk_inquiries
-  for all using (
-    exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
-  );
+create policy "Admins read bulk inquiries" on public.bulk_inquiries
+  for select using (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+create policy "Admins update bulk inquiries" on public.bulk_inquiries
+  for update using (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+create policy "Admins delete bulk inquiries" on public.bulk_inquiries
+  for delete using (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+
+-- 9. STORE SETTINGS (Singleton Row id = 1 for Global Store Mode & Category Visibility)
+create table if not exists public.store_settings (
+  id integer primary key default 1 check (id = 1),
+  store_mode text not null default 'foods_only' check (store_mode in ('foods_only', 'full_store')),
+  enabled_categories jsonb not null default '{
+    "daily-pooja": true,
+    "brass-utensils": true,
+    "devotional-idols": true,
+    "photo-frames": true,
+    "fragrances-dhoop": true,
+    "vratham-kits": true,
+    "traditional-foods": true,
+    "womens-attire": true,
+    "mens-attire": true,
+    "kids-attire": true,
+    "kids-toys": true,
+    "kids-books": true,
+    "elders-books": true
+  }'::jsonb,
+  enabled_food_subcategories jsonb not null default '{
+    "foods-savouries": true,
+    "foods-sweets": true,
+    "foods-pickles": true,
+    "foods-podis": true,
+    "foods-organic": true
+  }'::jsonb,
+  updated_by text,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.store_settings enable row level security;
+
+create policy "Public can read store settings" on public.store_settings
+  for select using (true);
+create policy "Only designated admin inserts store settings" on public.store_settings
+  for insert with check (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+create policy "Only designated admin updates store settings" on public.store_settings
+  for update using (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+create policy "Only designated admin deletes store settings" on public.store_settings
+  for delete using (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+
+insert into public.store_settings (id, store_mode)
+values (1, 'foods_only')
+on conflict (id) do nothing;

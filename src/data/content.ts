@@ -1,4 +1,4 @@
-import type { CategorySlug, DeityTag, HubSlug, OccasionTag } from './products';
+import type { CategorySlug, DeityTag, FoodSubcategorySlug, HubSlug, OccasionTag } from './products';
 
 export interface HubInfo {
   slug: HubSlug;
@@ -453,4 +453,67 @@ export const MEGA_MENU_GROUPS = [
       { labelTe: 'నిత్య పారాయణ స్తోత్ర నిధి', labelEn: 'Nitya Parayana Stotra Nidhi', href: '/products/nitya-parayana-stotra-nidhi-elders' },
     ],
   },
+];
+
+export interface FoodSubcategoryInfo {
+  slug: FoodSubcategorySlug;
+  nameTe: string;
+  nameEn: string;
+  subtitleTe: string;
+  subtitleEn: string;
+  emoji: string;
+}
+
+export const FOOD_SUBCATEGORIES: FoodSubcategoryInfo[] = [
+  {
+    slug: 'foods-savouries',
+    nameTe: 'కారం తినుబండారాలు',
+    nameEn: 'Traditional Savouries',
+    subtitleTe: 'చెక్కలు, చక్రాలు, సకినాలు, కారపూస, మిక్స్చర్',
+    subtitleEn: 'Chekkalu, Chakralu, Sakinalu, Karapoosa & Mixture',
+    emoji: '🥨',
+  },
+  {
+    slug: 'foods-sweets',
+    nameTe: 'తీపి వంటకాలు',
+    nameEn: 'Traditional Sweets',
+    subtitleTe: 'బెల్లం అరిసెలు, సున్నుండలు, పూతరేకులు, లడ్డు',
+    subtitleEn: 'Bellam Ariselu, Sunnundalu, Pootharekulu & Laddu',
+    emoji: '🍯',
+  },
+  {
+    slug: 'foods-pickles',
+    nameTe: 'ఆవకాయ & పచ్చళ్లు',
+    nameEn: 'Authentic Pickles',
+    subtitleTe: 'ఆవకాయ, మాగాయ, గోంగూర, అల్లం & నిమ్మకాయ',
+    subtitleEn: 'Avakaya, Magaya, Guntur Gongura, Allam & Lemon',
+    emoji: '🥭',
+  },
+  {
+    slug: 'foods-podis',
+    nameTe: 'కారం పొడులు',
+    nameEn: 'Traditional Podis',
+    subtitleTe: 'కంది పొడి, కరివేపాకు, నల్ల కారం & నువ్వుల పొడి',
+    subtitleEn: 'Kandi Podi, Karivepaku, Idli Karam & Nuvvula Podi',
+    emoji: '🌶️',
+  },
+  {
+    slug: 'foods-organic',
+    nameTe: 'సేంద్రియ ఆహారాలు & నెయ్యి',
+    nameEn: 'Organic Oils, Ghee & Millets',
+    subtitleTe: 'A2 ఆవు నెయ్యి, గానుగ నూనెలు, అడవి తేనె & రాగి జావ',
+    subtitleEn: 'A2 Bilona Ghee, Wood-Pressed Oils, Honey & Millets',
+    emoji: '🧈',
+  },
+];
+
+export const FOOD_TRENDING_SEARCHES = [
+  { te: 'చెక్కలు', en: 'Chekkalu', query: 'Chekkalu' },
+  { te: 'సున్నుండలు', en: 'Sunnundalu', query: 'Sunnundalu' },
+  { te: 'ఆవకాయ', en: 'Avakaya', query: 'Avakaya' },
+  { te: 'పూతరేకులు', en: 'Pootharekulu', query: 'Pootharekulu' },
+  { te: 'బెల్లం అరిసెలు', en: 'Bellam Ariselu', query: 'Ariselu' },
+  { te: 'సకినాలు', en: 'Sakinalu', query: 'Sakinalu' },
+  { te: 'కంది పొడి', en: 'Kandi Podi', query: 'Kandi Podi' },
+  { te: 'A2 ఆవు నెయ్యి', en: 'A2 Cow Ghee', query: 'Ghee' },
 ];

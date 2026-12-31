@@ -154,6 +154,159 @@
   animation: tholu-ember-rise 3.8s ease-in infinite;
 }
 
+.tholu-ember-delay {
+  animation: tholu-ember-rise 3.8s ease-in 1.4s infinite;
+}
+
+.tholu-bell-delay {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: tholu-bell-sway 2.8s ease-in-out 1.1s infinite;
+}
+
+.tholu-arm-wave {
+  transform-box: fill-box;
+  transform-origin: 0 0;
+  animation: tholu-arm-wave 2.4s ease-in-out infinite;
+}
+
+/* Mayabazar Ghatotkacha Feast Animations */
+@keyframes ghato-jaw-chew {
+  0%, 100% {
+    transform: translate(8px, 14px) rotate(0deg);
+  }
+  25% {
+    transform: translate(8px, 14px) rotate(-18deg);
+  }
+  45% {
+    transform: translate(8px, 14px) rotate(-4deg);
+  }
+  65% {
+    transform: translate(8px, 14px) rotate(-14deg);
+  }
+  85% {
+    transform: translate(8px, 14px) rotate(2deg);
+  }
+}
+
+@keyframes ghato-joy-nod {
+  0%, 100% {
+    transform: translate(765px, 196px) rotate(0deg);
+  }
+  50% {
+    transform: translate(765px, 192px) rotate(-1.5deg);
+  }
+}
+
+@keyframes ghato-belly-pat {
+  0%, 100% {
+    transform: translate(-44px, 10px) rotate(0deg);
+  }
+  50% {
+    transform: translate(-44px, 10px) rotate(9deg);
+  }
+}
+
+@keyframes ghato-fly-arc-1 {
+  0% {
+    transform: translate(500px, 276px) scale(0.85) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(625px, 128px) scale(1.12) rotate(140deg);
+    opacity: 1;
+  }
+  82% {
+    transform: translate(750px, 148px) scale(0.9) rotate(260deg);
+    opacity: 1;
+  }
+  92%, 100% {
+    transform: translate(758px, 152px) scale(0.2) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes ghato-fly-arc-2 {
+  0% {
+    transform: translate(575px, 282px) scale(0.85) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate(665px, 140px) scale(1.1) rotate(-120deg);
+    opacity: 1;
+  }
+  84% {
+    transform: translate(752px, 148px) scale(0.85) rotate(-240deg);
+    opacity: 1;
+  }
+  94%, 100% {
+    transform: translate(758px, 152px) scale(0.2) rotate(-300deg);
+    opacity: 0;
+  }
+}
+
+@keyframes ghato-fly-arc-3 {
+  0% {
+    transform: translate(582px, 268px) scale(0.85) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(655px, 118px) scale(1.15) rotate(180deg);
+    opacity: 1;
+  }
+  84% {
+    transform: translate(750px, 149px) scale(0.85) rotate(320deg);
+    opacity: 1;
+  }
+  94%, 100% {
+    transform: translate(758px, 152px) scale(0.2) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.ghato-jaw-chew {
+  transform-box: fill-box;
+  transform-origin: 14px -2px;
+  animation: ghato-jaw-chew 1.6s ease-in-out infinite;
+}
+
+.ghato-joy-nod {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: ghato-joy-nod 2.8s ease-in-out infinite;
+}
+
+.ghato-belly-pat {
+  transform-box: fill-box;
+  transform-origin: 0 0;
+  animation: ghato-belly-pat 1.4s ease-in-out infinite;
+}
+
+.ghato-fly-1 {
+  animation: ghato-fly-arc-1 2.8s cubic-bezier(0.35, 0.05, 0.55, 0.95) 0s infinite;
+}
+.ghato-fly-2 {
+  animation: ghato-fly-arc-2 3.1s cubic-bezier(0.35, 0.05, 0.55, 0.95) 0.55s infinite;
+}
+.ghato-fly-3 {
+  animation: ghato-fly-arc-3 2.9s cubic-bezier(0.35, 0.05, 0.55, 0.95) 1.15s infinite;
+}
+.ghato-fly-4 {
+  animation: ghato-fly-arc-1 3.2s cubic-bezier(0.35, 0.05, 0.55, 0.95) 1.75s infinite;
+}
+.ghato-fly-5 {
+  animation: ghato-fly-arc-2 2.7s cubic-bezier(0.35, 0.05, 0.55, 0.95) 2.25s infinite;
+}
+
 /* Auto-pause when offscreen */
 .tholu-paused *,
 .tholu-paused .tholu-backlight {
@@ -164,9 +317,20 @@
   .tholu-backlight,
   .tholu-sway,
   .tholu-arm,
+  .tholu-arm-wave,
   .tholu-bell,
+  .tholu-bell-delay,
   .tholu-spin,
-  .tholu-ember {
+  .tholu-ember,
+  .tholu-ember-delay,
+  .ghato-jaw-chew,
+  .ghato-joy-nod,
+  .ghato-belly-pat,
+  .ghato-fly-1,
+  .ghato-fly-2,
+  .ghato-fly-3,
+  .ghato-fly-4,
+  .ghato-fly-5 {
     animation: none !important;
   }
 }

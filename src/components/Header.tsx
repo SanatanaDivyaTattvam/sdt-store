@@ -16,7 +16,8 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useStore } from '@/context/StoreContext';
-import { CATEGORIES, MEGA_MENU_GROUPS, TRENDING_SEARCHES } from '@/data/content';
+import { useStoreConfig } from '@/context/StoreConfigContext';
+import { CATEGORIES, FOOD_SUBCATEGORIES, FOOD_TRENDING_SEARCHES, HUBS, MEGA_MENU_GROUPS, TRENDING_SEARCHES } from '@/data/content';
 import { formatINR, PRODUCTS, type LanguageMode } from '@/data/products';
 import { LotusKalashEmblem, ProductArtwork } from './SacredMotifs';
 
@@ -36,15 +37,31 @@ export function Header() {
     setIsSearchOpen,
     setQuickViewProduct,
   } = useStore();
+  const { isFoodsOnly, isCategoryVisible, isFoodSubcategoryVisible, isProductVisible } = useStoreConfig();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [desktopSearchFocused, setDesktopSearchFocused] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const visibleProducts = useMemo(() => PRODUCTS.filter(isProductVisible), [isProductVisible]);
+  const activeTrending = isFoodsOnly ? FOOD_TRENDING_SEARCHES : TRENDING_SEARCHES;
+  const visibleFoodSubs = useMemo(
+    () => FOOD_SUBCATEGORIES.filter((s) => isFoodSubcategoryVisible(s.slug)),
+    [isFoodSubcategoryVisible]
+  );
+  const visibleMegaGroups = useMemo(() => {
+    return MEGA_MENU_GROUPS.filter((g) => {
+      if (g.id === 'ritual-guides') return !isFoodsOnly;
+      const hub = HUBS.find((h) => h.slug === g.id);
+      if (!hub) return true;
+      return hub.categories.some((c) => isCategoryVisible(c));
+    });
+  }, [isFoodsOnly, isCategoryVisible]);
+
   const fuse = useMemo(
     () =>
-      new Fuse(PRODUCTS, {
+      new Fuse(visibleProducts, {
         keys: [
           { name: 'nameTe', weight: 2 },
           { name: 'nameEn', weight: 2 },
@@ -60,14 +77,14 @@ export function Header() {
         threshold: 0.38,
         ignoreLocation: true,
       }),
-    []
+    [visibleProducts]
   );
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim();
-    if (!q) return PRODUCTS.slice(0, 6);
+    if (!q) return visibleProducts.slice(0, 6);
     return fuse.search(q).map((r) => r.item).slice(0, 8);
-  }, [searchQuery, fuse]);
+  }, [searchQuery, fuse, visibleProducts]);
 
   const marqueeItems = [
     pick('శుభం కలుగుగాక • ₹499+ ఆర్డర్లకు ఉచిత డెలివరీ', 'Shubham Karoti Kalyanam • Free Delivery Above ₹499'),
@@ -109,10 +126,16 @@ export function Header() {
                 <LotusKalashEmblem className="w-10 h-10 sm:w-12 sm:h-12 min-w-[40px] min-h-[40px] shrink-0 transition-transform group-hover:scale-105" />
                 <div className="shrink-0">
                   <span className="font-display-en block text-base sm:text-xl font-bold tracking-wide text-[#9E0000] drop-shadow-[0_1px_0_rgba(255,255,255,0.6)] leading-none whitespace-nowrap">
-                    SDT Store
+                    {isFoodsOnly ? 'SDT Foods' : 'SDT Store'}
                   </span>
                   <p className="text-[10px] sm:text-xs text-[#3D1409] font-bold font-te leading-tight whitespace-nowrap mt-0.5">
-                    {mode === 'en' ? 'Sanatana Divya Tattvam' : 'సనాతన దివ్య తత్త్వం'}
+                    {isFoodsOnly
+                      ? mode === 'en'
+                        ? 'Sanatana Traditional Foods'
+                        : 'సనాతన దివ్య రుచులు'
+                      : mode === 'en'
+                        ? 'Sanatana Divya Tattvam'
+                        : 'సనాతన దివ్య తత్త్వం'}
                   </p>
                 </div>
               </Link>
@@ -131,7 +154,11 @@ export function Header() {
                     setSearchQuery(e.target.value);
                     setDesktopSearchFocused(true);
                   }}
-                  placeholder={pick('దీపాలు, పట్టు చీరలు, సున్నుండలు వెతకండి...', 'Search Diyas, Sarees, Sunnundalu, Books...')}
+                  placeholder={
+                    isFoodsOnly
+                      ? pick('చెక్కలు, సున్నుండలు, ఆవకాయ వెతకండి...', 'Search Chekkalu, Sunnundalu, Avakaya, Podi...')
+                      : pick('దీపాలు, పట్టు చీరలు, సున్నుండలు వెతకండి...', 'Search Diyas, Sarees, Sunnundalu, Books...')
+                  }
                   className="flex-1 min-w-0 bg-transparent text-sm text-[#3D1409] placeholder:text-[#6E4A2E] focus:outline-none font-te"
                 />
                 {searchQuery && (
@@ -148,7 +175,7 @@ export function Header() {
               {desktopSearchFocused && (
                 <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-[#FFFDF8] border-2 border-[#D48C12] rounded-2xl shadow-2xl p-3 space-y-2 max-h-[70vh] overflow-y-auto">
                   <div className="flex flex-wrap gap-1.5 pb-2 border-b border-[#E5B87A]/60">
-                    {TRENDING_SEARCHES.slice(0, 4).map((chip) => (
+                    {activeTrending.slice(0, 4).map((chip) => (
                       <button
                         key={`dt-${chip.query}`}
                         type="button"
@@ -299,49 +326,61 @@ export function Header() {
             className="hidden lg:flex items-center justify-between bg-[#9E0000] text-[#FFFFFF] -mx-6 px-6 py-2 text-sm"
             aria-label="Primary Categories"
           >
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-5">
               <Link
-                href="/collections"
-                className="font-semibold text-[#F7B733] hover:text-[#FFFFFF] transition-colors py-1"
+                href={isFoodsOnly ? '/collections?category=traditional-foods' : '/collections'}
+                className="font-semibold text-[#F7B733] hover:text-[#FFFFFF] transition-colors py-1 whitespace-nowrap"
               >
-                {pick('అన్ని వస్తువులు', 'All Sacred Items')}
+                {isFoodsOnly ? pick('అన్ని రుచులు', 'All SDT Foods') : pick('అన్ని వస్తువులు', 'All Sacred Items')}
               </Link>
 
-              {MEGA_MENU_GROUPS.map((group) => (
-                <div
-                  key={group.id}
-                  className="relative"
-                  onMouseEnter={() => setActiveDropdown(group.id)}
-                  onMouseLeave={() => setActiveDropdown(null)}
-                >
-                  <Link
-                    href={group.href}
-                    className="inline-flex items-center gap-1 font-medium text-[#FFFFFF] hover:text-[#F7B733] py-1 transition-colors"
-                  >
-                    <span className={mode !== 'en' ? 'font-te' : ''}>
-                      {pick(group.labelTe, group.labelEn)}
-                    </span>
-                    <ChevronDown className="w-3.5 h-3.5 text-[#F7B733]" />
-                  </Link>
+              {isFoodsOnly
+                ? visibleFoodSubs.map((sub) => (
+                    <Link
+                      key={sub.slug}
+                      href={`/collections?category=traditional-foods&foodSub=${sub.slug}`}
+                      className="font-medium text-[#FFFFFF] hover:text-[#F7B733] py-1 transition-colors whitespace-nowrap"
+                    >
+                      <span className={mode !== 'en' ? 'font-te' : ''}>
+                        {pick(sub.nameTe, sub.nameEn)}
+                      </span>
+                    </Link>
+                  ))
+                : visibleMegaGroups.map((group) => (
+                    <div
+                      key={group.id}
+                      className="relative"
+                      onMouseEnter={() => setActiveDropdown(group.id)}
+                      onMouseLeave={() => setActiveDropdown(null)}
+                    >
+                      <Link
+                        href={group.href}
+                        className="inline-flex items-center gap-1 font-medium text-[#FFFFFF] hover:text-[#F7B733] py-1 transition-colors whitespace-nowrap"
+                      >
+                        <span className={mode !== 'en' ? 'font-te' : ''}>
+                          {pick(group.labelTe, group.labelEn)}
+                        </span>
+                        <ChevronDown className="w-3.5 h-3.5 text-[#F7B733]" />
+                      </Link>
 
-                  {activeDropdown === group.id && (
-                    <div className="absolute left-0 top-full pt-1 w-72 z-50">
-                      <div className="sdt-manuscript-card rounded-xl p-3 space-y-1">
-                        {group.links.map((lnk) => (
-                          <Link
-                            key={lnk.href}
-                            href={lnk.href}
-                            onClick={() => setActiveDropdown(null)}
-                            className="block px-3 py-2 rounded-lg text-sm text-[#3D1409] hover:bg-[#F5D7A1]/40 hover:text-[#9E0000] transition-colors font-te"
-                          >
-                            {pick(lnk.labelTe, lnk.labelEn)}
-                          </Link>
-                        ))}
-                      </div>
+                      {activeDropdown === group.id && (
+                        <div className="absolute left-0 top-full pt-1 w-72 z-50">
+                          <div className="sdt-manuscript-card rounded-xl p-3 space-y-1">
+                            {group.links.map((lnk) => (
+                              <Link
+                                key={lnk.href}
+                                href={lnk.href}
+                                onClick={() => setActiveDropdown(null)}
+                                className="block px-3 py-2 rounded-lg text-sm text-[#3D1409] hover:bg-[#F5D7A1]/40 hover:text-[#9E0000] transition-colors font-te"
+                              >
+                                {pick(lnk.labelTe, lnk.labelEn)}
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              ))}
+                  ))}
             </div>
 
             <div className="flex items-center gap-4 text-sm">
@@ -413,7 +452,7 @@ export function Header() {
                   {pick('ట్రెండింగ్ శోధనలు', 'Trending Searches')}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {TRENDING_SEARCHES.map((chip) => (
+                  {activeTrending.map((chip) => (
                     <button
                       key={chip.query}
                       type="button"
@@ -483,16 +522,27 @@ export function Header() {
                   {pick('ప్రధాన వర్గాలు', 'Popular Categories')}
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {CATEGORIES.map((cat) => (
-                    <Link
-                      key={cat.slug}
-                      href={`/collections?category=${cat.slug}`}
-                      onClick={() => setIsSearchOpen(false)}
-                      className="px-3 py-2 rounded-lg bg-[#F6EDE0] border border-[#DCC8A8] text-xs font-semibold text-[#2B1810] hover:border-[#B8862D] truncate"
-                    >
-                      {pick(cat.nameTe, cat.nameEn)}
-                    </Link>
-                  ))}
+                  {isFoodsOnly
+                    ? visibleFoodSubs.map((sub) => (
+                        <Link
+                          key={sub.slug}
+                          href={`/collections?category=traditional-foods&foodSub=${sub.slug}`}
+                          onClick={() => setIsSearchOpen(false)}
+                          className="px-3 py-2 rounded-lg bg-[#F6EDE0] border border-[#DCC8A8] text-xs font-semibold text-[#2B1810] hover:border-[#B8862D] truncate"
+                        >
+                          {sub.emoji} {pick(sub.nameTe, sub.nameEn)}
+                        </Link>
+                      ))
+                    : CATEGORIES.filter((c) => isCategoryVisible(c.slug)).map((cat) => (
+                        <Link
+                          key={cat.slug}
+                          href={`/collections?category=${cat.slug}`}
+                          onClick={() => setIsSearchOpen(false)}
+                          className="px-3 py-2 rounded-lg bg-[#F6EDE0] border border-[#DCC8A8] text-xs font-semibold text-[#2B1810] hover:border-[#B8862D] truncate"
+                        >
+                          {pick(cat.nameTe, cat.nameEn)}
+                        </Link>
+                      ))}
                 </div>
               </div>
             </div>

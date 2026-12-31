@@ -6,22 +6,40 @@ import {
   CheckCircle2,
   Download,
   IndianRupee,
+  LogOut,
   Package,
   Plus,
+  Save,
   ShieldCheck,
+  Sliders,
   Tag,
   Trash2,
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useStore, type OrderStatus } from '@/context/StoreContext';
+import { useStoreConfig } from '@/context/StoreConfigContext';
+import { AdminGuard } from '@/components/AdminGuard';
+import { CATEGORIES, FOOD_SUBCATEGORIES } from '@/data/content';
 import { formatINR, PRODUCTS } from '@/data/products';
 import { downloadGstInvoicePdf } from '@/lib/gstInvoice';
 
 export default function AdminDashboardPage() {
+  return (
+    <AdminGuard>
+      {({ adminEmail, signOut }) => <AdminDashboardInner adminEmail={adminEmail} signOut={signOut} />}
+    </AdminGuard>
+  );
+}
+
+function AdminDashboardInner({
+  adminEmail,
+  signOut,
+}: {
+  adminEmail: string;
+  signOut: () => Promise<void>;
+}) {
   const { pick } = useLanguage();
   const {
-    isAdmin,
-    toggleDemoAdmin,
     orders,
     verifyOrderUtr,
     updateOrderFulfillment,
@@ -37,6 +55,16 @@ export default function AdminDashboardPage() {
     replaceProductImage,
   } = useStore();
 
+  const {
+    config,
+    saving,
+    saveMessage,
+    setStoreMode,
+    toggleCategory,
+    toggleFoodSubcategory,
+    saveAndPublishConfig,
+  } = useStoreConfig();
+
   const [tab, setTab] = useState<'orders' | 'products' | 'coupons' | 'reviews' | 'inquiries'>('orders');
   const [onlyPlaceholderImgs, setOnlyPlaceholderImgs] = useState(false);
   const [newCode, setNewCode] = useState('');
@@ -45,32 +73,6 @@ export default function AdminDashboardPage() {
   const [fulfillDraft, setFulfillDraft] = useState<
     Record<string, { courierName: string; trackingId: string; trackingUrl: string; orderStatus: OrderStatus }>
   >({});
-
-  if (!isAdmin) {
-    return (
-      <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
-        <div className="sdt-talapatra-card rounded-3xl p-8 space-y-4">
-          <ShieldCheck className="w-12 h-12 text-[#6E1818] mx-auto" />
-          <h1 className="text-2xl font-bold text-[#6E1818] font-display-te">
-            {pick('అడ్మిన్ డ్యాష్‌బోర్డ్ (సంరక్షిత ప్రాంతం)', 'SDT Admin Sanctum (Role Protected)')}
-          </h1>
-          <p className="text-sm text-[#6E4A2E]">
-            {pick(
-              'Supabase admin role లేదా ఆఫ్‌లైన్ డెమో అడ్మిన్ మోడ్‌తో ప్రవేశించండి.',
-              'Requires Supabase admin role (`role = admin`), or enable Local Demo Admin Mode for GitHub Pages preview.'
-            )}
-          </p>
-          <button
-            type="button"
-            onClick={toggleDemoAdmin}
-            className="min-h-[46px] px-6 py-3 rounded-xl bg-[#6E1818] text-[#FCF8F0] font-bold text-sm cursor-pointer"
-          >
-            {pick('డెమో అడ్మిన్ మోడ్ ఆన్ చేయండి', 'Enable Local Demo Admin Mode')}
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   const totalRevenue = orders
     .filter((o) => o.orderStatus !== 'CANCELLED')
@@ -83,19 +85,169 @@ export default function AdminDashboardPage() {
     <div className="max-w-7xl mx-auto px-3 sm:px-6 py-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#DCC8A8] pb-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#B8862D]">SDT Store Operations</p>
+          <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#B8862D]">
+            SDT Store Operations • {adminEmail}
+          </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#6E1818] font-display-te">
             {pick('అడ్మిన్ నిర్వహణ కేంద్రం', 'Sanctum Admin Dashboard')}
           </h1>
         </div>
         <button
           type="button"
-          onClick={toggleDemoAdmin}
-          className="px-4 py-2 rounded-xl border border-[#B8862D] bg-[#FCF8F0] text-xs font-bold text-[#6E1818] cursor-pointer"
+          onClick={signOut}
+          className="px-4 py-2 rounded-xl border border-[#B8862D] bg-[#FCF8F0] hover:bg-[#6E1818] hover:text-[#FCF8F0] text-xs font-bold text-[#6E1818] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
         >
-          Exit Admin View
+          <LogOut className="w-3.5 h-3.5" />
+          <span>{pick('సైన్ అవుట్', 'Sign Out')}</span>
         </button>
       </div>
+
+      {/* Store Mode & Category Visibility Control Panel */}
+      <section className="sdt-talapatra-card rounded-2xl p-5 sm:p-6 space-y-5 border-2 border-[#B8862D]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCC8A8] pb-3">
+          <div className="flex items-center gap-2">
+            <Sliders className="w-5 h-5 text-[#6E1818]" />
+            <div>
+              <h2 className="text-lg font-bold text-[#6E1818] font-te">
+                {pick('స్టోర్ మోడ్ & వర్గాల నియంత్రణ', 'Store Mode & Category Visibility')}
+              </h2>
+              <p className="text-xs text-[#6E4A2E]">
+                Live Mode:{' '}
+                <strong className="text-[#6E1818]">
+                  {config.storeMode === 'foods_only' ? 'SDT Foods Only (Default ON)' : 'Full Store Mode'}
+                </strong>
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => saveAndPublishConfig()}
+            className="min-h-[42px] px-5 py-2 rounded-xl bg-[#6E1818] hover:bg-[#9E0000] text-[#FCF8F0] border border-[#F7C948] text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+          >
+            <Save className="w-4 h-4 text-[#F7C948]" />
+            <span>{saving ? 'Publishing...' : pick('మార్పులను పబ్లిష్ చేయండి', 'Save & Publish Changes')}</span>
+          </button>
+        </div>
+
+        {saveMessage && (
+          <div className="rounded-xl bg-[#2D5A36]/10 border border-[#2D5A36]/40 px-4 py-2 text-xs font-semibold text-[#2D5A36]">
+            ✓ {saveMessage}
+          </div>
+        )}
+
+        {/* Master Mode Switch */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => setStoreMode('foods_only')}
+            className={`p-4 rounded-xl border-2 text-left transition-all cursor-pointer ${
+              config.storeMode === 'foods_only'
+                ? 'bg-[#6E1818] text-[#FCF8F0] border-[#F7C948] shadow-md'
+                : 'bg-[#FCF8F0] text-[#2B1810] border-[#DCC8A8] hover:border-[#B8862D]'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-sm">SDT Foods Only Mode</span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F7C948] text-[#2B1810]">
+                {config.storeMode === 'foods_only' ? 'ACTIVE (DEFAULT)' : 'OFF'}
+              </span>
+            </div>
+            <p className={`text-xs mt-1 ${config.storeMode === 'foods_only' ? 'text-[#F5D7A1]' : 'text-[#6E4A2E]'}`}>
+              Shows Ghatotkacha Feast Banner & SDT Foods (Snacks, Sweets, Pickles, Podis & Organics) only.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStoreMode('full_store')}
+            className={`p-4 rounded-xl border-2 text-left transition-all cursor-pointer ${
+              config.storeMode === 'full_store'
+                ? 'bg-[#6E1818] text-[#FCF8F0] border-[#F7C948] shadow-md'
+                : 'bg-[#FCF8F0] text-[#2B1810] border-[#DCC8A8] hover:border-[#B8862D]'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-sm">Full Store Mode</span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F7C948] text-[#2B1810]">
+                {config.storeMode === 'full_store' ? 'ACTIVE' : 'OFF'}
+              </span>
+            </div>
+            <p className={`text-xs mt-1 ${config.storeMode === 'full_store' ? 'text-[#F5D7A1]' : 'text-[#6E4A2E]'}`}>
+              Unlocks all enabled SDT Store departments (Pooja, Brass, Idols, Attire, Toys, Books & SDT Foods).
+            </p>
+          </button>
+        </div>
+
+        {/* 5 SDT Foods Sub-Category Toggles */}
+        <div className="space-y-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#6E1818]">
+            SDT Foods Sub-Categories (5)
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            {FOOD_SUBCATEGORIES.map((sub) => {
+              const on = config.enabledFoodSubcategories[sub.slug] !== false;
+              return (
+                <button
+                  key={sub.slug}
+                  type="button"
+                  onClick={() => toggleFoodSubcategory(sub.slug)}
+                  className={`p-2.5 rounded-xl border text-left text-xs transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                    on
+                      ? 'bg-[#2D5A36]/10 border-[#2D5A36] text-[#2B1810]'
+                      : 'bg-[#F6EDE0] border-[#DCC8A8] text-[#6E4A2E] opacity-70'
+                  }`}
+                >
+                  <span className="font-semibold line-clamp-1">
+                    {sub.emoji} {sub.nameEn}
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                      on ? 'bg-[#2D5A36] text-white' : 'bg-[#DCC8A8] text-[#2B1810]'
+                    }`}
+                  >
+                    {on ? 'ON' : 'OFF'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* All Main Store Categories Toggles */}
+        <div className="space-y-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#6E1818]">
+            Main Store Categories ({CATEGORIES.length})
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            {CATEGORIES.map((cat) => {
+              const on = config.enabledCategories[cat.slug] !== false;
+              return (
+                <button
+                  key={cat.slug}
+                  type="button"
+                  onClick={() => toggleCategory(cat.slug)}
+                  className={`p-2.5 rounded-xl border text-left text-xs transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                    on
+                      ? 'bg-[#FCF8F0] border-[#B8862D] text-[#2B1810]'
+                      : 'bg-[#F6EDE0] border-[#DCC8A8] text-[#6E4A2E] opacity-65'
+                  }`}
+                >
+                  <span className="font-semibold line-clamp-1">{cat.nameEn}</span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                      on ? 'bg-[#2D5A36] text-white' : 'bg-[#9E0000] text-white'
+                    }`}
+                  >
+                    {on ? 'ON' : 'OFF'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
