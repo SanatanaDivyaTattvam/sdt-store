@@ -71,12 +71,20 @@ export default function HomePage() {
   const [selectedDeity, setSelectedDeity] = useState<DeityTag>('all');
   const deityScrollRef = useRef<HTMLDivElement>(null);
   const quickSearchRef = useRef<HTMLDivElement>(null);
-  const scrollDeities = (dir: 'left' | 'right') => {
-    deityScrollRef.current?.scrollBy({ left: dir === 'left' ? -220 : 220, behavior: 'smooth' });
+  const scrollRow = (el: HTMLDivElement | null, dir: 'left' | 'right') => {
+    if (!el) return;
+    const step = Math.max(220, Math.round(el.clientWidth * 0.7));
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (dir === 'left') {
+      const target = el.scrollLeft - step <= 24 ? 0 : el.scrollLeft - step;
+      el.scrollTo({ left: target, behavior: 'smooth' });
+    } else {
+      const target = el.scrollLeft + step >= maxScroll - 24 ? maxScroll : el.scrollLeft + step;
+      el.scrollTo({ left: target, behavior: 'smooth' });
+    }
   };
-  const scrollQuickSearch = (dir: 'left' | 'right') => {
-    quickSearchRef.current?.scrollBy({ left: dir === 'left' ? -220 : 220, behavior: 'smooth' });
-  };
+  const scrollDeities = (dir: 'left' | 'right') => scrollRow(deityScrollRef.current, dir);
+  const scrollQuickSearch = (dir: 'left' | 'right') => scrollRow(quickSearchRef.current, dir);
   const [priceFilter, setPriceFilter] = useState<PriceFilter>('all');
   const [sortBy, setSortBy] = useState<SortOption>('recommended');
   const [bulkForm, setBulkForm] = useState({
@@ -226,8 +234,9 @@ export default function HomePage() {
 
           <div
             ref={deityScrollRef}
-            className="min-w-0 flex-1 flex items-center justify-start sm:justify-center gap-4 sm:gap-5 overflow-x-auto no-scrollbar py-2 px-1 scroll-smooth"
+            className="min-w-0 flex-1 overflow-x-auto no-scrollbar py-2 scroll-smooth"
           >
+            <div className="flex items-center gap-4 sm:gap-5 w-max mx-auto px-2">
             <button
               type="button"
               onClick={() => setSelectedDeity('all')}
@@ -291,12 +300,13 @@ export default function HomePage() {
                       />
                     </div>
                   </div>
-                  <span className="text-xs sm:text-sm font-semibold text-[#2B1810] font-te">
+                  <span className="text-xs sm:text-sm font-semibold text-[#2B1810] font-te whitespace-nowrap">
                     {pick(d.nameTe, d.nameEn)}
                   </span>
                 </button>
               );
             })}
+            </div>
           </div>
 
           <button
