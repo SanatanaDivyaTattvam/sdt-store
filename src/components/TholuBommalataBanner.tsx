@@ -65,12 +65,10 @@ export function TholuBommalataBanner({
       ref={containerRef}
       className={`tholu-theater flex flex-col ${inView ? '' : 'tholu-paused'}`}
     >
-      {/* Unobstructed Animated Puppet Stage */}
+      {/* Unobstructed 16:9 Animated Puppet Stage (Zero Cropping on All Devices) */}
       <div
-        className={`relative w-full overflow-hidden ${
-          compact
-            ? 'h-[180px] sm:h-[240px] md:h-[280px]'
-            : 'h-[230px] sm:h-[330px] md:h-[410px]'
+        className={`relative w-full aspect-video overflow-hidden bg-[#24110A] ${
+          compact ? 'max-h-[420px]' : 'max-h-[540px]'
         }`}
       >
         {/* Backlit Oil-Lamp Glow */}
@@ -115,7 +113,7 @@ export function TholuBommalataBanner({
               muted
               playsInline
               preload="metadata"
-              className="w-full h-full object-cover object-[50%_22%]"
+              className="w-full h-full object-contain"
               onError={() => setVideoFailed(true)}
             />
           ) : scene === 'ghatotkacha-feast' ? (
