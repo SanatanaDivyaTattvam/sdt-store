@@ -557,7 +557,14 @@ export function Header() {
             <div className="flex items-center justify-between p-4 border-b border-[#DCC8A8] bg-[#2B1810] text-[#FCF8F0]">
               <div className="flex items-center gap-2">
                 <LotusKalashEmblem className="w-8 h-8" />
-                <span className="font-display-en text-lg text-[#F4D078]">SDT Store</span>
+                <div>
+                  <span className="font-display-en text-lg text-[#F4D078] block leading-none">
+                    {isFoodsOnly ? 'SDT Foods' : 'SDT Store'}
+                  </span>
+                  <span className="text-[10px] text-[#DCC8A8] font-te">
+                    {isFoodsOnly ? 'సనాతన దివ్య రుచులు' : 'సనాతన దివ్య తత్త్వం'}
+                  </span>
+                </div>
               </div>
               <button
                 type="button"
@@ -572,22 +579,34 @@ export function Header() {
             <div className="p-4 space-y-4 overflow-y-auto flex-1">
               <div className="space-y-1">
                 <Link
-                  href="/collections"
+                  href={isFoodsOnly ? '/collections?category=traditional-foods' : '/collections'}
                   onClick={() => setMobileMenuOpen(false)}
                   className="block px-3 py-2.5 rounded-lg font-semibold bg-[#F6EDE0] text-[#6E1818]"
                 >
-                  {pick('అన్ని పూజా వస్తువులు', 'All Sacred Items')}
+                  {isFoodsOnly ? pick('అన్ని SDT ఫుడ్స్ రుచులు', 'All SDT Foods & Snacks') : pick('అన్ని పూజా వస్తువులు', 'All Sacred Items')}
                 </Link>
-                {CATEGORIES.map((cat) => (
-                  <Link
-                    key={cat.slug}
-                    href={`/collections?category=${cat.slug}`}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#2B1810] hover:bg-[#F6EDE0]"
-                  >
-                    {pick(cat.nameTe, cat.nameEn)}
-                  </Link>
-                ))}
+                {isFoodsOnly
+                  ? visibleFoodSubs.map((sub) => (
+                      <Link
+                        key={sub.slug}
+                        href={`/collections?category=traditional-foods&foodSub=${sub.slug}`}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-[#2B1810] hover:bg-[#F6EDE0] font-te"
+                      >
+                        <span className="text-base">{sub.emoji}</span>
+                        <span>{pick(sub.nameTe, sub.nameEn)}</span>
+                      </Link>
+                    ))
+                  : CATEGORIES.filter((cat) => isCategoryVisible(cat.slug)).map((cat) => (
+                      <Link
+                        key={cat.slug}
+                        href={`/collections?category=${cat.slug}`}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#2B1810] hover:bg-[#F6EDE0]"
+                      >
+                        {pick(cat.nameTe, cat.nameEn)}
+                      </Link>
+                    ))}
               </div>
 
               <div className="border-t border-[#DCC8A8] pt-3 space-y-1">
