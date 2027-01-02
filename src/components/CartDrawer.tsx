@@ -341,24 +341,23 @@ export function CartDrawer() {
               </div>
             </div>
 
-            {/* Action Buttons */}
+            {/* Action Buttons — Local Checkout Disabled; WhatsApp Ordering Active */}
             <div className="grid grid-cols-1 gap-2">
-              <Link
-                href="/checkout"
-                onClick={() => setIsCartOpen(false)}
-                className="w-full min-h-[46px] rounded-xl bg-[#6E1818] hover:bg-[#571212] text-[#FCF8F0] font-bold text-sm flex items-center justify-center shadow-md"
-              >
-                {pick('చెకౌట్‌కు వెళ్లండి', 'Proceed to Checkout')}
-              </Link>
               <a
                 href={buildWhatsAppOrderUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full min-h-[44px] rounded-xl bg-[#2D5A36] hover:bg-[#23472A] text-[#FCF8F0] font-semibold text-sm flex items-center justify-center gap-2 border border-[#B8862D]/60"
+                className="w-full min-h-[48px] rounded-xl bg-[#2D5A36] hover:bg-[#23472A] text-[#FCF8F0] font-bold text-sm flex items-center justify-center gap-2 border-2 border-[#F4D078]/80 shadow-md"
               >
-                <MessageCircle className="w-4 h-4 text-[#F4D078]" />
+                <MessageCircle className="w-5 h-5 text-[#F4D078]" />
                 <span>{pick('WhatsApp లో ఆర్డర్ చేయండి', 'Order via WhatsApp')}</span>
               </a>
+              <p className="text-[11px] text-center text-[#6E4A2E] leading-snug font-te">
+                {pick(
+                  'ఆన్‌లైన్ చెకౌట్ / చెల్లింపులు ప్రస్తుతం తాత్కాలికంగా ఆపబడ్డాయి. WhatsApp ద్వారా సులభంగా ఆర్డర్ చేయండి.',
+                  'Online checkout & local payments are temporarily paused. Please place your order via WhatsApp.'
+                )}
+              </p>
             </div>
           </div>
         )}

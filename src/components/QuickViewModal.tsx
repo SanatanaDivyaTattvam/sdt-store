@@ -115,7 +115,10 @@ export function QuickViewModal() {
                   onClick={() => {
                     addToCart(quickViewProduct.id, activeVariant.id, 1, false);
                     setQuickViewProduct(null);
-                    router.push('/checkout');
+                    const waNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919505317049';
+                    const unitPrice = activeVariant.salePrice ?? activeVariant.price;
+                    const text = `🙏 Namaskaram! I want to order: ${quickViewProduct.nameEn} (${activeVariant.labelEn}) - ${formatINR(unitPrice)}`;
+                    window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
                   }}
                   className="min-h-[44px] rounded-xl border-2 border-[#B8862D] text-[#2B1810] hover:bg-[#F6EDE0] font-semibold text-sm flex items-center justify-center gap-1.5 cursor-pointer"
                 >

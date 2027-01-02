@@ -123,9 +123,14 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/checkout" className="hover:text-[#F4D078]">
-                  {pick('చెకౌట్ & UPI చెల్లింపు', 'Checkout & UPI')}
-                </Link>
+                <a
+                  href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919505317049'}?text=${encodeURIComponent('🙏 Namaskaram! I would like to place an order.')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#F4D078]"
+                >
+                  {pick('WhatsApp ద్వారా ఆర్డర్', 'Order via WhatsApp')}
+                </a>
               </li>
               {!isFoodsOnly && (
                 <li>

@@ -624,13 +624,15 @@ export function Header() {
                 >
                   {pick('ఆర్డర్ ట్రాక్ చేయండి', 'Track Order')}
                 </Link>
-                <Link
-                  href="/checkout"
+                <a
+                  href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919505317049'}?text=${encodeURIComponent('🙏 Namaskaram! I would like to place an order.')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-lg text-sm font-medium text-[#2B1810]"
+                  className="block px-3 py-2 rounded-lg text-sm font-semibold text-[#2D5A36]"
                 >
-                  {pick('చెకౌట్', 'Checkout')}
-                </Link>
+                  {pick('WhatsApp లో ఆర్డర్ చేయండి', 'Order via WhatsApp')}
+                </a>
               </div>
             </div>
           </div>

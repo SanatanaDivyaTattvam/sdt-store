@@ -36,7 +36,9 @@ export function ProductCard({ product }: { product: Product }) {
   const handleBuyNow = () => {
     if (!product.inStock) return;
     addToCart(product.id, product.variants[0].id, 1, false);
-    router.push('/checkout');
+    const waNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919505317049';
+    const text = `🙏 Namaskaram! I want to order: ${product.nameEn} (${product.variants[0].labelEn}) - ${formatINR(displayPrice)}`;
+    window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
