@@ -481,11 +481,10 @@ export default function HomePage() {
 
       {/* 7. Filterable Multi-Category Shelf */}
       <section className="space-y-5">
-        <TholuBommalataBanner
-          scene={
-            isFoodsOnly
-              ? 'traditional-foods'
-              : selectedHub === 'traditional-foods'
+        {!isFoodsOnly ? (
+          <TholuBommalataBanner
+            scene={
+              selectedHub === 'traditional-foods'
                 ? 'ghatotkacha-feast'
                 : selectedHub === 'heritage-attire'
                   ? 'traditional-attire'
@@ -494,23 +493,31 @@ export default function HomePage() {
                     : selectedHub === 'spiritual-books'
                       ? 'elder-books'
                       : 'brass-idols'
-          }
-          compact
-          badgeTe={isFoodsOnly ? 'సంప్రదాయ తెలుగు రుచులు' : 'సనాతన జీవనశైలి విభాగాలు'}
-          badgeEn={isFoodsOnly ? 'SDT Foods • Fresh Homemade Taste' : 'Multi-Category Heritage Marketplace'}
-          titleTe={isFoodsOnly ? 'చెక్కలు, సున్నుండలు, అరిసెలు, ఆవకాయ & పొడులు' : 'పూజ, ఆహారాలు, వస్త్రాలు, బొమ్మలు & గ్రంథాలు'}
-          titleEn={isFoodsOnly ? 'Curated SDT Foods & Pickles' : 'Curated Heritage Essentials'}
-          descTe={
-            isFoodsOnly
-              ? 'కారం తినుబండారాలు, తీపి వంటకాలు, నిల్వ పచ్చళ్లు, కారం పొడులు & దేశీ నెయ్యి'
-              : 'ధర, దైవం లేదా విభాగం ఆధారంగా మీకు కావలసిన వస్తువులను వెంటనే ఎంచుకోండి'
-          }
-          descEn={
-            isFoodsOnly
-              ? 'Filter across Savouries, Sweets, Authentic Pickles, Podis & Organic Staples'
-              : 'Filter across all enabled departments by Hub, Deity, Stock & Price Tier'
-          }
-        />
+            }
+            compact
+            badgeTe="సనాతన జీవనశైలి విభాగాలు"
+            badgeEn="Multi-Category Heritage Marketplace"
+            titleTe="పూజ, ఆహారాలు, వస్త్రాలు, బొమ్మలు & గ్రంథాలు"
+            titleEn="Curated Heritage Essentials"
+            descTe="ధర, దైవం లేదా విభాగం ఆధారంగా మీకు కావలసిన వస్తువులను వెంటనే ఎంచుకోండి"
+            descEn="Filter across all enabled departments by Hub, Deity, Stock & Price Tier"
+          />
+        ) : (
+          <div className="space-y-1 border-b border-[#DCC8A8] pb-3">
+            <span className="inline-block px-3 py-0.5 rounded-full bg-[#9E0000] border border-[#F7C948] text-[#F7C948] text-[11px] font-bold">
+              {pick('సంప్రదాయ తెలుగు రుచులు', 'SDT Foods • Fresh Homemade Taste')}
+            </span>
+            <h2 className="text-xl sm:text-2xl font-bold text-[#6E1818] font-display-te">
+              {pick('చెక్కలు, సున్నుండలు, అరిసెలు, ఆవకాయ & పొడులు', 'Curated SDT Foods & Pickles')}
+            </h2>
+            <p className="text-xs sm:text-sm text-[#6E4A2E] font-te">
+              {pick(
+                'కారం తినుబండారాలు, తీపి వంటకాలు, నిల్వ పచ్చళ్లు, కారం పొడులు & దేశీ నెయ్యి',
+                'Filter across Savouries, Sweets, Authentic Pickles, Podis & Organic Staples'
+              )}
+            </p>
+          </div>
+        )}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="sr-only">
             <h2>{pick('పూజ, ఆహారాలు, వస్త్రాలు, బొమ్మలు & గ్రంథాలు', 'Curated Heritage Essentials')}</h2>
