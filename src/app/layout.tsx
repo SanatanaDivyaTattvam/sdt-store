@@ -92,7 +92,11 @@ const GLOBAL_JSON_LD = {
         addressCountry: 'IN',
       },
       sameAs: [
-        'https://www.youtube.com/@sanatanadivyatattvam',
+        'https://www.youtube.com/@SanatanaDivyaTattvam',
+        'https://www.instagram.com/sanatanadivyatattvam/',
+        'https://www.facebook.com/SanatanaDivyaTattvam/',
+        'https://www.threads.com/@sanatanadivyatattvam',
+        'https://wa.me/919505317049',
         `${SITE_URL}/links`,
       ],
     },

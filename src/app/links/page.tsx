@@ -2,7 +2,7 @@
 
 import React, { useMemo } from 'react';
 import Link from 'next/link';
-import { Calendar, MessageCircle, PlaySquare, ShoppingBag, Sparkles } from 'lucide-react';
+import { Calendar, ExternalLink, MessageCircle, PlaySquare, ShoppingBag, Sparkles } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { calculatePanchangam } from '@/lib/panchangamEngine';
 import { LotusKalashEmblem } from '@/components/SacredMotifs';
@@ -82,14 +82,44 @@ export default function LinksHubPage() {
           </a>
 
           <a
-            href="https://www.youtube.com/@sanatanadivyatattvam"
+            href="https://www.youtube.com/@SanatanaDivyaTattvam"
             target="_blank"
             rel="noopener noreferrer"
             className="w-full min-h-[52px] px-4 py-3 rounded-2xl bg-[#9E0000] hover:bg-[#7A0000] text-[#FFFFFF] border-2 border-[#F7C948] font-bold text-sm flex items-center justify-center gap-2.5 shadow-sm"
           >
             <PlaySquare className="w-5 h-5 shrink-0" />
-            <span>@sanatanadivyatattvam (YouTube)</span>
+            <span>YouTube • @SanatanaDivyaTattvam</span>
           </a>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <a
+              href="https://www.instagram.com/sanatanadivyatattvam/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-[#FCF8F0] hover:bg-[#F6EDE0] text-[#6E1818] border border-[#B8862D] font-bold text-xs flex items-center justify-center gap-1.5"
+            >
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+              <span>Instagram</span>
+            </a>
+            <a
+              href="https://www.facebook.com/SanatanaDivyaTattvam/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-[#FCF8F0] hover:bg-[#F6EDE0] text-[#6E1818] border border-[#B8862D] font-bold text-xs flex items-center justify-center gap-1.5"
+            >
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+              <span>Facebook</span>
+            </a>
+            <a
+              href="https://www.threads.com/@sanatanadivyatattvam"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-[#FCF8F0] hover:bg-[#F6EDE0] text-[#6E1818] border border-[#B8862D] font-bold text-xs flex items-center justify-center gap-1.5"
+            >
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+              <span>Threads</span>
+            </a>
+          </div>
         </div>
 
         <p className="text-[11px] text-[#6E4A2E] pt-1">
