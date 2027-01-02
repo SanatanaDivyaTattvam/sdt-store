@@ -19,6 +19,7 @@ import { useStore } from '@/context/StoreContext';
 import { useStoreConfig } from '@/context/StoreConfigContext';
 import { CATEGORIES, FOOD_SUBCATEGORIES, FOOD_TRENDING_SEARCHES, HUBS, MEGA_MENU_GROUPS, TRENDING_SEARCHES } from '@/data/content';
 import { formatINR, PRODUCTS, type LanguageMode } from '@/data/products';
+import { calculatePanchangam } from '@/lib/panchangamEngine';
 import { LotusKalashEmblem, ProductArtwork } from './SacredMotifs';
 
 const LANG_OPTIONS: { value: LanguageMode; label: string }[] = [
@@ -85,6 +86,8 @@ export function Header() {
     return fuse.search(q).map((r) => r.item).filter((p) => p.category === 'traditional-foods').slice(0, 8);
   }, [searchQuery, fuse, visibleProducts]);
 
+  const todayPanchangam = useMemo(() => calculatePanchangam(new Date()), []);
+
   const marqueeItems = isFoodsOnly
     ? [
         pick('శుభం కలుగుగాక • ₹499+ ఆర్డర్లకు ఉచిత డెలివరీ', 'Shubham • Free Delivery Above ₹499'),
@@ -101,16 +104,29 @@ export function Header() {
 
   return (
     <>
-      {/* 1. Crimson Kumkuma Top Announcement Bar */}
-      <div className="bg-[#9E0000] text-[#FFFFFF] border-b border-[#F7B733] overflow-hidden py-1.5 text-xs sm:text-sm font-medium">
-        <div className="animate-sdt-marquee whitespace-nowrap">
-          {[...marqueeItems, ...marqueeItems].map((item, i) => (
-            <span key={i} className="inline-flex items-center gap-3 mx-6">
-              <span className="text-[#F7B733]">✦</span>
-              <span className={mode !== 'en' ? 'font-te' : ''}>{item}</span>
-            </span>
-          ))}
+      {/* 1. Crimson Kumkuma Top Announcement Bar + Live Panchangam Pill */}
+      <div className="bg-[#9E0000] text-[#FFFFFF] border-b border-[#F7B733] flex items-center justify-between gap-2 px-2 sm:px-4 py-1 text-xs sm:text-sm font-medium">
+        <div className="overflow-hidden flex-1 py-0.5">
+          <div className="animate-sdt-marquee whitespace-nowrap">
+            {[...marqueeItems, ...marqueeItems].map((item, i) => (
+              <span key={i} className="inline-flex items-center gap-3 mx-6">
+                <span className="text-[#F7B733]">✦</span>
+                <span className={mode !== 'en' ? 'font-te' : ''}>{item}</span>
+              </span>
+            ))}
+          </div>
         </div>
+        <Link
+          href="/ritual-guides"
+          className="hidden md:inline-flex items-center gap-1.5 shrink-0 px-3 py-0.5 rounded-full bg-[#F7B733] text-[#3D1409] text-[11px] font-bold hover:bg-[#FFFDF8] transition-colors whitespace-nowrap"
+        >
+          <span>
+            {pick(
+              `నేడు: ${todayPanchangam.tithi.te} • ${todayPanchangam.nakshatram.te} • పంచాంగం →`,
+              `Today: ${todayPanchangam.tithi.en} • ${todayPanchangam.nakshatram.en} →`
+            )}
+          </span>
+        </Link>
       </div>
 
       {/* 2. Saffron-Gold Sunburst Sticky Header */}
@@ -390,11 +406,11 @@ export function Header() {
 
             <div className="flex items-center gap-4 text-sm">
               <Link
-                href="/#vratham-kits"
-                className="inline-flex items-center gap-1.5 text-[#F7B733] font-semibold hover:underline"
+                href="/ritual-guides"
+                className="inline-flex items-center gap-1.5 text-[#F7B733] font-semibold hover:underline whitespace-nowrap"
               >
                 <Sparkles className="w-4 h-4" />
-                <span>{pick('పూజా మార్గదర్శి', 'Ritual Guides')}</span>
+                <span>{pick('పూజా విధానం & పంచాంగం', 'Ritual Guides')}</span>
               </Link>
               <Link
                 href="/track-order"
@@ -604,6 +620,14 @@ export function Header() {
               </div>
 
               <div className="border-t border-[#DCC8A8] pt-3 space-y-1">
+                <Link
+                  href="/ritual-guides"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-bold text-[#6E1818] bg-[#FFF4D6] font-te"
+                >
+                  <Sparkles className="w-4 h-4 text-[#D4911E]" />
+                  <span>{pick('పూజా విధానం & పంచాంగం', 'Ritual Guides & Panchangam')}</span>
+                </Link>
                 <Link
                   href="/wishlist"
                   onClick={() => setMobileMenuOpen(false)}
