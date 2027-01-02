@@ -178,7 +178,10 @@ function CollectionsContent() {
 
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         <span className="text-sm font-bold text-[#9E0000]">
-          {pick(`${filtered.length} వస్తువులు లభించాయి`, `${filtered.length} Sacred Items Found`)}
+          {pick(
+            `${filtered.length} వస్తువులు లభించాయి`,
+            `${filtered.length} ${isFoodsOnly ? 'Delicious Items' : 'Sacred Items'} Found`
+          )}
         </span>
         <select
           value={sortBy}
@@ -278,16 +281,23 @@ function CollectionsContent() {
 
           {/* Department List */}
           <div>
-            <p className="text-xs font-bold uppercase text-[#6E4A2E] mb-2">{pick('విభాగం', 'Department')}</p>
+            <p className="text-xs font-bold uppercase text-[#6E4A2E] mb-2">
+              {isFoodsOnly ? pick('రుచుల విభాగం', 'Food Category') : pick('విభాగం', 'Department')}
+            </p>
             <div className="space-y-1 text-xs sm:text-sm max-h-56 overflow-y-auto pr-1">
               <button
                 type="button"
-                onClick={() => setCategory('all')}
+                onClick={() => {
+                  setCategory('all');
+                  if (isFoodsOnly) setFoodSub('all');
+                }}
                 className={`w-full text-left px-3 py-1.5 rounded-lg cursor-pointer ${
-                  category === 'all' ? 'bg-[#6E1818] text-[#FCF8F0] font-semibold' : 'hover:bg-[#F6EDE0]'
+                  (isFoodsOnly ? foodSub === 'all' : category === 'all')
+                    ? 'bg-[#6E1818] text-[#FCF8F0] font-semibold'
+                    : 'hover:bg-[#F6EDE0]'
                 }`}
               >
-                {pick('అన్ని విభాగాలు', 'All Departments')}
+                {isFoodsOnly ? pick('అన్ని రుచులు', 'All SDT Foods') : pick('అన్ని విభాగాలు', 'All Departments')}
               </button>
               {isFoodsOnly
                 ? FOOD_SUBCATEGORIES.filter((s) => isFoodSubcategoryVisible(s.slug)).map((sub) => (
@@ -320,36 +330,40 @@ function CollectionsContent() {
             </div>
           </div>
 
-          {/* Attire Gender/Age Filter */}
-          <div>
-            <p className="text-xs font-bold uppercase text-[#6E4A2E] mb-2">{pick('వస్త్రాల వర్గం', 'Attire For')}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {(['all', 'women', 'men', 'girls', 'boys'] as const).map((g) => (
-                <button
-                  key={g}
-                  type="button"
-                  onClick={() => setGenderAge(g)}
-                  className={`px-2.5 py-1 rounded-full text-xs border capitalize cursor-pointer ${
-                    genderAge === g ? 'bg-[#6E1818] text-[#FCF8F0] border-[#6E1818]' : 'bg-[#F6EDE0] border-[#C8A972]'
-                  }`}
-                >
-                  {g}
-                </button>
-              ))}
+          {/* Attire Gender/Age Filter (hidden in SDT Foods mode) */}
+          {!isFoodsOnly && (
+            <div>
+              <p className="text-xs font-bold uppercase text-[#6E4A2E] mb-2">{pick('వస్త్రాల వర్గం', 'Attire For')}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {(['all', 'women', 'men', 'girls', 'boys'] as const).map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setGenderAge(g)}
+                    className={`px-2.5 py-1 rounded-full text-xs border capitalize cursor-pointer ${
+                      genderAge === g ? 'bg-[#6E1818] text-[#FCF8F0] border-[#6E1818]' : 'bg-[#F6EDE0] border-[#C8A972]'
+                    }`}
+                  >
+                    {g}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Special Badges Toggles */}
           <div className="space-y-2 border-t border-[#DCC8A8] pt-3 text-xs font-semibold">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={largePrintOnly}
-                onChange={(e) => setLargePrintOnly(e.target.checked)}
-                className="accent-[#6E1818]"
-              />
-              <span>{pick('పెద్ద అక్షరాల పుస్తకాలు', 'Large-Print Elder Books')}</span>
-            </label>
+            {!isFoodsOnly && (
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={largePrintOnly}
+                  onChange={(e) => setLargePrintOnly(e.target.checked)}
+                  className="accent-[#6E1818]"
+                />
+                <span>{pick('పెద్ద అక్షరాల పుస్తకాలు', 'Large-Print Elder Books')}</span>
+              </label>
+            )}
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -361,33 +375,35 @@ function CollectionsContent() {
             </label>
           </div>
 
-          {/* Deity Filter */}
-          <div>
-            <p className="text-xs font-bold uppercase text-[#6E4A2E] mb-2">{pick('దైవం', 'Deity')}</p>
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => setDeity('all')}
-                className={`px-2.5 py-1 rounded-full text-xs border cursor-pointer ${
-                  deity === 'all' ? 'bg-[#6E1818] text-[#FCF8F0] border-[#6E1818]' : 'bg-[#F6EDE0] border-[#C8A972]'
-                }`}
-              >
-                {pick('అందరూ', 'All')}
-              </button>
-              {DEITIES.map((d) => (
+          {/* Deity Filter (hidden in SDT Foods mode) */}
+          {!isFoodsOnly && (
+            <div>
+              <p className="text-xs font-bold uppercase text-[#6E4A2E] mb-2">{pick('దైవం', 'Deity')}</p>
+              <div className="flex flex-wrap gap-1.5">
                 <button
-                  key={d.tag}
                   type="button"
-                  onClick={() => setDeity(d.tag)}
-                  className={`px-2.5 py-1 rounded-full text-xs border cursor-pointer font-te ${
-                    deity === d.tag ? 'bg-[#6E1818] text-[#FCF8F0] border-[#6E1818]' : 'bg-[#F6EDE0] border-[#C8A972]'
+                  onClick={() => setDeity('all')}
+                  className={`px-2.5 py-1 rounded-full text-xs border cursor-pointer ${
+                    deity === 'all' ? 'bg-[#6E1818] text-[#FCF8F0] border-[#6E1818]' : 'bg-[#F6EDE0] border-[#C8A972]'
                   }`}
                 >
-                  {pick(d.nameTe, d.nameEn)}
+                  {pick('అందరూ', 'All')}
                 </button>
-              ))}
+                {DEITIES.map((d) => (
+                  <button
+                    key={d.tag}
+                    type="button"
+                    onClick={() => setDeity(d.tag)}
+                    className={`px-2.5 py-1 rounded-full text-xs border cursor-pointer font-te ${
+                      deity === d.tag ? 'bg-[#6E1818] text-[#FCF8F0] border-[#6E1818]' : 'bg-[#F6EDE0] border-[#C8A972]'
+                    }`}
+                  >
+                    {pick(d.nameTe, d.nameEn)}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Price Tier */}
           <div>
