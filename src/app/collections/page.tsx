@@ -63,11 +63,13 @@ function CollectionsContent() {
 
     if (keyword.trim()) {
       const q = keyword.trim().toLowerCase();
-      list = list.filter((p) =>
-        [p.nameTe, p.nameEn, p.descTe, p.descEn, p.craftOrigin || '', p.fabric || '', ...p.searchKeywords]
-          .join(' ')
-          .toLowerCase()
-          .includes(q)
+      list = list.filter(
+        (p) =>
+          p.category === 'traditional-foods' &&
+          [p.nameTe, p.nameEn, p.descTe, p.descEn, p.ingredients || '', ...p.searchKeywords]
+            .join(' ')
+            .toLowerCase()
+            .includes(q)
       );
     }
 
@@ -270,7 +272,7 @@ function CollectionsContent() {
             type="text"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            placeholder={pick('ఉదా: పట్టు చీర, సున్నుండలు...', 'Search saree, sunnundalu, gita...')}
+            placeholder={pick('ఉదా: చెక్కలు, సున్నుండలు, ఆవకాయ...', 'Search Chekkalu, Sunnundalu, Avakaya...')}
             className="w-full px-3 py-2 rounded-lg bg-[#F6EDE0] border border-[#C8A972] text-sm text-[#2B1810]"
           />
 

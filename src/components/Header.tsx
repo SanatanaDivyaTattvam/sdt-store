@@ -44,8 +44,11 @@ export function Header() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const visibleProducts = useMemo(() => PRODUCTS.filter(isProductVisible), [isProductVisible]);
-  const activeTrending = isFoodsOnly ? FOOD_TRENDING_SEARCHES : TRENDING_SEARCHES;
+  const visibleProducts = useMemo(
+    () => PRODUCTS.filter((p) => p.category === 'traditional-foods' && isProductVisible(p)),
+    [isProductVisible]
+  );
+  const activeTrending = FOOD_TRENDING_SEARCHES;
   const visibleFoodSubs = useMemo(
     () => FOOD_SUBCATEGORIES.filter((s) => isFoodSubcategoryVisible(s.slug)),
     [isFoodSubcategoryVisible]
@@ -68,13 +71,9 @@ export function Header() {
           { name: 'searchKeywords', weight: 2 },
           { name: 'descEn', weight: 1 },
           { name: 'descTe', weight: 1 },
-          { name: 'occasions', weight: 1 },
-          { name: 'deities', weight: 1 },
-          { name: 'fabric', weight: 1 },
-          { name: 'craftOrigin', weight: 1 },
           { name: 'ingredients', weight: 1 },
         ],
-        threshold: 0.38,
+        threshold: 0.32,
         ignoreLocation: true,
       }),
     [visibleProducts]
@@ -83,15 +82,22 @@ export function Header() {
   const searchResults = useMemo(() => {
     const q = searchQuery.trim();
     if (!q) return visibleProducts.slice(0, 6);
-    return fuse.search(q).map((r) => r.item).slice(0, 8);
+    return fuse.search(q).map((r) => r.item).filter((p) => p.category === 'traditional-foods').slice(0, 8);
   }, [searchQuery, fuse, visibleProducts]);
 
-  const marqueeItems = [
-    pick('శుభం కలుగుగాక • ₹499+ ఆర్డర్లకు ఉచిత డెలివరీ', 'Shubham Karoti Kalyanam • Free Delivery Above ₹499'),
-    pick('₹1,000+ ఆర్డర్లకు ఉచిత పవిత్ర ఇత్తడి నాణెం', 'Free Sacred Brass Coin on ₹1,000+ Orders'),
-    pick('100% శుద్ధ ఆలయ నాణ్యత పూజా సామగ్రి', '100% Shuddha Temple-Grade Pooja Samagri'),
-    pick('SDT10 కోడ్‌తో 10% తగ్గింపు పొందండి', 'Use Code SDT10 for 10% OFF'),
-  ];
+  const marqueeItems = isFoodsOnly
+    ? [
+        pick('శుభం కలుగుగాక • ₹499+ ఆర్డర్లకు ఉచిత డెలివరీ', 'Shubham • Free Delivery Above ₹499'),
+        pick('100% స్వచ్ఛమైన అమ్మ చేతి తెలుగు రుచులు', '100% Homemade Telugu Snacks & Pickles'),
+        pick('ప్రిజర్వేటివ్స్ లేని గానుగ నూనె & దేశీ ఆవు నెయ్యి', 'Zero Preservatives • Wood-Pressed Oils & A2 Ghee'),
+        pick('WhatsApp ద్వారా సులభంగా ఆర్డర్ చేయండి', 'Order Easily via WhatsApp'),
+      ]
+    : [
+        pick('శుభం కలుగుగాక • ₹499+ ఆర్డర్లకు ఉచిత డెలివరీ', 'Shubham Karoti Kalyanam • Free Delivery Above ₹499'),
+        pick('₹1,000+ ఆర్డర్లకు ఉచిత పవిత్ర ఇత్తడి నాణెం', 'Free Sacred Brass Coin on ₹1,000+ Orders'),
+        pick('100% శుద్ధ ఆలయ నాణ్యత పూజా సామగ్రి', '100% Shuddha Temple-Grade Pooja Samagri'),
+        pick('SDT10 కోడ్‌తో 10% తగ్గింపు పొందండి', 'Use Code SDT10 for 10% OFF'),
+      ];
 
   return (
     <>
@@ -154,11 +160,10 @@ export function Header() {
                     setSearchQuery(e.target.value);
                     setDesktopSearchFocused(true);
                   }}
-                  placeholder={
-                    isFoodsOnly
-                      ? pick('చెక్కలు, సున్నుండలు, ఆవకాయ వెతకండి...', 'Search Chekkalu, Sunnundalu, Avakaya, Podi...')
-                      : pick('దీపాలు, పట్టు చీరలు, సున్నుండలు వెతకండి...', 'Search Diyas, Sarees, Sunnundalu, Books...')
-                  }
+                  placeholder={pick(
+                    'చెక్కలు, సున్నుండలు, ఆవకాయ, పొడులు వెతకండి...',
+                    'Search Chekkalu, Sunnundalu, Avakaya, Podis...'
+                  )}
                   className="flex-1 min-w-0 bg-transparent text-sm text-[#3D1409] placeholder:text-[#6E4A2E] focus:outline-none font-te"
                 />
                 {searchQuery && (
@@ -421,8 +426,8 @@ export function Header() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={pick(
-                  'దీపాలు, పసుపు, కుంకుమ, వ్రత కిట్ వెతకండి...',
-                  'Search Pasupu, Kamakshi Deepam, Vratham Kits...'
+                  'చెక్కలు, సున్నుండలు, ఆవకాయ, పొడులు వెతకండి...',
+                  'Search Chekkalu, Sunnundalu, Avakaya, Podis...'
                 )}
                 className="flex-1 bg-transparent text-base text-[#2B1810] placeholder:text-[#8A6848] focus:outline-none font-te"
               />
@@ -469,12 +474,12 @@ export function Header() {
               <div>
                 <p className="text-xs uppercase tracking-wider font-bold text-[#6E4A2E] mb-2">
                   {searchQuery
-                    ? pick(`ఫలితాలు (${searchResults.length})`, `Matching Items (${searchResults.length})`)
-                    : pick('ప్రముఖ పూజా వస్తువులు', 'Popular Sacred Items')}
+                    ? pick(`ఫలితాలు (${searchResults.length})`, `Matching Foods (${searchResults.length})`)
+                    : pick('ప్రముఖ తెలుగు రుచులు', 'Popular SDT Foods')}
                 </p>
                 {searchResults.length === 0 ? (
                   <p className="text-sm text-[#6E4A2E] py-4 text-center">
-                    {pick('ఫలితాలు లభించలేదు. మరో పదంతో వెతకండి.', 'No matching sacred items found. Try another keyword.')}
+                    {pick('రుచులు లభించలేదు. చెక్కలు, సున్నుండలు లేదా ఆవకాయ అని వెతకండి.', 'No matching food items found. Try Chekkalu, Sunnundalu, or Avakaya.')}
                   </p>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -522,27 +527,16 @@ export function Header() {
                   {pick('ప్రధాన వర్గాలు', 'Popular Categories')}
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {isFoodsOnly
-                    ? visibleFoodSubs.map((sub) => (
-                        <Link
-                          key={sub.slug}
-                          href={`/collections?category=traditional-foods&foodSub=${sub.slug}`}
-                          onClick={() => setIsSearchOpen(false)}
-                          className="px-3 py-2 rounded-lg bg-[#F6EDE0] border border-[#DCC8A8] text-xs font-semibold text-[#2B1810] hover:border-[#B8862D] truncate"
-                        >
-                          {sub.emoji} {pick(sub.nameTe, sub.nameEn)}
-                        </Link>
-                      ))
-                    : CATEGORIES.filter((c) => isCategoryVisible(c.slug)).map((cat) => (
-                        <Link
-                          key={cat.slug}
-                          href={`/collections?category=${cat.slug}`}
-                          onClick={() => setIsSearchOpen(false)}
-                          className="px-3 py-2 rounded-lg bg-[#F6EDE0] border border-[#DCC8A8] text-xs font-semibold text-[#2B1810] hover:border-[#B8862D] truncate"
-                        >
-                          {pick(cat.nameTe, cat.nameEn)}
-                        </Link>
-                      ))}
+                  {visibleFoodSubs.map((sub) => (
+                    <Link
+                      key={sub.slug}
+                      href={`/collections?category=traditional-foods&foodSub=${sub.slug}`}
+                      onClick={() => setIsSearchOpen(false)}
+                      className="px-3 py-2 rounded-lg bg-[#F6EDE0] border border-[#DCC8A8] text-xs font-semibold text-[#2B1810] hover:border-[#B8862D] truncate"
+                    >
+                      {sub.emoji} {pick(sub.nameTe, sub.nameEn)}
+                    </Link>
+                  ))}
                 </div>
               </div>
             </div>
