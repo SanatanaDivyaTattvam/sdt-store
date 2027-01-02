@@ -304,6 +304,24 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                 {product.ingredients && (
                   <p className="text-xs"><strong>Ingredients:</strong> {product.ingredients} • <strong>Shelf Life:</strong> {product.shelfLife}</p>
                 )}
+                {product.category === 'traditional-foods' && (
+                  <div className="mt-2 rounded-xl bg-[#F0FAF2] border border-[#2D5A36]/30 p-3 text-xs text-[#1D4025] space-y-1">
+                    <p>
+                      <strong>{pick('నిల్వ సూచనలు:', 'Storage Instructions:')}</strong>{' '}
+                      {pick('గాలి చొరబడని డబ్బాలో చల్లని, పొడి ప్రదేశంలో నిల్వ చేయండి.', 'Store in a cool, dry place in an airtight container.')}
+                    </p>
+                    <p>
+                      <strong>{pick('అలర్జీ గమనిక:', 'Allergen Notice:')}</strong>{' '}
+                      {pick('పల్లీలు, నువ్వులు, గోధుమ, నెయ్యి/పాల పదార్థాలు ప్రాసెస్ చేసే వంటగదిలో తయారు చేయబడింది.', 'Prepared in a kitchen that handles peanuts, sesame, dairy (desi ghee), and wheat.')}
+                    </p>
+                    <p>
+                      <strong>{pick('బెస్ట్ బిఫోర్:', 'Best Before:')}</strong> {product.shelfLife || pick('30 రోజులు (తయారీ తేదీ నుండి)', '30 days from date of packing')}
+                    </p>
+                    <p>
+                      <strong>FSSAI License No.:</strong> Pending / Editable via Admin Store Settings
+                    </p>
+                  </div>
+                )}
                 {product.fabric && (
                   <div className="text-xs space-y-1">
                     <p><strong>Fabric:</strong> {product.fabric}</p>

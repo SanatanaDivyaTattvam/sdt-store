@@ -4,6 +4,10 @@ import './globals.css';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { StoreConfigProvider } from '@/context/StoreConfigContext';
 import { StoreProvider } from '@/context/StoreContext';
+import { AuthProvider } from '@/context/AuthContext';
+import { ToastProvider } from '@/components/ToastProvider';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { SystemBanners } from '@/components/SystemBanners';
 import { Header } from '@/components/Header';
 import { CartDrawer } from '@/components/CartDrawer';
 import { QuickViewModal } from '@/components/QuickViewModal';
@@ -32,23 +36,30 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         />
       </head>
       <body className="min-h-full flex flex-col bg-[#FFFDF8] text-[#3D1409]">
-        <LanguageProvider>
-          <StoreConfigProvider>
-            <StoreProvider>
-              <Header />
-              <main className="flex-1 w-full overflow-x-clip">{children}</main>
-              <Footer />
-              <CartDrawer />
-              <QuickViewModal />
-              <VrathamKitModal />
-              <OmkaramAudio />
-              <WhatsAppFloat />
-              <Suspense fallback={null}>
-                <MobileBottomNav />
-              </Suspense>
-            </StoreProvider>
-          </StoreConfigProvider>
-        </LanguageProvider>
+        <ErrorBoundary>
+          <LanguageProvider>
+            <ToastProvider>
+              <AuthProvider>
+                <StoreConfigProvider>
+                  <StoreProvider>
+                    <SystemBanners />
+                    <Header />
+                    <main className="flex-1 w-full overflow-x-clip">{children}</main>
+                    <Footer />
+                    <CartDrawer />
+                    <QuickViewModal />
+                    <VrathamKitModal />
+                    <OmkaramAudio />
+                    <WhatsAppFloat />
+                    <Suspense fallback={null}>
+                      <MobileBottomNav />
+                    </Suspense>
+                  </StoreProvider>
+                </StoreConfigProvider>
+              </AuthProvider>
+            </ToastProvider>
+          </LanguageProvider>
+        </ErrorBoundary>
       </body>
     </html>
   );

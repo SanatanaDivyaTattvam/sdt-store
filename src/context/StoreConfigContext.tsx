@@ -18,6 +18,7 @@ export interface StoreConfig {
   storeMode: StoreMode;
   enabledCategories: Record<CategorySlug, boolean>;
   enabledFoodSubcategories: Record<FoodSubcategorySlug, boolean>;
+  fssaiLicense?: string;
   updatedAt?: string;
 }
 
@@ -49,6 +50,7 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
   storeMode: 'foods_only', // DEFAULT ON
   enabledCategories: { ...DEFAULT_ENABLED_CATEGORIES },
   enabledFoodSubcategories: { ...DEFAULT_ENABLED_FOOD_SUBCATEGORIES },
+  fssaiLicense: 'Pending Registration (Update in /admin)',
 };
 
 const STORAGE_KEY = 'sdt_store_config_v1';
@@ -80,6 +82,7 @@ function normalizeConfig(raw: Partial<StoreConfig> | null | undefined): StoreCon
       ...DEFAULT_ENABLED_FOOD_SUBCATEGORIES,
       ...(raw?.enabledFoodSubcategories || {}),
     },
+    fssaiLicense: raw?.fssaiLicense || 'Pending Registration (Update in /admin)',
     updatedAt: raw?.updatedAt,
   };
 }

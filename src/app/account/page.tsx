@@ -2,9 +2,12 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Download, LogOut, MapPin, Package, RefreshCw, RotateCcw, Shield, User } from 'lucide-react';
+import { Download, LogOut, MapPin, Package, RefreshCw, RotateCcw, Shield, Trash2, User } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useStore } from '@/context/StoreContext';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/components/ToastProvider';
+import { SmartAddressForm } from '@/components/SmartAddressForm';
 import { formatINR } from '@/data/products';
 import { downloadGstInvoicePdf } from '@/lib/gstInvoice';
 import { getSupabaseClient } from '@/lib/supabase';
@@ -22,6 +25,34 @@ export default function AccountPage() {
     cancelOrder,
     requestOrderReturn,
   } = useStore();
+  const { user: authUser, saveAddress, exportUserDataJson, deleteAccount } = useAuth();
+  const { showToast } = useToast();
+  const [showSmartAddr, setShowSmartAddr] = useState(false);
+
+  const handleDownloadMyData = () => {
+    const json = exportUserDataJson();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `sdt-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(pick('మీ డేటా JSON డౌన్‌లోడ్ అయింది.', 'Your data export JSON has been downloaded.'), 'success');
+  };
+
+  const handleDeleteAccount = async () => {
+    const confirmed = window.confirm(
+      pick(
+        'మీ ఖాతా మరియు లోకల్ ప్రొఫైల్ డేటాను శాశ్వతంగా తొలగించాలా?',
+        'Permanently delete your account and local profile data?'
+      )
+    );
+    if (!confirmed) return;
+    await deleteAccount();
+    signOutUser();
+    showToast(pick('ఖాతా తొలగించబడింది.', 'Account data deleted.'), 'info');
+  };
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -250,6 +281,86 @@ export default function AccountPage() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Smart Pincode Auto-Fill Address Book + Auth Links */}
+      <section className="sdt-manuscript-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold text-[#6E1818] inline-flex items-center gap-2 font-display-te">
+            <MapPin className="w-5 h-5 text-[#B8862D]" />
+            <span>{pick('స్మార్ట్ పిన్‌కోడ్ చిరునామా పుస్తకం', 'Smart Pincode Address Book')}</span>
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/login" className="px-3.5 py-2 rounded-xl border border-[#B8862D] bg-[#FCF8F0] text-xs font-bold text-[#6E1818]">
+              {pick('సైన్ ఇన్', 'Sign In')}
+            </Link>
+            <Link href="/signup" className="px-3.5 py-2 rounded-xl bg-[#6E1818] text-[#FCF8F0] text-xs font-bold">
+              {pick('కొత్త ఖాతా', 'Create Account')}
+            </Link>
+            <button
+              type="button"
+              onClick={() => setShowSmartAddr((v) => !v)}
+              className="px-3.5 py-2 rounded-xl bg-[#2D5A36] text-[#FCF8F0] text-xs font-bold cursor-pointer"
+            >
+              {showSmartAddr ? pick('మూసివేయి', 'Hide Form') : pick('+ కొత్త చిరునామా', '+ Add Smart Address')}
+            </button>
+          </div>
+        </div>
+
+        {showSmartAddr && (
+          <div className="border-t border-[#DCC8A8] pt-4">
+            <SmartAddressForm
+              initial={authUser ? { fullName: authUser.fullName, mobile: authUser.mobile } : undefined}
+              onSubmit={async (addr) => {
+                if (!authUser) {
+                  showToast(
+                    pick('చిరునామా సేవ్ చేయడానికి ముందుగా సైన్ ఇన్ చేయండి.', 'Please sign in first to save addresses.'),
+                    'info'
+                  );
+                  return;
+                }
+                const res = await saveAddress(addr);
+                if (!res.ok) {
+                  showToast(pick(res.messageTe || '', res.messageEn || 'Could not save address.'), 'error');
+                  return;
+                }
+                showToast(pick(res.messageTe || '', res.messageEn || 'Address saved!'), 'success');
+                setShowSmartAddr(false);
+              }}
+              onCancel={() => setShowSmartAddr(false)}
+            />
+          </div>
+        )}
+      </section>
+
+      {/* DPDP Act Privacy & Data Controls */}
+      <section className="sdt-manuscript-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-bold text-[#6E1818]">
+            {pick('డేటా గోప్యత & ఖాతా నియంత్రణ (DPDP Act)', 'Data Privacy & Account Controls (DPDP Act)')}
+          </h3>
+          <p className="text-xs text-[#6E4A2E]">
+            {pick('మీ డేటాను JSON గా డౌన్‌లోడ్ చేసుకోండి లేదా ఖాతాను తొలగించండి.', 'Export your profile/bag as JSON or delete your account.')}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={handleDownloadMyData}
+            className="min-h-[40px] px-4 py-2 rounded-xl border border-[#B8862D] bg-[#FCF8F0] text-xs font-bold text-[#2B1810] inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>{pick('నా డేటా డౌన్‌లోడ్', 'Download My Data')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleDeleteAccount}
+            className="min-h-[40px] px-4 py-2 rounded-xl border border-[#9E0000] bg-[#FFF1F2] text-xs font-bold text-[#9E0000] inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>{pick('ఖాతా తొలగించు', 'Delete My Account')}</span>
+          </button>
         </div>
       </section>
 
