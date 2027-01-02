@@ -119,6 +119,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="te" className="h-full antialiased">
       <head>
+        <meta name="google-site-verification" content="0HjBbtBy9CP-2QH0uTEbc88Jam6KdW2lk-ygJ7zAofY" />
         <link rel="icon" href="/sdt-store/images/sdt-logo.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
