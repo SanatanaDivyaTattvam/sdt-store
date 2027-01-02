@@ -187,95 +187,42 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | undefined>(undefined);
 
+const SDT_STORAGE_VERSION = 'v3_clean';
+const VERSION_KEY = 'sdt_storage_version';
+const LEGACY_KEYS_TO_PURGE = [
+  'sdt_orders',
+  'sdt_orders_v1',
+  'sdt_addresses',
+  'sdt_addresses_v1',
+  'sdt_demo_user',
+  'sdt_user_v1',
+  'sdt_reviews',
+  'sdt_reviews_v1',
+  'sdt_bulk_inquiries_v1',
+];
+
 const CART_KEY = 'sdt_cart_v1';
 const SAVED_KEY = 'sdt_saved_later_v1';
 const GIFT_KEY = 'sdt_gift_note_v1';
 const WISHLIST_KEY = 'sdt_wishlist_v1';
 const PROMO_KEY = 'sdt_promo_v1';
-const ORDERS_KEY = 'sdt_orders_v1';
-const ADDRESSES_KEY = 'sdt_addresses_v1';
-const REVIEWS_KEY = 'sdt_reviews_v1';
-const INQUIRIES_KEY = 'sdt_bulk_inquiries_v1';
+const ORDERS_KEY = 'sdt_v3_orders_guest';
+const ADDRESSES_KEY = 'sdt_v3_addresses_guest';
+const REVIEWS_KEY = 'sdt_v3_reviews';
+const INQUIRIES_KEY = 'sdt_v3_bulk_inquiries';
 const COUPONS_KEY = 'sdt_coupons_v1';
 const STOCK_KEY = 'sdt_stock_overrides_v1';
 const IMG_KEY = 'sdt_image_overrides_v1';
-const USER_KEY = 'sdt_user_v1';
-
-const SEED_ORDER: StoreOrder = {
-  id: 'SDT-2026-108',
-  createdAt: '2026-12-28T09:30:00.000Z',
-  customerName: 'Sri Rama Rao',
-  phone: '9876543210',
-  email: 'devotee@sanatanadivyatattvam.in',
-  address: '14-2-108 Temple Street, Jubilee Hills',
-  city: 'Hyderabad',
-  state: 'Telangana',
-  pincode: '500033',
-  paymentMethod: 'upi',
-  paymentStatus: 'PAID',
-  upiUtr: '436198274512',
-  orderStatus: 'SHIPPED',
-  courierName: 'DTDC',
-  trackingId: 'DTDC908172635',
-  trackingUrl: 'https://www.dtdc.in/tracking.asp',
-  subtotal: 828,
-  discountAmount: 83,
-  shippingFee: 0,
-  totalPayable: 745,
-  promoCode: 'SDT10',
-  items: [
-    {
-      productId: 'sdt-009',
-      variantId: 'v1',
-      nameTe: 'సంప్రదాయ ఇత్తడి కామాక్షి దీపం',
-      nameEn: 'Traditional Brass Kamakshi Amman Deepam',
-      variantLabel: '4.5 Inch (280g)',
-      unitPrice: 599,
-      quantity: 1,
-    },
-    {
-      productId: 'sdt-004',
-      variantId: 'v1',
-      nameTe: 'శుద్ధ భీమ్సేని పచ్చ కర్పూరం',
-      nameEn: 'Pure Bhimseni Pachha Karpooram (Camphor)',
-      variantLabel: '50g Jar',
-      unitPrice: 229,
-      quantity: 1,
-    },
-  ],
-};
-
-const SEED_REVIEWS: ProductReview[] = [
-  {
-    id: 'rev-seed-1',
-    productId: 'sdt-009',
-    authorName: 'Smt. Lakshmi Narasamma',
-    city: 'Vijayawada',
-    rating: 5,
-    comment: 'Heavy solid brass with authentic temple-grade finish. Lights steadily with cow ghee.',
-    createdAt: '2026-12-20T10:00:00.000Z',
-    approved: true,
-  },
-  {
-    id: 'rev-seed-2',
-    productId: 'sdt-004',
-    authorName: 'Sri Subrahmanya Sastry',
-    city: 'Tirupati',
-    rating: 5,
-    comment: '100% pure pine camphor—burns cleanly with zero black soot and divine fragrance.',
-    createdAt: '2026-12-22T14:30:00.000Z',
-    approved: true,
-  },
-];
+const USER_KEY = 'sdt_v3_user';
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [savedForLater, setSavedForLater] = useState<CartItem[]>([]);
   const [giftNote, setGiftNote] = useState('');
   const [wishlist, setWishlist] = useState<string[]>([]);
-  const [orders, setOrders] = useState<StoreOrder[]>([SEED_ORDER]);
+  const [orders, setOrders] = useState<StoreOrder[]>([]);
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
-  const [reviews, setReviews] = useState<ProductReview[]>(SEED_REVIEWS);
+  const [reviews, setReviews] = useState<ProductReview[]>([]);
   const [bulkInquiries, setBulkInquiries] = useState<BulkInquiry[]>([]);
   const [coupons, setCoupons] = useState<PromoCode[]>(PROMO_CODES);
   const [stockOverrides, setStockOverrides] = useState<Record<string, boolean>>({});
@@ -293,6 +240,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
+      // One-time v3_clean migration: purge all legacy/stale demo records
+      const currentVersion = window.localStorage.getItem(VERSION_KEY);
+      if (currentVersion !== SDT_STORAGE_VERSION) {
+        LEGACY_KEYS_TO_PURGE.forEach((k) => window.localStorage.removeItem(k));
+        window.localStorage.setItem(VERSION_KEY, SDT_STORAGE_VERSION);
+      }
+
       const sCart = window.localStorage.getItem(CART_KEY);
       if (sCart) setCart(JSON.parse(sCart));
       const sSaved = window.localStorage.getItem(SAVED_KEY);
@@ -303,10 +257,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (sWish) setWishlist(JSON.parse(sWish));
       const sPromo = window.localStorage.getItem(PROMO_KEY);
       if (sPromo) setAppliedPromoCode(sPromo);
-      const sOrders = window.localStorage.getItem(ORDERS_KEY);
-      if (sOrders) setOrders(JSON.parse(sOrders));
-      const sAddrs = window.localStorage.getItem(ADDRESSES_KEY);
-      if (sAddrs) setAddresses(JSON.parse(sAddrs));
       const sRevs = window.localStorage.getItem(REVIEWS_KEY);
       if (sRevs) setReviews(JSON.parse(sRevs));
       const sInq = window.localStorage.getItem(INQUIRIES_KEY);
@@ -317,27 +267,59 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (sStock) setStockOverrides(JSON.parse(sStock));
       const sImg = window.localStorage.getItem(IMG_KEY);
       if (sImg) setImageOverrides(JSON.parse(sImg));
+
       const sUser = window.localStorage.getItem(USER_KEY);
-      if (sUser) setUser(JSON.parse(sUser));
+      const parsedUser = sUser ? (JSON.parse(sUser) as DemoUser) : null;
+      if (parsedUser) {
+        setUser(parsedUser);
+        const scopedOrdersKey = `sdt_v3_${parsedUser.id}_orders`;
+        const scopedAddrsKey = `sdt_v3_${parsedUser.id}_addresses`;
+        const sOrders = window.localStorage.getItem(scopedOrdersKey);
+        if (sOrders) setOrders(JSON.parse(sOrders));
+        const sAddrs = window.localStorage.getItem(scopedAddrsKey);
+        if (sAddrs) setAddresses(JSON.parse(sAddrs));
+      } else {
+        setOrders([]);
+        setAddresses([]);
+      }
     } catch {
       // Ignore storage errors
     }
     setHydrated(true);
 
-    // Sync Supabase session if configured
+    // Sync Supabase session if configured & isolate orders strictly per authenticated user
     const sb = getSupabaseClient();
     if (sb) {
-      sb.auth.getUser().then(({ data }) => {
-        if (data?.user) {
-          setUser({
-            id: data.user.id,
-            name: data.user.user_metadata?.full_name || data.user.email || 'Devotee',
-            email: data.user.email || '',
-            phone: data.user.phone || '',
-            role: 'customer',
-          });
+      const loadUserSession = (authUser: { id: string; email?: string; phone?: string; user_metadata?: Record<string, string> } | null) => {
+        if (!authUser) {
+          setUser(null);
+          setOrders([]);
+          setAddresses([]);
+          return;
         }
+        setUser({
+          id: authUser.id,
+          name: authUser.user_metadata?.full_name || authUser.email || 'Devotee',
+          email: authUser.email || '',
+          phone: authUser.phone || authUser.user_metadata?.mobile || '',
+          role: 'customer',
+        });
+        try {
+          const sOrders = window.localStorage.getItem(`sdt_v3_${authUser.id}_orders`);
+          setOrders(sOrders ? JSON.parse(sOrders) : []);
+          const sAddrs = window.localStorage.getItem(`sdt_v3_${authUser.id}_addresses`);
+          setAddresses(sAddrs ? JSON.parse(sAddrs) : []);
+        } catch {
+          setOrders([]);
+          setAddresses([]);
+        }
+      };
+
+      sb.auth.getUser().then(({ data }) => loadUserSession(data?.user ?? null));
+      const { data: sub } = sb.auth.onAuthStateChange((_event, session) => {
+        loadUserSession(session?.user ?? null);
       });
+      return () => sub.subscription.unsubscribe();
     }
   }, []);
 
@@ -348,15 +330,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       window.localStorage.setItem(SAVED_KEY, JSON.stringify(savedForLater));
       window.localStorage.setItem(GIFT_KEY, giftNote);
       window.localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist));
-      window.localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-      window.localStorage.setItem(ADDRESSES_KEY, JSON.stringify(addresses));
-      window.localStorage.setItem(REVIEWS_KEY, JSON.stringify(reviews));
-      window.localStorage.setItem(INQUIRIES_KEY, JSON.stringify(bulkInquiries));
-      window.localStorage.setItem(COUPONS_KEY, JSON.stringify(coupons));
-      window.localStorage.setItem(STOCK_KEY, JSON.stringify(stockOverrides));
-      window.localStorage.setItem(IMG_KEY, JSON.stringify(imageOverrides));
       if (user) {
         window.localStorage.setItem(USER_KEY, JSON.stringify(user));
+        window.localStorage.setItem(`sdt_v3_${user.id}_orders`, JSON.stringify(orders));
+        window.localStorage.setItem(`sdt_v3_${user.id}_addresses`, JSON.stringify(addresses));
       } else {
         window.localStorage.removeItem(USER_KEY);
       }
@@ -621,13 +598,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     showToast(`Order ${orderId} cancelled`);
   };
 
-  const requestOrderReturn = (orderId: string, reason: string) => {
-    setOrders((prev) =>
-      prev.map((o) =>
-        o.id === orderId ? { ...o, orderStatus: 'RETURN_REQUESTED', returnReason: reason } : o
-      )
-    );
-    showToast(`Return requested for ${orderId}`);
+  const requestOrderReturn = (_orderId: string, _reason: string) => {
+    void _orderId;
+    void _reason;
+    showToast('ప్రస్తుతం రిటర్న్ / రీప్లేస్‌మెంట్ సదుపాయం లేదు • Returns & replacements are currently unavailable.');
   };
 
   const saveAddress = (addr: Omit<SavedAddress, 'id'>) => {
@@ -710,15 +684,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const sb = getSupabaseClient();
     if (sb) sb.auth.signOut().catch(() => {});
     setUser(null);
+    setOrders([]);
+    setAddresses([]);
+    window.localStorage.removeItem(USER_KEY);
     showToast('లాగ్ అవుట్ అయింది • Signed out');
   };
 
   const toggleDemoAdmin = () => {
-    if (!user) {
-      signInDemo('SDT Sanctum Admin', 'admin@sanatanadivyatattvam.in', '9000010808', true);
-      return;
-    }
-    setUser({ ...user, role: user.role === 'admin' ? 'customer' : 'admin' });
+    showToast('Admin access requires Google SSO with sanatanadivyatattvam@gmail.com');
   };
 
   const buildWhatsAppOrderUrl = (customText?: string) => {

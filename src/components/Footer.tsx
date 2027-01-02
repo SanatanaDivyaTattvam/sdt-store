@@ -172,7 +172,7 @@ export function Footer() {
           <Link href="/privacy-policy" className="hover:text-[#F4D078]">{pick('గోప్యతా విధానం', 'Privacy Policy')}</Link>
           <Link href="/terms" className="hover:text-[#F4D078]">{pick('నిబంధనలు', 'Terms & Conditions')}</Link>
           <Link href="/shipping-policy" className="hover:text-[#F4D078]">{pick('షిప్పింగ్', 'Shipping Policy')}</Link>
-          <Link href="/refund-policy" className="hover:text-[#F4D078]">{pick('రీఫండ్ విధానం', 'Refund Policy')}</Link>
+          <Link href="/refund-policy" className="hover:text-[#F4D078]">{pick('రద్దు విధానం', 'Cancellation Policy')}</Link>
           <Link href="/contact" className="hover:text-[#F4D078]">{pick('సంప్రదించండి', 'Contact Care')}</Link>
         </div>
 

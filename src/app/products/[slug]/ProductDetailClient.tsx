@@ -356,6 +356,12 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                     )}
                   </div>
                 )}
+                <div className="mt-2 pt-2 border-t border-[#C8A972]/40 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-[#6E4A2E]">
+                  <p><strong>{pick('దేశం:', 'Country of Origin:')}</strong> India</p>
+                  <p><strong>{pick('ప్యాక్ చేసినవారు:', 'Packed & Marketed by:')}</strong> SDT Store (Hyderabad)</p>
+                  <p><strong>{pick('పన్నులు:', 'Taxes:')}</strong> {pick('MRP (అన్ని పన్నులతో సహా)', 'MRP incl. of all taxes')}</p>
+                  <p><strong>{pick('విధానం:', 'Policy:')}</strong> {pick('రిటర్న్ / రీప్లేస్‌మెంట్ లేదు', 'No Returns / No Replacements')}</p>
+                </div>
               </div>
             )}
           </div>

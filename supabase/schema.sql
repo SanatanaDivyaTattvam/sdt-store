@@ -251,3 +251,96 @@ create policy "Only designated admin deletes store settings" on public.store_set
 insert into public.store_settings (id, store_mode)
 values (1, 'foods_only')
 on conflict (id) do nothing;
+
+-- ============================================================================
+-- 10. STRICT PER-USER ISOLATION TABLES (v3_clean)
+-- ============================================================================
+
+create table if not exists public.support_tickets (
+  id uuid primary key default uuid_generate_v4(),
+  user_id uuid references auth.users(id) on delete cascade not null,
+  order_id text not null,
+  issue_type text not null,
+  message text not null,
+  status text not null default 'OPEN' check (status in ('OPEN', 'IN_PROGRESS', 'RESOLVED')),
+  admin_reply text,
+  created_at timestamptz not null default now()
+);
+alter table public.support_tickets enable row level security;
+create policy "Users manage own support tickets" on public.support_tickets
+  for all using (auth.uid() = user_id or auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+
+create table if not exists public.stock_alerts (
+  id uuid primary key default uuid_generate_v4(),
+  user_id uuid references auth.users(id) on delete cascade,
+  product_id text not null,
+  email text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.stock_alerts enable row level security;
+create policy "Users insert stock alerts" on public.stock_alerts for insert with check (true);
+create policy "Users view own stock alerts" on public.stock_alerts
+  for select using (auth.uid() = user_id or auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+
+create table if not exists public.notifications (
+  id uuid primary key default uuid_generate_v4(),
+  user_id uuid references auth.users(id) on delete cascade not null,
+  title text not null,
+  body text not null,
+  is_read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.notifications enable row level security;
+create policy "Users read own notifications" on public.notifications
+  for select using (auth.uid() = user_id);
+create policy "Users update own notifications" on public.notifications
+  for update using (auth.uid() = user_id);
+create policy "Admin inserts notifications" on public.notifications
+  for insert with check (auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+
+create table if not exists public.coupon_redemptions (
+  id uuid primary key default uuid_generate_v4(),
+  coupon_code text not null,
+  user_id uuid references auth.users(id) on delete cascade not null,
+  order_id text not null,
+  created_at timestamptz not null default now(),
+  unique (coupon_code, user_id)
+);
+alter table public.coupon_redemptions enable row level security;
+create policy "Users view own redemptions" on public.coupon_redemptions
+  for select using (auth.uid() = user_id or auth.jwt() ->> 'email' = 'sanatanadivyatattvam@gmail.com');
+create policy "Users record own redemption" on public.coupon_redemptions
+  for insert with check (auth.uid() = user_id);
+
+-- Secure public order tracking RPC (requires exact Order ID + matching phone/email, masks PII)
+create or replace function public.track_order_secure(p_order_id text, p_contact text)
+returns table (
+  id text,
+  order_status text,
+  payment_status text,
+  courier_name text,
+  tracking_id text,
+  city text,
+  state text,
+  created_at timestamptz
+)
+language sql
+security definer
+as $$
+  select
+    o.id,
+    o.order_status,
+    o.payment_status,
+    o.courier_name,
+    o.tracking_id,
+    (o.shipping_address ->> 'city') as city,
+    (o.shipping_address ->> 'state') as state,
+    o.created_at
+  from public.orders o
+  where upper(o.id) = upper(trim(p_order_id))
+    and (
+      regexp_replace(coalesce(o.phone, ''), '\D', '', 'g') = regexp_replace(coalesce(p_contact, ''), '\D', '', 'g')
+      or lower(coalesce(o.email, '')) = lower(trim(coalesce(p_contact, '')))
+    )
+  limit 1;
+$$;
