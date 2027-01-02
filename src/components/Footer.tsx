@@ -168,6 +168,8 @@ export function Footer() {
         </div>
 
         <div className="border-t border-[#B8862D]/30 pt-4 pb-3 px-4 sm:px-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#F6EDE0]/90">
+          <Link href="/links" className="hover:text-[#F4D078] font-semibold">{pick('అధికారిక లింకులు', 'Official Links')}</Link>
+          <Link href="/ritual-guides" className="hover:text-[#F4D078]">{pick('పంచాంగం', 'Panchangam')}</Link>
           <Link href="/login" className="hover:text-[#F4D078]">{pick('సైన్ ఇన్', 'Sign In')}</Link>
           <Link href="/privacy-policy" className="hover:text-[#F4D078]">{pick('గోప్యతా విధానం', 'Privacy Policy')}</Link>
           <Link href="/terms" className="hover:text-[#F4D078]">{pick('నిబంధనలు', 'Terms & Conditions')}</Link>
